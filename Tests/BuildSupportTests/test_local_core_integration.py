@@ -3,8 +3,11 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import signal
+import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'script' / 'local_core_integration.py'
 sys.path.insert(0, str(SCRIPT.parent))
@@ -25,6 +28,71 @@ class LocalCoreIntegrationTests(unittest.TestCase):
         self.snapshot = self.root / 'snapshot'
         self.resolved.write_bytes(b'{"pins":[{"identity":"dust3d-core","state":{"revision":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}]}\n')
         module.save_resolved(self.resolved, self.snapshot)
+
+    def test_test_workspace_is_removed_on_success_and_failure(self):
+        app, core, builds = (self.root / name for name in ('app', 'core', 'builds'))
+        app.mkdir()
+        core.mkdir()
+        (core / 'source').write_text('keep')
+        for failure in (None, ValueError('test failed')):
+            with self.subTest(failure=failure):
+                def execute(app, core, work, *_):
+                    (work / 'artifact').write_text('discard')
+                    (work / 'linked-core').symlink_to(core, target_is_directory=True)
+                    if failure:
+                        raise failure
+
+                with patch.object(module, 'verify_core_inputs'), patch.object(module, 'identity'), \
+                        patch.object(module, 'run_in_workspace', side_effect=execute):
+                    if failure:
+                        with self.assertRaisesRegex(ValueError, 'test failed'):
+                            module.run(app, core, builds, ['test'])
+                    else:
+                        module.run(app, core, builds, ['test'])
+                self.assertEqual(list(builds.iterdir()), [])
+                self.assertEqual((core / 'source').read_text(), 'keep')
+
+    def test_explicit_retention_and_artifact_commands_keep_workspace(self):
+        app, core, builds = (self.root / name for name in ('app', 'core', 'builds'))
+        app.mkdir()
+        core.mkdir()
+        for arguments, keep_work in [
+            (['test'], True),
+            (['test', '--enable-code-coverage'], False),
+            (['build'], False),
+        ]:
+            with self.subTest(arguments=arguments, keep_work=keep_work):
+                with patch.object(module, 'verify_core_inputs'), patch.object(module, 'identity'), \
+                        patch.object(module, 'run_in_workspace') as execute:
+                    module.run(app, core, builds, arguments, keep_work=keep_work)
+                self.assertTrue(execute.call_args.args[2].is_dir())
+
+    def test_cleanup_failure_preserves_original_command_status(self):
+        def fail(_work):
+            raise subprocess.CalledProcessError(23, ['swift'])
+
+        with patch.object(module.shutil, 'rmtree', side_effect=OSError('cleanup failed')):
+            with self.assertRaises(subprocess.CalledProcessError) as failure:
+                module.run_disposable_test(self.root, fail)
+        self.assertEqual(failure.exception.returncode, 23)
+
+    def test_cleanup_failure_does_not_fail_a_successful_test(self):
+        with patch.object(module.shutil, 'rmtree', side_effect=OSError('cleanup failed')):
+            module.run_disposable_test(self.root, lambda _work: None)
+        self.assertEqual(len(list(self.root.glob('local-core-*'))), 1)
+
+    def test_interrupted_test_leaves_workspace_for_remaining_workers(self):
+        for failure in (KeyboardInterrupt(), subprocess.CalledProcessError(-signal.SIGTERM, ['swift']),
+                        subprocess.CalledProcessError(128 + signal.SIGHUP, ['swift']),
+                        subprocess.CalledProcessError(128 + signal.SIGKILL, ['swift'])):
+            with self.subTest(failure=failure):
+                def interrupt(work):
+                    (work / 'worker-output').write_text('still in use')
+                    raise failure
+
+                with self.assertRaises(type(failure)):
+                    module.run_disposable_test(self.root, interrupt)
+        self.assertEqual(len(list(self.root.glob('local-core-*/worker-output'))), 4)
 
     def test_invalid_pin_is_rejected_before_snapshot(self):
         for state in [None, [], "bad"]:

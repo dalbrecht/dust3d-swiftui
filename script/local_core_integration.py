@@ -185,7 +185,31 @@ def run_guarded(action, validate):
     validate()
 
 
-def run(app, core, root, arguments):
+def run_disposable_test(root, action):
+    work = Path(tempfile.mkdtemp(prefix='local-core-', dir=root))
+    cleanup = False
+    try:
+        action(work)
+    except subprocess.CalledProcessError as failure:
+        # A negative or shell-encoded signal result can leave SwiftPM workers running.
+        cleanup = 0 <= failure.returncode < 128
+        raise
+    except Exception:
+        cleanup = True
+        raise
+    else:
+        cleanup = True
+    finally:
+        if cleanup:
+            try:
+                shutil.rmtree(work)
+            except OSError as error:
+                print(f'Could not remove isolated test workspace {work}: {error}', file=sys.stderr)
+        else:
+            print(f'Interrupted test workspace retained at {work}', file=sys.stderr)
+
+
+def run(app, core, root, arguments, *, keep_work=False):
     experimental_features = validate_arguments(arguments)
     app, core, root = app.resolve(), core.resolve(), root.resolve()
     if root.is_relative_to(app) or root.is_relative_to(core) or app.is_relative_to(root) or core.is_relative_to(root):
@@ -193,7 +217,14 @@ def run(app, core, root, arguments):
     verify_core_inputs(core)
     before_app, before_core = identity(app), identity(core)
     root.mkdir(parents=True, exist_ok=True)
+    if arguments[0] == 'test' and not keep_work and '--enable-code-coverage' not in arguments:
+        return run_disposable_test(root, lambda work: run_in_workspace(
+            app, core, work, arguments, experimental_features, before_app, before_core))
     work = Path(tempfile.mkdtemp(prefix='local-core-', dir=root))
+    run_in_workspace(app, core, work, arguments, experimental_features, before_app, before_core)
+
+
+def run_in_workspace(app, core, work, arguments, experimental_features, before_app, before_core):
     print(f'Isolated build: {work}', flush=True)
     snapshot_app = work / 'app'
     gitlinks = indexed_gitlinks(app)
@@ -248,12 +279,13 @@ def main():
     parser.add_argument('--app', type=Path, default=Path(__file__).resolve().parent.parent)
     parser.add_argument('--core', type=Path, required=True)
     parser.add_argument('--build-root', type=Path, required=True)
+    parser.add_argument('--keep-work', action='store_true', help='Retain isolated test build files')
     parser.add_argument('swift_arguments', nargs=argparse.REMAINDER)
     args = parser.parse_args()
     try:
         if not args.swift_arguments:
             raise ValueError('Provide a SwiftPM command, for example build')
-        run(args.app, args.core, args.build_root, args.swift_arguments)
+        run(args.app, args.core, args.build_root, args.swift_arguments, keep_work=args.keep_work)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f'Local core integration failed: {error}', file=sys.stderr)
         return error.returncode if isinstance(error, subprocess.CalledProcessError) and error.returncode > 0 else 1
