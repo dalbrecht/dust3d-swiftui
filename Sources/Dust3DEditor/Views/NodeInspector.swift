@@ -238,9 +238,10 @@ private struct GroupInspector: View {
             NodeConnectionControls(store: store)
             SelectionTransformMenu(store: store)
             Button("Reverse Edges Between Selected Nodes") { store.reverseSelectedEdges() }
-                .disabled(store.snapshot?.reversibleEdges.isEmpty != false)
+                .disabled(!store.canReverseEdgesBetweenSelectedNodes)
             Divider()
             Button("Delete Selected Nodes", role: .destructive) { store.deleteSelection() }
+                .disabled(!store.canDeleteGraphSelection)
             Text("Read-only nodes stay fixed. Each move or deletion is one undo step.")
                 .font(.caption).foregroundStyle(.secondary)
         }
