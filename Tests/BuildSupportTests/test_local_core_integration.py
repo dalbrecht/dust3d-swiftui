@@ -3,6 +3,8 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import signal
+import subprocess
 import sys
 import unittest
 from unittest.mock import patch
@@ -34,7 +36,7 @@ class LocalCoreIntegrationTests(unittest.TestCase):
         (core / 'source').write_text('keep')
         for failure in (None, ValueError('test failed')):
             with self.subTest(failure=failure):
-                def execute(app, core, work, *_):
+                def execute(app, core, work, *_, **options):
                     (work / 'artifact').write_text('discard')
                     (work / 'linked-core').symlink_to(core, target_is_directory=True)
                     if failure:
@@ -64,6 +66,38 @@ class LocalCoreIntegrationTests(unittest.TestCase):
                         patch.object(module, 'run_in_workspace') as execute:
                     module.run(app, core, builds, arguments, keep_work=keep_work)
                 self.assertTrue(execute.call_args.args[2].is_dir())
+
+    def test_cleanup_failure_preserves_original_command_status(self):
+        def fail(_work, _execute):
+            raise subprocess.CalledProcessError(23, ['swift'])
+
+        with patch.object(module.shutil, 'rmtree', side_effect=OSError('cleanup failed')):
+            with self.assertRaises(subprocess.CalledProcessError) as failure:
+                module.run_disposable_test(self.root, fail)
+        self.assertEqual(failure.exception.returncode, 23)
+
+    def test_termination_stops_the_child_group_before_removing_scratch(self):
+        def execute(work, run_command):
+            self.assertTrue(work.exists())
+            run_command(['swift'], check=True)
+
+        with patch.object(module.subprocess, 'Popen') as popen, patch.object(module.os, 'killpg') as kill:
+            child = popen.return_value.__enter__.return_value
+            child.pid = 1234
+            child.poll.return_value = None
+
+            def wait():
+                signal.raise_signal(signal.SIGTERM)
+                self.assertEqual(len(list(self.root.glob('local-core-*'))), 1)
+                return -signal.SIGKILL
+
+            child.wait.side_effect = wait
+            with self.assertRaises(SystemExit) as termination:
+                module.run_disposable_test(self.root, execute)
+            kill.assert_called_once_with(1234, signal.SIGKILL)
+            popen.assert_called_once_with(['swift'], start_new_session=True)
+        self.assertEqual(termination.exception.code, 128 + signal.SIGTERM)
+        self.assertEqual(list(self.root.glob('local-core-*')), [])
 
     def test_invalid_pin_is_rejected_before_snapshot(self):
         for state in [None, [], "bad"]:
