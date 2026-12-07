@@ -3520,7 +3520,7 @@ final class EditorStore {
     }
 
     func setOrigin(x: String, y: String, z: String, target: CanvasAdjustmentTarget? = nil) {
-        guard !isWorking, !stopped else { return }
+        guard canSave else { return }
         guard let x = Double(x), let y = Double(y), let z = Double(z) else {
             errorMessage = Self.message(DocumentError.invalidOrigin)
             return
@@ -3829,10 +3829,10 @@ final class EditorStore {
         }
     }
     var canTransform: Bool {
-        !isSelectingRigEdges && !isWorking && snapshot?.transformNodes.contains(where: \.isEditable) == true
+        canSave && !isSelectingRigEdges && snapshot?.transformNodes.contains(where: \.isEditable) == true
     }
     func canTransformSelection(_ transform: SelectionTransform) -> Bool {
-        !isSelectingRigEdges && !isWorking && !stopped && snapshot.map { transform.canApply(in: $0) } == true
+        canSave && !isSelectingRigEdges && snapshot.map { transform.canApply(in: $0) } == true
     }
     func canPerformCanvasPrecision(_ action: CanvasPrecisionAction) -> Bool {
         guard canSave, let snapshot else { return false }
@@ -4087,7 +4087,7 @@ final class EditorStore {
     }
 
     var canRotateDescendants: Bool {
-        !isSelectingRigEdges && !isWorking && snapshot?.canRotateDescendants == true
+        canSave && !isSelectingRigEdges && snapshot?.canRotateDescendants == true
     }
     func rotateDescendants(_ rotation: DescendantRotation) {
         guard !isSelectingRigEdges else { return }
@@ -4097,15 +4097,18 @@ final class EditorStore {
         guard canTransformSelection(transform) else { return }
         perform { try await $0.transformSelection(transform) }
     }
-    var canReduceSelectedNodes: Bool { !isWorking && snapshot?.canReduceSelectedNodes == true }
+    var canReduceSelectedNodes: Bool { canSave && snapshot?.canReduceSelectedNodes == true }
 
     func reduceSelectedNodes() {
         guard canReduceSelectedNodes else { return }
         perform { try await $0.reduceSelectedNodes() }
     }
 
-    var canInsertEdgeMidpoint: Bool { !isWorking && snapshot?.canInsertSelectedEdgeMidpoints == true }
-    var canReverseSelectedEdges: Bool { !isWorking && snapshot?.canEditSelectedEdges == true }
+    var canInsertEdgeMidpoint: Bool { canSave && snapshot?.canInsertSelectedEdgeMidpoints == true }
+    var canReverseSelectedEdges: Bool { canSave && snapshot?.canEditSelectedEdges == true }
+    var canReverseEdgesBetweenSelectedNodes: Bool {
+        canSave && !isSelectingRigEdges && snapshot?.reversibleEdges.isEmpty == false
+    }
     var canDeleteGraphSelection: Bool { canSave && snapshot?.canDeleteSelection == true }
 
     func insertSelectedEdgeMidpoints() {
@@ -4467,7 +4470,7 @@ final class EditorStore {
     }
 
     func canPerformCanvasPartIsolation(_ target: CanvasPartIsolationTarget?) -> Bool {
-        guard !stopped, !isWorking, !isAddingNodes, !isMovingOrigin, !referenceColorInteractionActive,
+        guard canSave, !isAddingNodes, !isMovingOrigin, !referenceColorInteractionActive,
             let target, let snapshot
         else { return false }
         return target.isAvailable && target.isCurrent(in: snapshot)
@@ -4482,7 +4485,7 @@ final class EditorStore {
     }
 
     func canPerformInspectorAction(_ target: GraphInspectorActionTarget?) -> Bool {
-        guard !stopped, !isWorking, let target, let snapshot else { return false }
+        guard canSave, let target, let snapshot else { return false }
         return target.isCurrent(in: snapshot)
     }
     func inspectorAction(_ target: GraphInspectorActionTarget?) -> @MainActor () -> Void {

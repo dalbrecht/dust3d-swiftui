@@ -113,6 +113,55 @@ final class AcceptedSourceWriteGuardTests: XCTestCase {
         XCTAssertFalse(store.canCutNodes)
     }
 
+    func testGraphCommandsFollowAcceptedSourceAndOriginKeepsLoadError() async throws {
+        let source = try document()
+        let store = makeStore()
+        defer { store.stop() }
+        await store.load(data: source.encoded(), fileIdentity: UUID())
+        store.selectEdge("ab")
+        try await settle(store)
+        let before = try XCTUnwrap(store.snapshot)
+        let midpoint = GraphInspectorActionContext(snapshot: before).target(for: .insertMidpoint(edgeID: "ab"))
+        let contextual = GraphSelectionActionTarget(snapshot: before, action: .reverseEdges)
+        let hideAll = CanvasPartIsolationTarget.hidingAll(in: before)
+        let retained = store.inspectorAction(midpoint)
+        XCTAssertTrue(store.canInsertEdgeMidpoint)
+        XCTAssertTrue(store.canReverseSelectedEdges)
+        XCTAssertTrue(store.canTransform)
+        XCTAssertTrue(store.canTransformSelection(.flipX))
+        XCTAssertTrue(store.canPerformInspectorAction(midpoint))
+        XCTAssertTrue(store.canPerformGraphSelectionAction(contextual))
+        XCTAssertTrue(store.canPerformCanvasPartIsolation(hideAll))
+
+        await store.load(data: Data("invalid archive".utf8))
+        let loadError = try XCTUnwrap(store.errorMessage)
+        XCTAssertFalse(store.canInsertEdgeMidpoint)
+        XCTAssertFalse(store.canReverseSelectedEdges)
+        XCTAssertFalse(store.canTransform)
+        XCTAssertFalse(store.canTransformSelection(.flipX))
+        XCTAssertFalse(store.canPerformInspectorAction(midpoint))
+        XCTAssertFalse(store.canPerformGraphSelectionAction(contextual))
+        XCTAssertFalse(store.canPerformCanvasPartIsolation(hideAll))
+        retained()
+        store.setOrigin(x: "invalid", y: "0", z: "0")
+        XCTAssertEqual(store.errorMessage, loadError)
+        XCTAssertEqual(store.snapshot?.document.encoded(), source.encoded())
+
+        await store.load(data: source.encoded())
+        store.selectEdge("ab")
+        try await settle(store)
+        let recovered = try XCTUnwrap(store.snapshot)
+        XCTAssertTrue(store.canInsertEdgeMidpoint)
+        XCTAssertTrue(store.canReverseSelectedEdges)
+        XCTAssertTrue(store.canTransformSelection(.flipX))
+        XCTAssertTrue(
+            store.canPerformInspectorAction(
+                GraphInspectorActionContext(snapshot: recovered).target(for: .insertMidpoint(edgeID: "ab"))))
+        XCTAssertFalse(store.canPerformInspectorAction(midpoint))
+        store.setOrigin(x: "invalid", y: "0", z: "0")
+        XCTAssertEqual(store.errorMessage, EditorStore.message(DocumentError.invalidOrigin))
+    }
+
     private func document() throws -> Dust3DDocument {
         try Dust3DDocument(
             snapshotXML: Data(

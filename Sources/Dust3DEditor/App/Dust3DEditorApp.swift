@@ -338,7 +338,7 @@ struct Dust3DEditorApp: App {
                 .disabled(
                     store?.canSave != true || store?.snapshot?.origin == nil || store?.isSelectingRigEdges == true)
                 Button("Center Origin on Model") { store?.centerOriginOnModel() }
-                    .disabled(store?.snapshot == nil || store?.isWorking != false)
+                    .disabled(store?.canSave != true)
                 let canvasOwner = store
                 let canvasWindow = NSApp.keyWindow
                 let selectGraphOwner = canvasOwner?.selectedGraphOwningComponentAction()
@@ -360,7 +360,7 @@ struct Dust3DEditorApp: App {
                 Divider()
                 Button("Select All Nodes") { store?.selectAllNodes() }
                     .keyboardShortcut("a", modifiers: [.command, .shift])
-                    .disabled(store?.snapshot == nil || store?.isWorking != false || store?.isSelectingRigEdges == true)
+                    .disabled(store?.canSave != true || store?.isSelectingRigEdges == true)
                 let selectEditableGeometry = canvasOwner?.selectEditableGeometryAction()
                 Button("Select Editable Geometry") {
                     guard let canvasWindow, NSApp.keyWindow === canvasWindow, store === canvasOwner,
@@ -393,7 +393,7 @@ struct Dust3DEditorApp: App {
                 }
                 .disabled(showSelectionProperties == nil || canvasWindow == nil || rigAssignmentFocus.hasSheet)
                 Button("Clear Selection") { store?.select(nil) }
-                    .disabled(store?.snapshot == nil || store?.isWorking != false)
+                    .disabled(store?.canSave != true)
                 CanvasPartStateMenu(store: store) { [capturedStore = store, capturedWindow = NSApp.keyWindow] in
                     store === capturedStore && NSApp.keyWindow === capturedWindow && rigAssignmentFocus.allowsAssignment
                 }
@@ -438,12 +438,10 @@ struct Dust3DEditorApp: App {
                     .disabled(invoke == nil || !admitsGraphCommand())
                 }
                 Button("Reverse Edges Between Selected Nodes") {
-                    guard admitsGraphCommand(), graphOwner?.isSelectingRigEdges == false else { return }
+                    guard admitsGraphCommand(), graphOwner?.canReverseEdgesBetweenSelectedNodes == true else { return }
                     graphOwner?.reverseSelectedEdges()
                 }
-                .disabled(
-                    !admitsGraphCommand() || graphOwner?.isSelectingRigEdges != false
-                        || graphOwner?.isWorking != false || graphOwner?.snapshot?.reversibleEdges.isEmpty != false)
+                .disabled(!admitsGraphCommand() || graphOwner?.canReverseEdgesBetweenSelectedNodes != true)
                 let deleteGraph = graphOwner?.canvasGraphEditAction(.deleteSelection)
                 Button("Delete Graph Selection") {
                     guard admitsGraphCommand(), canDeleteGraphSelection else { return }
@@ -460,7 +458,7 @@ struct Dust3DEditorApp: App {
                             set: { store?.setLock(constraint, isLocked: $0) })
                     )
                     .keyboardShortcut(shortcut(for: constraint), modifiers: [.command, .option])
-                    .disabled(store?.snapshot == nil || store?.isWorking != false)
+                    .disabled(store?.canSave != true)
                 }
             }
         }
