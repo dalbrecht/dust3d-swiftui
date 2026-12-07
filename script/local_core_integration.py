@@ -7,7 +7,6 @@ import os
 import re
 from pathlib import Path
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -188,25 +187,26 @@ def run_guarded(action, validate):
 
 def run_disposable_test(root, action):
     work = Path(tempfile.mkdtemp(prefix='local-core-', dir=root))
+    cleanup = False
     try:
         action(work)
-    except KeyboardInterrupt:
-        print(f'Interrupted test workspace retained at {work}', file=sys.stderr)
+    except subprocess.CalledProcessError as failure:
+        # A negative or shell-encoded signal result can leave SwiftPM workers running.
+        cleanup = 0 <= failure.returncode < 128
         raise
-    except Exception as failure:
-        # SwiftPM workers can outlive a cancelled command. Leave their files in place.
-        if isinstance(failure, subprocess.CalledProcessError) and (
-            failure.returncode < 0 or failure.returncode in (128 + signal.SIGHUP, 128 + signal.SIGINT, 128 + signal.SIGTERM)
-        ):
-            print(f'Interrupted test workspace retained at {work}', file=sys.stderr)
-            raise
-        try:
-            shutil.rmtree(work)
-        except OSError as error:
-            print(f'Could not remove isolated test workspace {work}: {error}', file=sys.stderr)
+    except Exception:
+        cleanup = True
         raise
     else:
-        shutil.rmtree(work)
+        cleanup = True
+    finally:
+        if cleanup:
+            try:
+                shutil.rmtree(work)
+            except OSError as error:
+                print(f'Could not remove isolated test workspace {work}: {error}', file=sys.stderr)
+        else:
+            print(f'Interrupted test workspace retained at {work}', file=sys.stderr)
 
 
 def run(app, core, root, arguments, *, keep_work=False):

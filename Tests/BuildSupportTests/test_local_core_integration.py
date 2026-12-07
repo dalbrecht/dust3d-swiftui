@@ -76,9 +76,15 @@ class LocalCoreIntegrationTests(unittest.TestCase):
                 module.run_disposable_test(self.root, fail)
         self.assertEqual(failure.exception.returncode, 23)
 
+    def test_cleanup_failure_does_not_fail_a_successful_test(self):
+        with patch.object(module.shutil, 'rmtree', side_effect=OSError('cleanup failed')):
+            module.run_disposable_test(self.root, lambda _work: None)
+        self.assertEqual(len(list(self.root.glob('local-core-*'))), 1)
+
     def test_interrupted_test_leaves_workspace_for_remaining_workers(self):
         for failure in (KeyboardInterrupt(), subprocess.CalledProcessError(-signal.SIGTERM, ['swift']),
-                        subprocess.CalledProcessError(128 + signal.SIGHUP, ['swift'])):
+                        subprocess.CalledProcessError(128 + signal.SIGHUP, ['swift']),
+                        subprocess.CalledProcessError(128 + signal.SIGKILL, ['swift'])):
             with self.subTest(failure=failure):
                 def interrupt(work):
                     (work / 'worker-output').write_text('still in use')
@@ -86,7 +92,7 @@ class LocalCoreIntegrationTests(unittest.TestCase):
 
                 with self.assertRaises(type(failure)):
                     module.run_disposable_test(self.root, interrupt)
-        self.assertEqual(len(list(self.root.glob('local-core-*/worker-output'))), 3)
+        self.assertEqual(len(list(self.root.glob('local-core-*/worker-output'))), 4)
 
     def test_invalid_pin_is_rejected_before_snapshot(self):
         for state in [None, [], "bad"]:
