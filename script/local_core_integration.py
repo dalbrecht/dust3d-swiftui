@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Build an isolated app snapshot against a local editable dust3d-core checkout."""
 import argparse
-from contextlib import suppress
 import hashlib
 import json
 import os
@@ -188,59 +187,26 @@ def run_guarded(action, validate):
 
 
 def run_disposable_test(root, action):
-    process_group = None
-    termination_signal = None
-
-    def stop_workers():
-        nonlocal process_group
-        group = process_group
-        process_group = None
-        if group is not None:
-            with suppress(ProcessLookupError):
-                os.killpg(group, signal.SIGKILL)
-
-    def request_termination(signum, _frame):
-        nonlocal termination_signal
-        if termination_signal is None:
-            termination_signal = signum
-        stop_workers()
-
-    def check_termination():
-        if termination_signal is not None:
-            raise SystemExit(128 + termination_signal)
-
-    def execute(command, *, check, **options):
-        nonlocal process_group
-        check_termination()
-        # SwiftPM can spawn compiler processes that also write to the workspace.
-        with subprocess.Popen(command, start_new_session=True, **options) as process:
-            process_group = process.pid
-            try:
-                check_termination()
-                status = process.wait()
-            finally:
-                stop_workers()
-        check_termination()
-        if check and status:
-            raise subprocess.CalledProcessError(status, command)
-
-    previous_handlers = {signum: signal.signal(signum, request_termination) for signum in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)}
+    work = Path(tempfile.mkdtemp(prefix='local-core-', dir=root))
     try:
-        work = Path(tempfile.mkdtemp(prefix='local-core-', dir=root))
-        try:
-            action(work, execute)
-        except BaseException:
-            try:
-                shutil.rmtree(work)
-            except OSError as error:
-                print(f'Could not remove isolated test workspace {work}: {error}', file=sys.stderr)
+        action(work)
+    except KeyboardInterrupt:
+        print(f'Interrupted test workspace retained at {work}', file=sys.stderr)
+        raise
+    except Exception as failure:
+        # SwiftPM workers can outlive a cancelled command. Leave their files in place.
+        if isinstance(failure, subprocess.CalledProcessError) and (
+            failure.returncode < 0 or failure.returncode in (128 + signal.SIGHUP, 128 + signal.SIGINT, 128 + signal.SIGTERM)
+        ):
+            print(f'Interrupted test workspace retained at {work}', file=sys.stderr)
             raise
-        else:
+        try:
             shutil.rmtree(work)
-        check_termination()
-    finally:
-        for signum, handler in previous_handlers.items():
-            signal.signal(signum, handler)
+        except OSError as error:
+            print(f'Could not remove isolated test workspace {work}: {error}', file=sys.stderr)
+        raise
+    else:
+        shutil.rmtree(work)
 
 
 def run(app, core, root, arguments, *, keep_work=False):
@@ -252,13 +218,13 @@ def run(app, core, root, arguments, *, keep_work=False):
     before_app, before_core = identity(app), identity(core)
     root.mkdir(parents=True, exist_ok=True)
     if arguments[0] == 'test' and not keep_work and '--enable-code-coverage' not in arguments:
-        return run_disposable_test(root, lambda work, execute: run_in_workspace(
-            app, core, work, arguments, experimental_features, before_app, before_core, execute=execute))
+        return run_disposable_test(root, lambda work: run_in_workspace(
+            app, core, work, arguments, experimental_features, before_app, before_core))
     work = Path(tempfile.mkdtemp(prefix='local-core-', dir=root))
     run_in_workspace(app, core, work, arguments, experimental_features, before_app, before_core)
 
 
-def run_in_workspace(app, core, work, arguments, experimental_features, before_app, before_core, *, execute=subprocess.run):
+def run_in_workspace(app, core, work, arguments, experimental_features, before_app, before_core):
     print(f'Isolated build: {work}', flush=True)
     snapshot_app = work / 'app'
     gitlinks = indexed_gitlinks(app)
@@ -276,14 +242,14 @@ def run_in_workspace(app, core, work, arguments, experimental_features, before_a
                '--config-path', str(work / 'config'), '--security-path', str(work / 'security')]
     env = dict(os.environ, CLANG_MODULE_CACHE_PATH=str(work / 'clang'), SWIFTPM_MODULECACHE_OVERRIDE=str(work / 'modules'), GIT_OPTIONAL_LOCKS='0')
     def swift(*args):
-        execute(['xcrun', 'swift', *args], cwd=snapshot_app,
+        subprocess.run(['xcrun', 'swift', *args], cwd=snapshot_app,
                        env=environment_for_swift_command(env, args[0], experimental_features), check=True)
     run_guarded(lambda: swift('package', *options, 'resolve'), lambda: restore_resolved(resolved, saved))
     run_guarded(lambda: swift('package', *options, 'edit', 'dust3d-core', '--path', str(core)),
                 lambda: restore_resolved(resolved, saved))
     verify_selection(scratch / 'workspace-state.json', core)
     verify_package_link(snapshot_app / 'Packages/dust3d-core', core)
-    execute([sys.executable, str(snapshot_app / 'script/glb_catalog_quarantine.py'), '--core', str(core)], check=True)
+    subprocess.run([sys.executable, str(snapshot_app / 'script/glb_catalog_quarantine.py'), '--core', str(core)], check=True)
     data = {'schemaVersion': 1, 'sourceRevision': before_app['revision'], 'sourceDigest': before_app['digest'],
             'isDirty': before_app['dirty'], 'coreRevision': before_core['revision'],
             'coreDigest': before_core['digest'], 'coreIsDirty': before_core['dirty']}

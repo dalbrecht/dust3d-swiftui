@@ -7,7 +7,7 @@ python3 script/local_core_integration.py --core /absolute/path/to/dust3d-core \
   --build-root /absolute/path/to/disposable-builds build --product Dust3DEditor
 ```
 
-Use `test --filter TestName` to run a focused test. Supported forwarded arguments are `--product`, `--filter`, `--configuration`, `--enable-code-coverage`, `--parallel`, and `--disable-swift-testing`; path, cache, linker and other overrides are rejected. Each invocation prints its own fresh build directory. Ordinary test runs remove that directory when the command exits, including after test or build failures. Pass `--keep-work` before `test` to retain the directory for debugging.
+Use `test --filter TestName` to run a focused test. Supported forwarded arguments are `--product`, `--filter`, `--configuration`, `--enable-code-coverage`, `--parallel`, and `--disable-swift-testing`; path, cache, linker and other overrides are rejected. Each invocation prints its own fresh build directory. Successful tests and ordinary test or build failures remove that directory. Interrupted commands can leave SwiftPM workers running, so their directories are retained. Remove an interrupted run’s directory after its workers have stopped. Pass `--keep-work` before `test` to retain the directory for debugging.
 
 Builds and tests with `--enable-code-coverage` retain their directories for product and coverage collection. Artifacts are in the retained directory’s `build` subdirectory. Remove the invocation directory after collecting the artifacts you need.
 

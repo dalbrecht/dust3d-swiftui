@@ -36,7 +36,7 @@ class LocalCoreIntegrationTests(unittest.TestCase):
         (core / 'source').write_text('keep')
         for failure in (None, ValueError('test failed')):
             with self.subTest(failure=failure):
-                def execute(app, core, work, *_, **options):
+                def execute(app, core, work, *_):
                     (work / 'artifact').write_text('discard')
                     (work / 'linked-core').symlink_to(core, target_is_directory=True)
                     if failure:
@@ -68,7 +68,7 @@ class LocalCoreIntegrationTests(unittest.TestCase):
                 self.assertTrue(execute.call_args.args[2].is_dir())
 
     def test_cleanup_failure_preserves_original_command_status(self):
-        def fail(_work, _execute):
+        def fail(_work):
             raise subprocess.CalledProcessError(23, ['swift'])
 
         with patch.object(module.shutil, 'rmtree', side_effect=OSError('cleanup failed')):
@@ -76,49 +76,17 @@ class LocalCoreIntegrationTests(unittest.TestCase):
                 module.run_disposable_test(self.root, fail)
         self.assertEqual(failure.exception.returncode, 23)
 
-    def test_termination_stops_the_child_group_before_removing_scratch(self):
-        def execute(work, run_command):
-            self.assertTrue(work.exists())
-            run_command(['swift'], check=True)
+    def test_interrupted_test_leaves_workspace_for_remaining_workers(self):
+        for failure in (KeyboardInterrupt(), subprocess.CalledProcessError(-signal.SIGTERM, ['swift']),
+                        subprocess.CalledProcessError(128 + signal.SIGHUP, ['swift'])):
+            with self.subTest(failure=failure):
+                def interrupt(work):
+                    (work / 'worker-output').write_text('still in use')
+                    raise failure
 
-        for interrupted_by in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
-            with self.subTest(interrupted_by=interrupted_by):
-                with patch.object(module.subprocess, 'Popen') as popen, patch.object(module.os, 'killpg') as kill:
-                    child = popen.return_value.__enter__.return_value
-                    child.pid = 1234
-                    child.poll.return_value = 0
-
-                    def wait():
-                        # The group can still contain workers after its leader exits.
-                        signal.raise_signal(interrupted_by)
-                        self.assertEqual(len(list(self.root.glob('local-core-*'))), 1)
-                        return 0
-
-                    child.wait.side_effect = wait
-                    with self.assertRaises(SystemExit) as termination:
-                        module.run_disposable_test(self.root, execute)
-                    kill.assert_called_once_with(1234, signal.SIGKILL)
-                    popen.assert_called_once_with(['swift'], start_new_session=True)
-                self.assertEqual(termination.exception.code, 128 + interrupted_by)
-                self.assertEqual(list(self.root.glob('local-core-*')), [])
-
-    def test_interrupt_during_spawn_still_stops_the_child_group(self):
-        with patch.object(module.subprocess, 'Popen') as popen, patch.object(module.os, 'killpg') as kill:
-            child = popen.return_value
-            child.pid = 1234
-
-            def enter():
-                signal.raise_signal(signal.SIGINT)
-                return child
-
-            child.__enter__.side_effect = enter
-            with self.assertRaises(SystemExit) as termination:
-                module.run_disposable_test(
-                    self.root, lambda _work, execute: execute(['swift'], check=True))
-            kill.assert_called_once_with(1234, signal.SIGKILL)
-            child.__exit__.assert_called_once()
-        self.assertEqual(termination.exception.code, 128 + signal.SIGINT)
-        self.assertEqual(list(self.root.glob('local-core-*')), [])
+                with self.assertRaises(type(failure)):
+                    module.run_disposable_test(self.root, interrupt)
+        self.assertEqual(len(list(self.root.glob('local-core-*/worker-output'))), 3)
 
     def test_invalid_pin_is_rejected_before_snapshot(self):
         for state in [None, [], "bad"]:
