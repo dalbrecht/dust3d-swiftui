@@ -224,7 +224,7 @@ def run_disposable_test(root, action):
         if check and status:
             raise subprocess.CalledProcessError(status, command)
 
-    previous_handlers = {signum: signal.signal(signum, request_termination) for signum in (signal.SIGTERM, signal.SIGHUP)}
+    previous_handlers = {signum: signal.signal(signum, request_termination) for signum in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)}
     try:
         work = Path(tempfile.mkdtemp(prefix='local-core-', dir=root))
         try:

@@ -81,7 +81,7 @@ class LocalCoreIntegrationTests(unittest.TestCase):
             self.assertTrue(work.exists())
             run_command(['swift'], check=True)
 
-        for interrupted_by in (signal.SIGTERM, signal.SIGHUP):
+        for interrupted_by in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
             with self.subTest(interrupted_by=interrupted_by):
                 with patch.object(module.subprocess, 'Popen') as popen, patch.object(module.os, 'killpg') as kill:
                     child = popen.return_value.__enter__.return_value
@@ -101,6 +101,24 @@ class LocalCoreIntegrationTests(unittest.TestCase):
                     popen.assert_called_once_with(['swift'], start_new_session=True)
                 self.assertEqual(termination.exception.code, 128 + interrupted_by)
                 self.assertEqual(list(self.root.glob('local-core-*')), [])
+
+    def test_interrupt_during_spawn_still_stops_the_child_group(self):
+        with patch.object(module.subprocess, 'Popen') as popen, patch.object(module.os, 'killpg') as kill:
+            child = popen.return_value
+            child.pid = 1234
+
+            def enter():
+                signal.raise_signal(signal.SIGINT)
+                return child
+
+            child.__enter__.side_effect = enter
+            with self.assertRaises(SystemExit) as termination:
+                module.run_disposable_test(
+                    self.root, lambda _work, execute: execute(['swift'], check=True))
+            kill.assert_called_once_with(1234, signal.SIGKILL)
+            child.__exit__.assert_called_once()
+        self.assertEqual(termination.exception.code, 128 + signal.SIGINT)
+        self.assertEqual(list(self.root.glob('local-core-*')), [])
 
     def test_invalid_pin_is_rejected_before_snapshot(self):
         for state in [None, [], "bad"]:
