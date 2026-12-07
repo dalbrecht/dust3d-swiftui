@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import sys
 import unittest
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'script' / 'local_core_integration.py'
 sys.path.insert(0, str(SCRIPT.parent))
@@ -25,6 +26,44 @@ class LocalCoreIntegrationTests(unittest.TestCase):
         self.snapshot = self.root / 'snapshot'
         self.resolved.write_bytes(b'{"pins":[{"identity":"dust3d-core","state":{"revision":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}]}\n')
         module.save_resolved(self.resolved, self.snapshot)
+
+    def test_test_workspace_is_removed_on_success_and_failure(self):
+        app, core, builds = (self.root / name for name in ('app', 'core', 'builds'))
+        app.mkdir()
+        core.mkdir()
+        (core / 'source').write_text('keep')
+        for failure in (None, ValueError('test failed')):
+            with self.subTest(failure=failure):
+                def execute(app, core, work, *_):
+                    (work / 'artifact').write_text('discard')
+                    (work / 'linked-core').symlink_to(core, target_is_directory=True)
+                    if failure:
+                        raise failure
+
+                with patch.object(module, 'verify_core_inputs'), patch.object(module, 'identity'), \
+                        patch.object(module, 'run_in_workspace', side_effect=execute):
+                    if failure:
+                        with self.assertRaisesRegex(ValueError, 'test failed'):
+                            module.run(app, core, builds, ['test'])
+                    else:
+                        module.run(app, core, builds, ['test'])
+                self.assertEqual(list(builds.iterdir()), [])
+                self.assertEqual((core / 'source').read_text(), 'keep')
+
+    def test_explicit_retention_and_artifact_commands_keep_workspace(self):
+        app, core, builds = (self.root / name for name in ('app', 'core', 'builds'))
+        app.mkdir()
+        core.mkdir()
+        for arguments, keep_work in [
+            (['test'], True),
+            (['test', '--enable-code-coverage'], False),
+            (['build'], False),
+        ]:
+            with self.subTest(arguments=arguments, keep_work=keep_work):
+                with patch.object(module, 'verify_core_inputs'), patch.object(module, 'identity'), \
+                        patch.object(module, 'run_in_workspace') as execute:
+                    module.run(app, core, builds, arguments, keep_work=keep_work)
+                self.assertTrue(execute.call_args.args[2].is_dir())
 
     def test_invalid_pin_is_rejected_before_snapshot(self):
         for state in [None, [], "bad"]:
