@@ -188,41 +188,43 @@ def run_guarded(action, validate):
 
 
 def run_disposable_test(root, action):
-    child = None
-    termination_requested = False
+    process_group = None
+    termination_signal = None
 
-    def stop_child():
-        if child is not None and child.poll() is None:
+    def stop_workers():
+        nonlocal process_group
+        group = process_group
+        process_group = None
+        if group is not None:
             with suppress(ProcessLookupError):
-                os.killpg(child.pid, signal.SIGKILL)
+                os.killpg(group, signal.SIGKILL)
 
-    def request_termination(_signum, _frame):
-        nonlocal termination_requested
-        termination_requested = True
-        stop_child()
+    def request_termination(signum, _frame):
+        nonlocal termination_signal
+        if termination_signal is None:
+            termination_signal = signum
+        stop_workers()
+
+    def check_termination():
+        if termination_signal is not None:
+            raise SystemExit(128 + termination_signal)
 
     def execute(command, *, check, **options):
-        nonlocal child
-        if termination_requested:
-            raise SystemExit(128 + signal.SIGTERM)
+        nonlocal process_group
+        check_termination()
         # SwiftPM can spawn compiler processes that also write to the workspace.
         with subprocess.Popen(command, start_new_session=True, **options) as process:
-            child = process
+            process_group = process.pid
             try:
-                if termination_requested:
-                    stop_child()
+                check_termination()
                 status = process.wait()
-            except BaseException:
-                stop_child()
-                raise
             finally:
-                child = None
-        if termination_requested:
-            raise SystemExit(128 + signal.SIGTERM)
+                stop_workers()
+        check_termination()
         if check and status:
             raise subprocess.CalledProcessError(status, command)
 
-    previous_handler = signal.signal(signal.SIGTERM, request_termination)
+    previous_handlers = {signum: signal.signal(signum, request_termination) for signum in (signal.SIGTERM, signal.SIGHUP)}
     try:
         work = Path(tempfile.mkdtemp(prefix='local-core-', dir=root))
         try:
@@ -235,10 +237,10 @@ def run_disposable_test(root, action):
             raise
         else:
             shutil.rmtree(work)
-        if termination_requested:
-            raise SystemExit(128 + signal.SIGTERM)
+        check_termination()
     finally:
-        signal.signal(signal.SIGTERM, previous_handler)
+        for signum, handler in previous_handlers.items():
+            signal.signal(signum, handler)
 
 
 def run(app, core, root, arguments, *, keep_work=False):

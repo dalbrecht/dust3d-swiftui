@@ -81,23 +81,26 @@ class LocalCoreIntegrationTests(unittest.TestCase):
             self.assertTrue(work.exists())
             run_command(['swift'], check=True)
 
-        with patch.object(module.subprocess, 'Popen') as popen, patch.object(module.os, 'killpg') as kill:
-            child = popen.return_value.__enter__.return_value
-            child.pid = 1234
-            child.poll.return_value = None
+        for interrupted_by in (signal.SIGTERM, signal.SIGHUP):
+            with self.subTest(interrupted_by=interrupted_by):
+                with patch.object(module.subprocess, 'Popen') as popen, patch.object(module.os, 'killpg') as kill:
+                    child = popen.return_value.__enter__.return_value
+                    child.pid = 1234
+                    child.poll.return_value = 0
 
-            def wait():
-                signal.raise_signal(signal.SIGTERM)
-                self.assertEqual(len(list(self.root.glob('local-core-*'))), 1)
-                return -signal.SIGKILL
+                    def wait():
+                        # The group can still contain workers after its leader exits.
+                        signal.raise_signal(interrupted_by)
+                        self.assertEqual(len(list(self.root.glob('local-core-*'))), 1)
+                        return 0
 
-            child.wait.side_effect = wait
-            with self.assertRaises(SystemExit) as termination:
-                module.run_disposable_test(self.root, execute)
-            kill.assert_called_once_with(1234, signal.SIGKILL)
-            popen.assert_called_once_with(['swift'], start_new_session=True)
-        self.assertEqual(termination.exception.code, 128 + signal.SIGTERM)
-        self.assertEqual(list(self.root.glob('local-core-*')), [])
+                    child.wait.side_effect = wait
+                    with self.assertRaises(SystemExit) as termination:
+                        module.run_disposable_test(self.root, execute)
+                    kill.assert_called_once_with(1234, signal.SIGKILL)
+                    popen.assert_called_once_with(['swift'], start_new_session=True)
+                self.assertEqual(termination.exception.code, 128 + interrupted_by)
+                self.assertEqual(list(self.root.glob('local-core-*')), [])
 
     def test_invalid_pin_is_rejected_before_snapshot(self):
         for state in [None, [], "bad"]:
