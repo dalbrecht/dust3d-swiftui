@@ -49,6 +49,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: dust3d-debug-built-appimage
+          retention-days: 3
           path: dust3d-debug-built.AppImage
 
   fedora-appimage-crash-debug:
@@ -211,6 +212,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: fedora-appimage-crash-debug
+          retention-days: 3
           path: |
             sha256sum.txt
             file.txt

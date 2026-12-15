@@ -70,6 +70,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: dust3d-${{ github.ref_name }}-ubuntu-22.04.png
+          retention-days: 3
           path: dust3d-${{ github.ref_name }}-ubuntu-22.04.png
       - name: Run test models
         env:
@@ -90,11 +91,13 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-report-ubuntu-22.04
+          retention-days: 3
           path: test_output/report.html
       - name: Upload Linux AppImage artifact
         uses: actions/upload-artifact@v7
         with:
           name: dust3d-${{ github.ref_name }}.AppImage
+          retention-days: 7
           path: dust3d-${{ github.ref_name }}.AppImage
   win32-msvc-upload:
     runs-on: windows-2022
@@ -171,6 +174,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: dust3d-${{ github.ref_name }}-windows-2022.png
+          retention-days: 3
           path: dust3d-${{ github.ref_name }}-windows-2022.png
       - name: Run application and capture Windows 1080p 200% screenshot
         run: |
@@ -191,6 +195,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: dust3d-${{ github.ref_name }}-windows-2022-1080p-200pct.png
+          retention-days: 3
           path: dust3d-${{ github.ref_name }}-windows-2022-1080p-200pct.png
       - name: Run test models
         env:
@@ -207,11 +212,13 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-report-windows-2022
+          retention-days: 3
           path: test_output/report.html
       - name: Upload Windows zip artifact
         uses: actions/upload-artifact@v7
         with:
           name: dust3d-${{ github.ref_name }}
+          retention-days: 7
           path: Dust3D-win32-x86_64.zip
   macos-upload:
     runs-on: macos-latest
@@ -261,6 +268,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: dust3d-${{ github.ref_name }}-macos-latest.png
+          retention-days: 3
           path: dust3d-${{ github.ref_name }}-macos-latest.png
       - name: Run test models
         env:
@@ -274,11 +282,13 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-report-macos-latest
+          retention-days: 3
           path: test_output/report.html
       - name: Upload macOS DMG artifact
         uses: actions/upload-artifact@v7
         with:
           name: dust3d-${{ github.ref_name }}.dmg
+          retention-days: 7
           path: application/dust3d-${{ github.ref_name }}.dmg
 
   agent-modeling-upload:
@@ -295,6 +305,7 @@ jobs:
           # Upload the zip as-is so the download is not a zip inside a zip. With
           # archive: false the artifact is named after the file and `name` is ignored.
           name: dust3d-agent-modeling-${{ github.ref_name }}.zip
+          retention-days: 7
           path: dust3d-agent-modeling-${{ github.ref_name }}.zip
           archive: false
 
