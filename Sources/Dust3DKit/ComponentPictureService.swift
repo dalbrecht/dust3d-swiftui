@@ -1,6 +1,7 @@
 import Dust3DDocument
 import Dust3DEngine
 import Foundation
+import os
 
 /// Invalid component picture requests, separate from document and generation failures.
 public enum ComponentPictureError: LocalizedError, Equatable, Sendable {
@@ -25,6 +26,7 @@ public protocol ComponentPictureServing: Sendable {
 public actor ComponentPictureService: ComponentPictureServing {
     /// The native batch accepts at most this many components for each generation.
     static let maximumBatch = 256
+    private static let logger = Logger(subsystem: "org.dust3d.editor", category: "component-pictures")
     private static let maximumOutputBytes = 64 * 1024 * 1024
 
     public init() {}
@@ -36,7 +38,7 @@ public actor ComponentPictureService: ComponentPictureServing {
     ///   - side: Pixel width and height in 16...256.
     /// - Returns: Pictures by component. Components without geometry are absent.
     /// - Throws: `ComponentPictureError`, original `MeshLoadingError` or `CancellationError`.
-    /// - Note: An unreadable color image falls back to the component's color.
+    /// - Note: An unreadable color image is logged and falls back to the component's color.
     /// - Example: `let pictures = try await service.pictures(data: archive, componentIDs: ids, side: 64)`.
     public func pictures(data: Data, componentIDs: [String], side: Int) async throws -> [String: ComponentPicture] {
         guard ComponentPictureRenderer.allowedSides.contains(side) else {
@@ -75,10 +77,23 @@ public actor ComponentPictureService: ComponentPictureServing {
         into result: inout [String: ComponentPicture]
     ) throws {
         let byImage = Dictionary(grouping: geometries) { Self.identity($0.value.colorImageID) }
-        let images = byImage.keys.contains { !$0.isEmpty } ? Self.imageReferences(data) : nil
+        var document: Dust3DDocument?
+        if byImage.keys.contains(where: { !$0.isEmpty }) { document = try Dust3DDocument(data: data) }
+        let assets = document?.colorImageAssets() ?? []
         for (imageID, components) in byImage {
             // Only one decoded image is alive at a time.
-            let image = try images.flatMap { try Self.decode(imageID, from: $0) }
+            var image: MeshBakeImage?
+            if let document, !imageID.isEmpty {
+                do {
+                    image = try Self.decode(imageID, assets: assets, document: document)
+                } catch let error as CancellationError {
+                    throw error
+                } catch {
+                    // One broken image only costs its own components their texture.
+                    let cause = error.localizedDescription
+                    Self.logger.error("Image \(imageID, privacy: .private) failed: \(cause, privacy: .private)")
+                }
+            }
             for (id, geometry) in components {
                 try Task.checkCancellation()
                 result[id] = try ComponentPictureRenderer.render(geometry, image: image, side: side)
@@ -86,31 +101,21 @@ public actor ComponentPictureService: ComponentPictureServing {
         }
     }
 
-    private typealias Images = (document: Dust3DDocument, assets: [String: DocumentColorImageAsset])
-
-    private static func imageReferences(_ data: Data) -> Images? {
-        guard let document = try? Dust3DDocument(data: data) else { return nil }
-        // One broken image must not take the others away, so each asset stands on its own.
-        let usable = document.colorImageAssets().filter(\.canAssign).compactMap { asset in
-            asset.imageID.map { (identity($0), asset) }
+    private static func decode(_ imageID: String, assets: [DocumentColorImageAsset], document: Dust3DDocument) throws
+        -> MeshBakeImage
+    {
+        guard let asset = assets.first(where: { $0.imageID.map(identity) == imageID }) else {
+            throw TextureImageReferenceError.missingAsset("images/{\(imageID)}.png")
         }
-        return (document, Dictionary(usable, uniquingKeysWith: { first, _ in first }))
-    }
-
-    private static func decode(_ imageID: String, from images: Images) throws -> MeshBakeImage? {
+        if let issue = asset.issue { throw issue }
         let maximumEncodedBytes = 32 * 1024 * 1024
-        guard let asset = images.assets[imageID], asset.encodedByteCount <= maximumEncodedBytes,
-            let encoded = images.document.asset(named: asset.assetName)
-        else { return nil }
-        do {
-            return try MeshPNGDecoder.decode(
-                encoded, imageID: imageID, maximumEncodedBytes: maximumEncodedBytes,
-                maximumDecodedBytes: 64 * 1024 * 1024)
-        } catch let error as CancellationError {
-            throw error
-        } catch {
-            return nil
+        guard asset.encodedByteCount <= maximumEncodedBytes else { throw MeshPNGDecodingError.encodedLimitExceeded }
+        guard let encoded = document.asset(named: asset.assetName) else {
+            throw TextureImageReferenceError.missingAsset(asset.assetName)
         }
+        return try MeshPNGDecoder.decode(
+            encoded, imageID: imageID, maximumEncodedBytes: maximumEncodedBytes,
+            maximumDecodedBytes: 64 * 1024 * 1024)
     }
 
     /// Archives write the same image identity with or without braces.
