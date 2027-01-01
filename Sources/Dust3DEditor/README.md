@@ -218,8 +218,11 @@ as one-step undoable choices. The role does not unlock, hide or move nodes.
 Profile-only documents clear the joined mesh without a generation error while
 retaining editable graph overlays. Stitching roles provide inputs for component
 stitching; parameter controls and broader stitching acceptance remain separate
-work. Unsupported source roles (including ImportedModel) remain explicit until
-replacement; this does not implement embedded GLB import.
+work. Unsupported source roles remain explicit until replacement.
+
+Import GLB File embeds a model and makes the part an imported model in one undo
+step. Replace GLB File swaps the model. The engine checks the file before the
+document changes. See [ADR 0181](../../docs/adr/0181-part-model-import.md).
 
 Group component inspectors expose stitching Front/Back/Side closed flags, Target
 segments (0–100, zero automatic), Loop cap depth (0–2) and sharpness (0–1).

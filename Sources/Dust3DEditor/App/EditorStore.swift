@@ -1294,6 +1294,10 @@ final class EditorStore {
     private(set) var colorImagePreparation: Task<Void, Never>?
     private(set) var isPreparingColorImage = false
     private var colorImageRequestID = UUID()
+    private let partModels: any PartModelServing
+    private(set) var partModelPreparation: Task<Void, Never>?
+    private(set) var isPreparingPartModel = false
+    private var partModelRequestID = UUID()
     private var operationRequestID = UUID()
     private let referenceColorRaster: any ReferenceColorRasterServing
     private let referenceColorApplying: any ReferenceColorApplying
@@ -1319,6 +1323,7 @@ final class EditorStore {
 
     init(
         colorImages: any ColorImageServing = ColorImageService(),
+        partModels: any PartModelServing = PartModelService(),
         referenceImages: any ReferenceImageServing = ReferenceImageService(),
         preview: any EditorPreviewServing = EditorPreviewService(),
         materialBaker: any ArchiveTextureBaking = ArchiveTextureBakingService(),
@@ -1340,6 +1345,7 @@ final class EditorStore {
         authoringCatalog = EditorAnimationCatalogState(service: animationCatalog)
         self.exportService = exportService
         self.colorImages = colorImages
+        self.partModels = partModels
         self.referenceImages = referenceImages
         self.preview = preview
         self.colorDraftPreview = colorDraftPreview ?? OrdinaryColorDraftPreviewService(preview: preview)
@@ -1660,7 +1666,7 @@ final class EditorStore {
             throw EditorExportWorkflowError.notReady
         }
         let target = capturedTarget ?? EditorExportTarget(snapshot: snapshot)
-        cancelColorImagePreparation()
+        cancelFilePreparation()
         cancelOriginDrag()
         let requestID = UUID()
         operationRequestID = requestID
@@ -1752,7 +1758,7 @@ final class EditorStore {
         changeAddPlacementDestination(.selection)
         cancelAnimationQuery()
         cancelExport()
-        cancelColorImagePreparation()
+        cancelFilePreparation()
         graphWheelQueue = nil
         operation?.cancel()
         let requestID = UUID()
@@ -1762,6 +1768,7 @@ final class EditorStore {
         isWorking = true
         recoveryLoadResult = nil
         componentColorImageChoiceRequest = nil
+        partModelChoiceRequest = nil
         qtXMLFilePasteRequest = nil
         referenceImageFileRequest = nil
         defer { if operationRequestID == requestID { isWorking = false } }
@@ -1781,6 +1788,90 @@ final class EditorStore {
                 recoveryLoadResult = .failure(error)
                 diagnostics?.record(.documentOpenFailed)
                 errorMessage = Self.message(error)
+            }
+        }
+    }
+
+    private func cancelFilePreparation() {
+        cancelColorImagePreparation()
+        cancelPartModelPreparation()
+    }
+
+    func cancelPartModelPreparation() {
+        partModelRequestID = UUID()
+        partModelPreparation?.cancel()
+        partModelPreparation = nil
+        isPreparingPartModel = false
+    }
+
+    private struct PartModelChoiceRequest {
+        let id = UUID()
+        let partID: String
+        let target: CanvasAdjustmentTarget
+    }
+
+    private var partModelChoiceRequest: PartModelChoiceRequest?
+    var partModelChoiceRequestID: UUID? { partModelChoiceRequest?.id }
+
+    func canImportPartModel(_ partID: String, target: CanvasAdjustmentTarget) -> Bool {
+        guard !isWorking, let source = acceptedDocumentSource, target.isCurrent(in: source) else { return false }
+        return source.parts.contains { $0.id.utf8.elementsEqual(partID.utf8) }
+    }
+
+    func choosePartModel(_ partID: String, target: CanvasAdjustmentTarget) {
+        guard partModelChoiceRequest == nil, canImportPartModel(partID, target: target) else { return }
+        partModelChoiceRequest = .init(partID: partID, target: target)
+    }
+
+    func cancelPartModelChoice(requestID: UUID) {
+        guard partModelChoiceRequestID == requestID else { return }
+        partModelChoiceRequest = nil
+    }
+
+    func finishPartModelChoice(requestID: UUID, result: Result<[URL], any Error>) {
+        guard let request = partModelChoiceRequest, request.id == requestID else { return }
+        partModelChoiceRequest = nil
+        guard canImportPartModel(request.partID, target: request.target) else { return }
+        do {
+            let urls = try result.get()
+            guard urls.count == 1, let url = urls.first else { throw PartModelError.invalidFile }
+            importPartModel(url: url, partID: request.partID, target: request.target)
+        } catch {
+            if (error as? CocoaError)?.code != .userCancelled { errorMessage = Self.message(error) }
+        }
+    }
+
+    /// Check the file away from the main actor, then change the part in one undo step.
+    func importPartModel(url: URL, partID: String, target: CanvasAdjustmentTarget) {
+        guard canImportPartModel(partID, target: target) else { return }
+        cancelFilePreparation()
+        let requestID = partModelRequestID
+        isPreparingPartModel = true
+        errorMessage = nil
+        partModelPreparation = Task {
+            defer {
+                if partModelRequestID == requestID {
+                    isPreparingPartModel = false
+                    partModelPreparation = nil
+                }
+            }
+            do {
+                let glb = try await partModels.importModel(url: url)
+                guard !Task.isCancelled, !stopped, partModelRequestID == requestID,
+                    canImportPartModel(partID, target: target)
+                else { return }
+                // End preparation before perform invalidates pending file requests.
+                isPreparingPartModel = false
+                partModelPreparation = nil
+                let modelID = "{\(UUID().uuidString.lowercased())}"
+                perform(acceptCommittedCancellation: true) {
+                    try await $0.apply(
+                        [.importPartModel(id: partID, modelID: modelID, glb: glb)], selecting: nil, target: target)
+                }
+            } catch {
+                if !Task.isCancelled, partModelRequestID == requestID, canImportPartModel(partID, target: target) {
+                    errorMessage = Self.message(error)
+                }
             }
         }
     }
@@ -1928,7 +2019,7 @@ final class EditorStore {
         prepare: @escaping @Sendable () async throws -> PreparedColorImage
     ) {
         guard canEditComponentColorImage(destination) else { return }
-        cancelColorImagePreparation()
+        cancelFilePreparation()
         let requestID = colorImageRequestID
         isPreparingColorImage = true
         errorMessage = nil
@@ -4151,7 +4242,7 @@ final class EditorStore {
     private func copyGraph(to destination: GraphClipboardDestination, cut: Bool = false) {
         guard cut ? canCutNodes : canCopyNodes, !stopped else { return }
         let sourceIdentity = acceptedDocumentSource?.documentIdentity
-        cancelColorImagePreparation()
+        cancelFilePreparation()
         cancelOriginDrag()
         let requestID = UUID()
         operationRequestID = requestID
@@ -4891,6 +4982,7 @@ final class EditorStore {
         changeComponentBrowseGroup(nil)
         canvasGraphHoverCache = CanvasGraphHover.Cache()
         componentColorImageChoiceRequest = nil
+        partModelChoiceRequest = nil
         qtXMLFilePasteRequest = nil
         referenceImageFileRequest = nil
         canvasProfileMotion = nil
@@ -4908,7 +5000,7 @@ final class EditorStore {
         authoringCatalog.stop()
         cancelAnimationQuery()
         cancelExport()
-        cancelColorImagePreparation()
+        cancelFilePreparation()
         operationRequestID = UUID()
         isWorking = false
         cancelOriginDrag()
@@ -4935,7 +5027,7 @@ final class EditorStore {
             completion?(false)
             return
         }
-        cancelColorImagePreparation()
+        cancelFilePreparation()
         cancelOriginDrag(preservingMode: preserveOriginMode)
         let requestID = UUID()
         operationRequestID = requestID
@@ -5202,6 +5294,9 @@ final class EditorStore {
     }
 
     static func message(_ error: Error) -> String {
+        if let model = error as? PartModelImportError {
+            return "Could not import \(model.fileName): \(message(model.cause))"
+        }
         if error is ComponentWrapBindingError {
             return "The wrapping weights inspector changed. Choose the source again."
         }
@@ -5301,6 +5396,7 @@ final class EditorStore {
             case .invalidPartMirrorOrigin: return "Set all three canvas origin coordinates before enabling Mirrored."
             case .invalidPartMaterial: return "Enter a material value within its supported range."
             case .invalidPartDeformation: return "Enter a scale from 0 to 2 that the modeling engine can represent."
+            case .invalidPartModel: return "Choose a complete glTF 2.0 binary file."
             case .invalidPartName: return "Use a single-line part name of at most 1024 UTF-8 bytes."
             case .invalidBoneName:
                 return "Use an exact bone name of at most 1024 UTF-8 bytes without controls or newlines."
