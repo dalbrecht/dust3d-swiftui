@@ -164,7 +164,7 @@ private func stitchingClosureTitle(_ property: ComponentStitchingClosureProperty
     }
 }
 
-private struct StitchingNumberControl: View {
+struct StitchingNumberControl: View {
     let title: String
     let identifier: String
     let identity: String

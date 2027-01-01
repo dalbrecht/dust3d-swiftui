@@ -21,7 +21,7 @@ struct NodeDeformationControls: View {
     }
 }
 
-private struct NodeDeformationField: View {
+struct NodeDeformationField: View {
     let store: EditorStore
     let node: DocumentNode
     let property: PartDeformationProperty

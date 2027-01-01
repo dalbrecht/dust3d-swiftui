@@ -117,7 +117,7 @@ struct ComponentInspector: View {
     }
 }
 
-private struct ComponentNameFields: View {
+struct ComponentNameFields: View {
     let name: String
     let title: LocalizedStringKey
     let apply: (@MainActor (String) -> Void)?
