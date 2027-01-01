@@ -760,7 +760,7 @@ public actor EditorSession {
         }
     }
 
-    /// Apply one thickness edit against the captured selected part and document/constraint revisions.
+    /// Apply one thickness edit against the captured inspected part and document/constraint revisions.
     /// - Returns: One atomic history entry, or unchanged history for a semantic no-op.
     /// - Throws: Cancellation, stale selection or document validation errors without partial publication.
     public func setPartHollowThickness(
@@ -768,7 +768,7 @@ public actor EditorSession {
     ) throws -> EditorSnapshot {
         try updateWithResult(checkCancellationBeforePublication: true) { state in
             try Task.checkCancellation()
-            guard target.isCurrent(in: state.snapshot), state.snapshot.selectedPart?.id == id else {
+            guard target.isCurrent(in: state.snapshot), state.snapshot.inspectedPart?.id == id else {
                 throw EditorError.stalePartGraphSelection
             }
             try state.apply([.setPartHollowThickness(id: id, thickness: thickness)])

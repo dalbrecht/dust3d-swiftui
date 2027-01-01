@@ -10,7 +10,7 @@ import XCTest
 @MainActor final class PartHollowControlsTests: XCTestCase {
     private let partID = "{00000000-0000-4000-8000-000000000010}"
 
-    private func tube() throws -> Dust3DDocument {
+    private func tube(secondComponent: String = "") throws -> Dust3DDocument {
         let first = "{00000000-0000-4000-8000-000000000011}"
         let second = "{00000000-0000-4000-8000-000000000012}"
         return try Dust3DDocument(
@@ -25,6 +25,7 @@ import XCTest
                 <part id='\(partID)' target='Model' interpolated='false' rounded='false'/>
                 </parts><components>
                 <component id='{00000000-0000-4000-8000-000000000001}' linkDataType='partId' linkData='\(partID)'/>
+                \(secondComponent)
                 </components></canvas>
                 """.utf8))
     }
@@ -78,6 +79,23 @@ import XCTest
         try await settle(store)
         try await wait("Undo did not refresh the field") { self.text(of: field) == "0" }
         XCTAssertEqual(store.mesh?.triangleCount, 16)
+    }
+
+    func testApplyWorksWhenSelectedComponentsShareThePart() async throws {
+        let shared = "{00000000-0000-4000-8000-000000000002}"
+        let original = try tube(
+            secondComponent: "<component id='\(shared)' linkDataType='partId' linkData='\(partID)'/>")
+        let store = EditorStore()
+        defer { store.stop() }
+        await store.load(data: original.encoded())
+        try await settle(store)
+        store.selectComponents(["{00000000-0000-4000-8000-000000000001}", shared])
+        try await settle(store)
+        let snapshot = try XCTUnwrap(store.snapshot)
+        XCTAssertEqual(snapshot.inspectedPart?.id, partID)
+        store.setPartHollowThickness(partID, value: "0.5", target: CanvasAdjustmentTarget(snapshot: snapshot))
+        try await settle(store)
+        XCTAssertEqual(try store.snapshot?.document.partHollowThicknessSource(id: partID), "0.5")
     }
 
     func testControlsRenderInBothAppearancesWithoutEditing() async throws {

@@ -58,4 +58,22 @@ final class HollowHistoryTests: XCTestCase {
             XCTFail("Stale selection must reject the edit")
         } catch EditorError.stalePartGraphSelection {}
     }
+
+    func testHollowEditAcceptsSeveralComponentsSharingOnePart() async throws {
+        let xml = """
+            <canvas><parts><part id='p'/></parts><components>
+            <component id='a' linkDataType='partId' linkData='p'/>
+            <component id='b' linkDataType='partId' linkData='p'/>
+            </components></canvas>
+            """
+        let original = try Dust3DDocument(snapshotXML: Data(xml.utf8))
+        let session = EditorSession()
+        _ = try await session.open(data: original.encoded())
+        let selected = try await session.selectComponents(["a", "b"])
+        XCTAssertNil(selected.selectedPart)
+        XCTAssertEqual(selected.inspectedPart?.id, "p")
+        let edited = try await session.setPartHollowThickness(
+            id: "p", thickness: 0.5, target: CanvasAdjustmentTarget(snapshot: selected))
+        XCTAssertEqual(try edited.document.partHollowThicknessSource(id: "p"), "0.5")
+    }
 }
