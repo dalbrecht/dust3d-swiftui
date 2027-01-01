@@ -28,7 +28,8 @@ enum PartModelImport {
 
     /// Point one part at a model. A part that changes role leaves boolean combination, as in Qt.
     static func assign(_ model: XMLDocument, partID: String, modelID: String) throws {
-        let parts = DocumentXML.childElements(model.rootElement(), named: "parts").first?.elements(forName: "part") ?? []
+        let container = DocumentXML.childElements(model.rootElement(), named: "parts").first
+        let parts = container?.elements(forName: "part") ?? []
         guard let part = parts.first(where: { $0.attribute(forName: "id")?.stringValue == partID })
         else { throw DocumentError.missingPart(partID) }
         guard
