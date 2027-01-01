@@ -26,6 +26,23 @@ private final class RecordedGLBEncoding: GLBExportOperation, @unchecked Sendable
     var recorded: [(Data, Int, Bool)] { lock.withLock { calls } }
 }
 
+private enum GLBGateError: Error { case timedOut, missingCancellation }
+
+private struct GatedGLBEncoding: GLBExportOperation {
+    let started: AsyncStream<Void>.Continuation
+    let proceed: DispatchSemaphore
+
+    func encode(archive: Data, maximumOutputPayloadBytes: Int, cancellation: OpaquePointer) throws
+        -> DocumentExportArtifact
+    {
+        started.yield(())
+        started.finish()
+        guard proceed.wait(timeout: .now() + 5) == .success else { throw GLBGateError.timedOut }
+        guard dust3d_cancellation_token_is_cancelled(cancellation) == 1 else { throw GLBGateError.missingCancellation }
+        return .init(bytes: Data([1]), warning: "")
+    }
+}
+
 @MainActor
 final class NativeGLBExportEncoderTests: XCTestCase {
     private func fixture(_ name: String) throws -> Data {
@@ -99,6 +116,23 @@ final class NativeGLBExportEncoderTests: XCTestCase {
                 XCTAssertEqual(error.message, original.message)
             }
         }
+    }
+
+    func testActiveCancellationReachesNativeTokenAndCannotPublish() async throws {
+        let (started, continuation) = AsyncStream<Void>.makeStream()
+        let proceed = DispatchSemaphore(value: 0)
+        let encoder = try NativeGLBExportEncoder(
+            maximumOutputPayloadBytes: 1024, operation: GatedGLBEncoding(started: continuation, proceed: proceed))
+        let task = Task { try await encoder.encode(archive: Data([1]), format: .glb) }
+        var iterator = started.makeAsyncIterator()
+        let entered: Void? = await iterator.next()
+        XCTAssertNotNil(entered)
+        task.cancel()
+        proceed.signal()
+        do {
+            _ = try await task.value
+            XCTFail("Cancelled output must not be published")
+        } catch is CancellationError {}
     }
 
     func testCapsuleExportsCompleteGLBTriangles() async throws {
