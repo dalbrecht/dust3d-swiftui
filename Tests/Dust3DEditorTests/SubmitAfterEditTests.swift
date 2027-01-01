@@ -194,6 +194,15 @@ import XCTest
         try await assertBatchReturnApplies("#ABCDEF", over: "#123456") { $0.wrapping.inkText }
     }
 
+    func testMixedBatchDraftClearsWhenOneGroupChanges() async throws {
+        try await assertReturnApplies(
+            "500", over: "", at: 1, keepsDraft: false, in: try groups(faces: ("200", "300")),
+            select: { $0.selectComponents(["group-a", "group-b"]) },
+            anotherEdit: { $0.setComponentWrapFaces("group-a", faces: "250") },
+            result: { $0.selectedComponentRows.first?.component.wrapping.targetFaces.map { String($0) } },
+            content: { store, _ in self.selectionInspector(store) })
+    }
+
     private func assertBatchReturnApplies(
         _ draft: String, over initial: String, at index: Int = 0, expected: String? = nil, leaves: String? = nil,
         value: @escaping (DocumentComponent) -> String?
@@ -208,15 +217,15 @@ import XCTest
             content: { store, _ in self.selectionInspector(store) })
     }
 
-    private func groups() throws -> Dust3DDocument {
+    private func groups(faces: (String, String) = ("100", "100")) throws -> Dust3DDocument {
         let finish = "wrap='Skin' wrapPattern='Spots' wrapPatternColor='#123456' wrapBelly='0.35'"
         return try Dust3DDocument(
             snapshotXML: Data(
                 """
                 <canvas originX='.5' originY='.5' originZ='.5'><parts><part id='a'/><part id='b'/></parts><components>
-                <component id='group-a' smoothCutoffDegrees='30' \(finish)>
+                <component id='group-a' wrapFaces='\(faces.0)' smoothCutoffDegrees='30' \(finish)>
                 <component id='leaf-a' linkDataType='partId' linkData='a'/></component>
-                <component id='group-b' smoothCutoffDegrees='30' \(finish)>
+                <component id='group-b' wrapFaces='\(faces.1)' smoothCutoffDegrees='30' \(finish)>
                 <component id='leaf-b' linkDataType='partId' linkData='b'/></component></components></canvas>
                 """.utf8))
     }
@@ -227,7 +236,7 @@ import XCTest
 
     private func assertReturnApplies<Content: View>(
         _ draft: String, over initial: String, at index: Int = 0, whileWorking: Bool = false,
-        in document: Dust3DDocument? = nil,
+        keepsDraft: Bool = true, in document: Dust3DDocument? = nil,
         select: (EditorStore) -> Void, anotherEdit: ((EditorStore) -> Void)? = nil,
         result: (EditorSnapshot) -> String?, expected: String? = nil, leaves: String? = nil,
         @ViewBuilder content: @escaping (EditorStore, EditorSnapshot) -> Content
@@ -272,6 +281,10 @@ import XCTest
             try await settle(store)
             host.layoutSubtreeIfNeeded()
             XCTAssertNotEqual(store.snapshot?.documentRevision, revision, "The other edit must change the document")
+            guard keepsDraft else {
+                XCTAssertEqual(field.stringValue, "", "A change to the same setting must clear the draft")
+                return
+            }
             XCTAssertEqual(editor.string, draft, "Another edit must keep the unapplied draft")
             XCTAssertTrue(window.firstResponder === editor, "Another edit must keep the field focused")
         }

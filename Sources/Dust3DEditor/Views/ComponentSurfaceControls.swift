@@ -70,6 +70,7 @@ private struct SurfaceDetailEditor: View {
 
 struct SurfaceInkControls: View {
     let source: ComponentWrappingSelectionValue<ComponentColorValue>
+    let values: [ComponentColorValue]
     let identifier: String
     let canEdit: @MainActor () -> Bool
     let apply: @MainActor (DocumentColor) -> Void
@@ -77,11 +78,12 @@ struct SurfaceInkControls: View {
     @State private var draft: SurfaceInkDraft
 
     init(
-        source: ComponentWrappingSelectionValue<ComponentColorValue>, identifier: String = "component-surface-ink",
-        draft: SurfaceInkDraft? = nil, canEdit: @escaping @MainActor () -> Bool,
+        source: ComponentWrappingSelectionValue<ComponentColorValue>, values: [ComponentColorValue] = [],
+        identifier: String = "component-surface-ink", draft: SurfaceInkDraft? = nil, canEdit: @escaping @MainActor () -> Bool,
         apply: @escaping @MainActor (DocumentColor) -> Void, automatic: @escaping @MainActor () -> Void
     ) {
         self.source = source
+        self.values = values
         self.identifier = identifier
         self.canEdit = canEdit
         self.apply = apply
@@ -134,6 +136,7 @@ struct SurfaceInkControls: View {
             Button("Automatic Ink", action: automatic).disabled(source == .uniform(.unset))
         }
         .onChange(of: source) { _, value in draft.cancel(selection: value) }
+        .onChange(of: values) { _, _ in cancel() }
     }
     private func cancel() { draft.cancel(selection: source) }
     private func commit() {

@@ -48,7 +48,8 @@ private struct MultiWrappingEditor: View {
             .accessibilityValue(title(presentation.keepChildren) { $0 ? "On" : "Off" })
             .accessibilityIdentifier("multi-wrap-keep")
             number(
-                "Target Faces", source: title(presentation.faces, render: String.init), identifier: "faces",
+                "Target Faces", source: title(presentation.faces, render: String.init),
+                values: presentation.groups.map { $0.wrapping.targetFaces.map { Double($0) } }, identifier: "faces",
                 help: "64–20000, whole numbers. Generated face count can differ."
             ) { Int($0).map(ComponentWrappingEdit.targetFaces) }
             ForEach(ComponentWrappingScalarProperty.allCases, id: \.self) { property in
@@ -56,6 +57,7 @@ private struct MultiWrappingEditor: View {
                     let field = fieldTitle(property)
                     number(
                         field, source: title(presentation.scalar(property), render: { String($0) }),
+                        values: presentation.groups.map { $0.wrapping.scalarValue(property) },
                         identifier: property.rawValue, help: "0–\(property.bounds.upperBound)"
                     ) { text in
                         EngineScalar.parse(text, in: property.bounds).map { .scalar(property, $0) }
@@ -78,12 +80,14 @@ private struct MultiWrappingEditor: View {
             .accessibilityValue(title(presentation.pattern) { $0 == .none ? "None" : $0.rawValue })
             .accessibilityIdentifier("multi-wrap-pattern")
             SurfaceInkControls(
-                source: presentation.ink, identifier: "multi-wrap-ink",
+                source: presentation.ink, values: presentation.groups.map(\.wrapping.surfaceDetails.ink),
+                identifier: "multi-wrap-ink",
                 canEdit: { store.canEditComponentWrappingSelection(target) },
                 apply: { action(.surfaceInk($0))() }, automatic: action(.surfaceInk(nil)))
             ForEach(ComponentSurfaceScalar.allCases, id: \.self) { property in
                 number(
                     surfaceTitle(property), source: title(presentation.surfaceScalar(property), render: { String($0) }),
+                    values: presentation.groups.map { $0.wrapping.surfaceDetails.scalarValue(property) },
                     identifier: property.rawValue, help: "\(property.bounds.lowerBound)–\(property.bounds.upperBound)"
                 ) { text in
                     EngineScalar.parse(text, in: property.bounds).map { .surfaceScalar(property, $0) }
@@ -98,11 +102,11 @@ private struct MultiWrappingEditor: View {
         store.componentWrappingSelectionAction(edit, target: target)
     }
     private func number(
-        _ label: String, source: String, identifier: String, help: String,
+        _ label: String, source: String, values: [Double?], identifier: String, help: String,
         edit: @escaping @MainActor (String) -> ComponentWrappingEdit?
     ) -> some View {
         MultiWrappingNumber(
-            label: label, source: source, identifier: identifier, help: help,
+            label: label, source: source, values: values, identifier: identifier, help: help,
             apply: store.componentWrappingSelectionNumberAction(target: target, edit: edit))
     }
     private func title<T>(_ value: ComponentWrappingSelectionValue<T>, render: (T) -> String) -> String {
@@ -136,6 +140,8 @@ private struct MultiWrappingEditor: View {
 private struct MultiWrappingNumber: View {
     let label: String
     let source: String
+    /// The stored value of each group. Mixed groups share one `source` text, so this shows when one of them changes.
+    let values: [Double?]
     let identifier: String
     let help: String
     let apply: @MainActor (String) -> Void
@@ -157,6 +163,6 @@ private struct MultiWrappingNumber: View {
                     .accessibilityLabel("Apply selected groups " + label)
             }
         }
-        .onChange(of: source) { _, _ in draft = "" }
+        .onChange(of: values) { _, _ in draft = "" }
     }
 }

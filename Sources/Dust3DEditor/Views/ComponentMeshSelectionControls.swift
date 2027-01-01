@@ -148,7 +148,7 @@ private struct ComponentMeshSelectionEditor: View {
             "Cutoff affects normals without moving authored nodes. Each edit applies to the displayed component scope."
         )
         .disabled(!store.canEditComponentMeshSettings(target))
-        .onChange(of: presentation.smoothCutoffDegrees, initial: true) { _, _ in reset() }
+        .onChange(of: presentation.components.map(\.smoothCutoffDegrees), initial: true) { _, _ in reset() }
     }
     private func reset() {
         if case .uniform(let value) = presentation.smoothCutoffDegrees { degrees = String(value) } else { degrees = "" }
