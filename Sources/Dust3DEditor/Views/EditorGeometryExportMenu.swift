@@ -11,11 +11,12 @@ struct EditorGeometryExportMenu: View {
             Button("OBJ Geometry…") { onExport(.obj) }
             Button("FBX Geometry…") { onExport(.fbx) }
             Button("Textured FBX…") { onExport(.fbxTextured) }
+            Button("GLB Model…") { onExport(.glb) }
         } label: {
             Label("Export", systemImage: "square.and.arrow.up").frame(minHeight: 40)
         }
         .disabled(!canExport)
-        .help("Export geometry or textured FBX")
+        .help("Export OBJ, FBX or GLB")
         .accessibilityLabel("Export model")
     }
 }
