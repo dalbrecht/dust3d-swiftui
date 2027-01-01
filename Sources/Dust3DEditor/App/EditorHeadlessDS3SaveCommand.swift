@@ -40,8 +40,8 @@ enum EditorHeadlessDS3SaveCommand {
                 "Usage: Dust3DEditor [input.ds3] [-paste-xml fragment] -o output.ds3 [-output another ...]. "
                     + "Supply one input archive or XML fragment and up to 64 distinct "
                     + ".ds3, .obj, .fbx, or .glb destinations. "
-                    + "FBX includes procedural textures. Use --geometry-fbx output.fbx for geometry only. "
-                    + "FBX and GLB include the rig and its animations, but not imported models."
+                    + "FBX includes textures. Use --geometry-fbx output.fbx for geometry only. "
+                    + "FBX and GLB include the rig and its animations."
             case .unsafeOutput(let url):
                 "Destination must be a regular file distinct from all inputs and other outputs: \(url.path)"
             case .directoryOutput: "Destination is a directory."

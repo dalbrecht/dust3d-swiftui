@@ -47,6 +47,7 @@ struct EditorModelExportEncoder: DocumentExportEncoding {
             guard let rigType = settings.sourceRigType, !rigType.isEmpty, settings.rigType != .disabled else {
                 return nil
             }
+            guard settings.rigType != nil else { throw EditorModelExportError.unknownRig(rigType) }
             let animations = try document.animations()
             let matching = animations.filter { FishIdleCopyReceipt.supportsClipType($0.type, rigType: rigType) }
             if format == .fbx, matching.isEmpty {
@@ -56,7 +57,6 @@ struct EditorModelExportEncoder: DocumentExportEncoding {
                     bytes: artifact.bytes,
                     warning: [artifact.warning, note].filter { !$0.isEmpty }.joined(separator: " "))
             }
-            guard settings.rigType != nil else { throw EditorModelExportError.unknownRig(rigType) }
             guard matching.count <= 128 else { throw EditorModelExportError.tooManyAnimations(matching.count) }
             let bytes = try await ExperimentalFishIdleFbxService().encode(
                 rig: GeneratedRigPreviewRequest(archive: archive, settings: settings), animations: matching,

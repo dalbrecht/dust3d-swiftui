@@ -1,3 +1,4 @@
+import Dust3DDocument
 import Dust3DEngine
 import Foundation
 
@@ -18,8 +19,8 @@ public enum NativeGLBExportError: LocalizedError, Equatable {
     }
 }
 
-/// Serial off-main GLB 2.0 export of unrigged procedural models with their baked textures.
-/// The core rejects rigs and imported models instead of dropping them.
+/// Serial off-main GLB 2.0 export of unrigged models with their baked textures, including imported models.
+/// The core rejects rigs instead of dropping them.
 public actor NativeGLBExportEncoder: DocumentExportEncoding {
     /// The core's source archive limit for GLB export.
     static let maximumArchiveBytes = 64 * 1024 * 1024
@@ -104,7 +105,41 @@ struct NativeGLBExportOperation: GLBExportOperation {
         -> DocumentExportArtifact
     {
         var error = Dust3DError()
-        let owner = try MeshBakedInput.withArchiveOptions(
+        let owner =
+            try Dust3DDocument(data: archive).hasEmbeddedModelAssets
+            ? Self.loadWithModels(archive, maximumOutputPayloadBytes, cancellation, &error)
+            : Self.loadProcedural(archive, maximumOutputPayloadBytes, cancellation, &error)
+        guard let owner else { throw MeshLoader.loadingError(error) }
+        defer { dust3d_glb_export_destroy(owner) }
+        let count = dust3d_glb_export_byte_count(owner)
+        let payload = dust3d_glb_export_payload_bytes(owner)
+        guard count > 0, count <= payload, payload <= maximumOutputPayloadBytes,
+            let bytes = dust3d_glb_export_bytes(owner), let warning = dust3d_glb_export_warning(owner)
+        else { throw NativeGLBExportError.invalidNativeOutput }
+        try NativeGLBExportEncoder.validateCopiedOutput(
+            bytes: count, warningBytes: strnlen(warning, 4097), maximum: maximumOutputPayloadBytes)
+        guard let message = String(validatingCString: warning) else { throw NativeGLBExportError.invalidNativeOutput }
+        return DocumentExportArtifact(bytes: Data(bytes: bytes, count: count), warning: message)
+    }
+
+    /// Imported models need their decoded images and a bake that follows the model's own UVs.
+    private static func loadWithModels(
+        _ archive: Data, _ maximumOutputPayloadBytes: Int, _ cancellation: OpaquePointer, _ error: inout Dust3DError
+    ) throws -> OpaquePointer? {
+        try SourceMeshBakeInput.withExportOptions(
+            archive: archive, maximumOutputPayloadBytes: maximumOutputPayloadBytes, cancellation: cancellation
+        ) { options in
+            archive.withUnsafeBytes { bytes in
+                dust3d_glb_export_load_source_textured(
+                    bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, &options, &error)
+            }
+        }
+    }
+
+    private static func loadProcedural(
+        _ archive: Data, _ maximumOutputPayloadBytes: Int, _ cancellation: OpaquePointer, _ error: inout Dust3DError
+    ) throws -> OpaquePointer? {
+        try MeshBakedInput.withArchiveOptions(
             archive: archive, options: MeshBakeOptions(), cancellation: cancellation
         ) { bake in
             var options = Dust3DTexturedGlbExportOptions()
@@ -117,16 +152,5 @@ struct NativeGLBExportOperation: GLBExportOperation {
                     bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, &options, &error)
             }
         }
-        guard let owner else { throw MeshLoader.loadingError(error) }
-        defer { dust3d_glb_export_destroy(owner) }
-        let count = dust3d_glb_export_byte_count(owner)
-        let payload = dust3d_glb_export_payload_bytes(owner)
-        guard count > 0, count <= payload, payload <= maximumOutputPayloadBytes,
-            let bytes = dust3d_glb_export_bytes(owner), let warning = dust3d_glb_export_warning(owner)
-        else { throw NativeGLBExportError.invalidNativeOutput }
-        try NativeGLBExportEncoder.validateCopiedOutput(
-            bytes: count, warningBytes: strnlen(warning, 4097), maximum: maximumOutputPayloadBytes)
-        guard let message = String(validatingCString: warning) else { throw NativeGLBExportError.invalidNativeOutput }
-        return DocumentExportArtifact(bytes: Data(bytes: bytes, count: count), warning: message)
     }
 }

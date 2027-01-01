@@ -1,3 +1,4 @@
+import Dust3DDocument
 import Foundation
 
 /// Geometry-only selection, or fully prepared authored inputs for a pure imported surface.
@@ -56,6 +57,8 @@ public actor ArchiveImportedMaterialService: ArchiveImportedMaterialLoading {
         let kind = try inspectSurface(data: data, limits: inspectionLimits)
         try Task.checkCancellation()
         guard kind == .imported else { return kind == .mixed ? .mixed : .procedural }
+        // A component image replaces the model's color. Only the source-aware bake resolves it.
+        guard try Dust3DDocument(data: data).textureImageReferences().isEmpty else { return .mixed }
         guard let imported = try await loadIfPresent(data: data, limits: limits) else { return .procedural }
         return .imported(imported)
     }
