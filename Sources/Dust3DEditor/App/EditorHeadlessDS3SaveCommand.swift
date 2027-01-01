@@ -13,14 +13,13 @@ enum EditorHeadlessDS3SaveCommand {
     private enum OutputKind: Equatable {
         case ds3
         case geometry(DocumentExportFormat)
-        case glb
 
         init?(suffix: String) {
             switch suffix {
             case "ds3": self = .ds3
             case "obj": self = .geometry(.obj)
             case "fbx": self = .geometry(.fbxTextured)
-            case "glb": self = .glb
+            case "glb": self = .geometry(.glb)
             default: return nil
             }
         }
@@ -39,16 +38,17 @@ enum EditorHeadlessDS3SaveCommand {
             switch self {
             case .usage:
                 "Usage: Dust3DEditor [input.ds3] [-paste-xml fragment] -o output.ds3 [-output another ...]. "
-                    + "Supply one input archive or XML fragment and up to 64 distinct .ds3, .obj, or .fbx destinations. "
+                    + "Supply one input archive or XML fragment and up to 64 distinct "
+                    + ".ds3, .obj, .fbx, or .glb destinations. "
                     + "FBX includes procedural textures. Use --geometry-fbx output.fbx for geometry only. "
-                    + "GLB export is unavailable."
+                    + "GLB supports untextured models without rigs or imported geometry."
             case .unsafeOutput(let url):
                 "Destination must be a regular file distinct from all inputs and other outputs: \(url.path)"
             case .directoryOutput: "Destination is a directory."
             case .geometryUnavailable(let kind):
                 "Headless .\(kind) export is unavailable."
             case .unsupportedOutputFormat:
-                "Unsupported output format. Use .ds3, .obj, or .fbx."
+                "Unsupported output format. Use .ds3, .obj, .fbx, or .glb."
             case .input(let url, let cause):
                 "Could not read or apply \(url.path): \(cause)"
             case .fileInspection(let url, let code):
@@ -168,8 +168,6 @@ enum EditorHeadlessDS3SaveCommand {
                     if !artifact.warning.isEmpty {
                         stderr("Export note for \(destination.path): \(artifact.warning)\n")
                     }
-                case .glb:
-                    throw Failure.geometryUnavailable("glb")
                 }
             } catch {
                 status = 1

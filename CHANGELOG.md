@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Export untextured models as GLB from the export menus and the command line. Models with textures, rigs or imported geometry are rejected with a reason (#146).
 - Apply a typed value with Return after another edit. Previously, Return could do nothing in the rotation, scale, material, taper, smoothing, stitching, equipment slot and component name fields.
 
 - Say when an OBJ export leaves out materials, textures and procedural surface details, and keep shared vertices of imported models.

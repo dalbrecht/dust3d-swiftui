@@ -12,14 +12,14 @@ public enum NativeOBJExportError: LocalizedError, Equatable {
         case .invalidOutputBudget:
             return "The OBJ output limit must be positive and at most 256 MiB."
         case .unsupportedFormat:
-            return "This encoder supports original procedural geometry in OBJ format only."
+            return "This encoder supports original geometry in OBJ format only."
         case .invalidNativeOutput:
             return "The engine returned an empty or out-of-bounds OBJ output."
         }
     }
 }
 
-/// Original procedural positions/faces only. No preview reconstruction, UVs, materials, rig or animation.
+/// Original procedural and imported positions/faces only. No preview reconstruction, UVs, materials, rig or animation.
 /// The actor keeps synchronous C work off the UI actor; the canonical bridge serializes engine globals.
 public actor NativeOBJExportEncoder: DocumentExportEncoding {
     private let maximumOutputPayloadBytes: Int
@@ -61,7 +61,7 @@ public actor NativeOBJExportEncoder: DocumentExportEncoding {
     /// - Returns: Original-geometry OBJ copied before releasing its native owner.
     /// - Throws: Original `MeshLoadingError`, capability/policy error or Swift cancellation.
     /// Cancellation is checked before/after work; it never sends native cancellation or claims preemption.
-    /// Imported model assets are rejected by the pinned core before decoding; no GLB fallback is installed.
+    /// Geometry of imported models is included; the warning says when materials and textures are left out.
     public func encode(archive: Data, format: DocumentExportFormat) async throws -> DocumentExportArtifact {
         try Task.checkCancellation()
         guard format == .obj else { throw NativeOBJExportError.unsupportedFormat(format) }

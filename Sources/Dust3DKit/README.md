@@ -153,8 +153,8 @@ It preserves the source/savepoint and returns owned bytes with the diagnostic.
 `NativeOBJExportEncoder()` binds original procedural OBJ output to the reviewed
 pinned core ABI, copying bytes and warning before destroying the native owner.
 The default output payload quota is 64 MiB; this is not an RSS/workspace bound.
-OBJ exports no UVs, materials, imported models, rigs or animation.
-The shared NativeGeometryExportEncoder routes OBJ and FBX for the editor. Cancellation
+OBJ includes imported geometry, but no UVs, materials, rigs or animation.
+The shared NativeGeometryExportEncoder routes OBJ, FBX and GLB for the editor. Cancellation
 is checked before/after synchronous generation; it cannot interrupt native work.
 See ADR 0118 and ADR0100 for destination and atomic-publication limits.
 
@@ -181,6 +181,11 @@ FBX retains static position/topology/corner streams supplied by the generator;
 it does not request baking, imported assets, material, rig or animation output.
 Use `NativeGeometryExportEncoder()` for explicit format routing without fallback.
 See ADR 0121 and the scoped independent Assimp verification.
+
+`NativeGLBExportEncoder()` writes GLB 2.0 for untextured models without rigs or
+imported geometry. The core rejects other documents with a reason instead of
+dropping content. Archives are limited to 64 MiB, and output to 64 MiB by default.
+Cancelling the task asks the core to stop. See ADR 0179.
 
 ## Pinned rig template resources
 
