@@ -83,6 +83,40 @@ import simd
         XCTAssertEqual(store.mesh?.triangleCount, 16)
     }
 
+    func testReturnAppliesDraftTypedBeforeAnotherEdit() async throws {
+        _ = NSApplication.shared
+        let store = EditorStore()
+        defer { store.stop() }
+        await store.load(data: try tube().encoded())
+        try await settle(store)
+        store.selectPart(partID)
+        try await settle(store)
+
+        let host = NSHostingView(rootView: MountedHollowControls(store: store, partID: partID))
+        let window = NSWindow(
+            contentRect: NSRect(x: -10000, y: -10000, width: 320, height: 240),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        window.orderBack(nil)
+        defer { window.close() }
+        try await wait("The field never mounted") {
+            host.layoutSubtreeIfNeeded()
+            return self.editableField(in: host)?.stringValue == "0"
+        }
+        let field = try XCTUnwrap(editableField(in: host))
+        window.makeKey()
+
+        try type("0.5", into: field, in: window)
+        store.setPartDeformationScale(partID, property: .width, value: "1.5")
+        try await settle(store)
+        host.layoutSubtreeIfNeeded()
+        XCTAssertEqual(text(of: field), "0.5", "Another edit must keep the unapplied draft")
+        try press("\r", keyCode: 36, in: window)
+        try await settle(store)
+        XCTAssertEqual(try store.snapshot?.document.partHollowThicknessSource(id: partID), "0.5")
+    }
+
     func testApplyWorksWhenSelectedComponentsShareThePart() async throws {
         let shared = "{00000000-0000-4000-8000-000000000002}"
         let original = try tube(
@@ -139,6 +173,8 @@ import simd
         field.selectText(nil)
         let editor = try XCTUnwrap(window.firstResponder as? NSTextView)
         editor.insertText(text, replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+        // A real key press arrives in a later event, after SwiftUI has refreshed the focused field's handlers.
+        window.contentView?.layoutSubtreeIfNeeded()
     }
 
     private func press(_ characters: String, keyCode: UInt16, in window: NSWindow) throws {

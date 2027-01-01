@@ -67,9 +67,11 @@ final class HollowArchiveTests: XCTestCase {
         for text in ["", "nan", "-0.1", "1.1", "1e-20", "1e-9"] {
             XCTAssertNil(PartHollowThickness.parse(text), text)
         }
-        for text in ["0.001", "0.005", "0.01"] { XCTAssertTrue(PartHollowThickness.isDroppedByQt(text), text) }
-        for text in ["0", "0.011", "0.5", "1", "invalid"] {
-            XCTAssertFalse(PartHollowThickness.isDroppedByQt(text), text)
+        for (text, endpoint) in [("0.001", 0), ("0.005", 0), ("0.01", 0), ("0.9999996", 1), ("0.99999999", 1)] {
+            XCTAssertEqual(PartHollowThickness.solidEndpointAfterQtSave(text), endpoint, text)
+        }
+        for text in ["0", "0.011", "0.5", "0.999999", "1", "invalid"] {
+            XCTAssertNil(PartHollowThickness.solidEndpointAfterQtSave(text), text)
         }
     }
 }
