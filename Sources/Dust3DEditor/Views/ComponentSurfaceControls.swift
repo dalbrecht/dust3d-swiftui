@@ -79,8 +79,9 @@ struct SurfaceInkControls: View {
 
     init(
         source: ComponentWrappingSelectionValue<ComponentColorValue>, values: [ComponentColorValue] = [],
-        identifier: String = "component-surface-ink", draft: SurfaceInkDraft? = nil, canEdit: @escaping @MainActor () -> Bool,
-        apply: @escaping @MainActor (DocumentColor) -> Void, automatic: @escaping @MainActor () -> Void
+        identifier: String = "component-surface-ink", draft: SurfaceInkDraft? = nil,
+        canEdit: @escaping @MainActor () -> Bool, apply: @escaping @MainActor (DocumentColor) -> Void,
+        automatic: @escaping @MainActor () -> Void
     ) {
         self.source = source
         self.values = values
