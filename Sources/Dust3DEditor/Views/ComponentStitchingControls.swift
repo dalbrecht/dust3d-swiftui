@@ -180,7 +180,7 @@ struct StitchingNumberControl: View {
             TextField(title, text: $draft)
                 .accessibilityIdentifier(identifier)
                 .focusedValue(\.editorTextEditing, true)
-                .onSubmit { apply(draft) }
+                .onCurrentSubmit { apply(draft) }
             if source == nil {
                 Text(nilNotice).font(.caption).foregroundStyle(.primary)
             }

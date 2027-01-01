@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Apply a typed cut rotation with Return after another edit to the same part. Previously, Return could do nothing.
+- Apply a typed value with Return after another edit. Previously, Return could do nothing in the rotation, scale, material, taper, smoothing, stitching, equipment slot and component name fields.
 
 - Say when an OBJ export leaves out materials, textures and procedural surface details, and keep shared vertices of imported models.
 

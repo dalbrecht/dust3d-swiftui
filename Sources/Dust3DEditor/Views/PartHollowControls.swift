@@ -8,8 +8,6 @@ struct PartHollowControls: View {
     let target: CanvasAdjustmentTarget
     @State private var draft = ""
     @State private var savedThickness = ""
-    // A focused field can keep an older submit handler, so read the edit target from state when it runs.
-    @State private var currentTarget: CanvasAdjustmentTarget?
 
     var body: some View {
         let guidance = Text("Enter a value from 0 to 1. Both 0 and 1 make the tube solid.")
@@ -19,7 +17,7 @@ struct PartHollowControls: View {
                 .accessibilityIdentifier("part-hollow-thickness")
                 .accessibilityHint(guidance)
                 .focusedValue(\.editorTextEditing, true)
-                .onSubmit(apply)
+                .onCurrentSubmit(apply)
                 .onExitCommand { draft = savedThickness }
             HStack {
                 Button("Reset Draft") { draft = savedThickness }
@@ -37,7 +35,6 @@ struct PartHollowControls: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .onChange(of: target, initial: true) { _, target in currentTarget = target }
         .onChange(of: store.snapshot?.documentIdentity, initial: true) { _, _ in refreshDraft(reset: true) }
         .onChange(of: store.snapshot?.documentRevision) { _, _ in refreshDraft() }
     }
@@ -50,6 +47,6 @@ struct PartHollowControls: View {
     }
 
     private func apply() {
-        store.setPartHollowThickness(partID, value: draft, target: currentTarget ?? target)
+        store.setPartHollowThickness(partID, value: draft, target: target)
     }
 }

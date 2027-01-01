@@ -36,7 +36,7 @@ struct NodeDeformationField: View {
             TextField(title, text: $draft)
                 .accessibilityIdentifier("node-deformation-\(property.rawValue)")
                 .focusedValue(\.editorTextEditing, true)
-                .onSubmit(apply)
+                .onCurrentSubmit(apply)
             if node.deformationScale(property) == nil {
                 Text("Unsupported source value. Enter a positive scale to replace it.")
                     .font(.caption)

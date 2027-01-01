@@ -22,7 +22,7 @@ struct ComponentEquipmentSlotControls: View {
                     .accessibilityIdentifier("component-equipment-slot")
                     .accessibilityHint("Leave blank to clear the equipment slot.")
                     .focusedValue(\.editorTextEditing, true)
-                    .onSubmit(apply)
+                    .onCurrentSubmit(apply)
                 Button("Apply Slot", action: apply)
                     .disabled(!hasChange)
             }

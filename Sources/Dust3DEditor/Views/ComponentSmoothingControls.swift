@@ -14,7 +14,7 @@ struct ComponentSmoothingControls: View {
             TextField("Smoothing cutoff (°)", text: $degrees)
                 .accessibilityIdentifier("component-smoothing-cutoff")
                 .focusedValue(\.editorTextEditing, true)
-                .onSubmit { apply() }
+                .onCurrentSubmit { apply() }
                 .onExitCommand { reset() }
             if component.smoothCutoffDegrees == nil {
                 Text("Unsupported source cutoff. Enter a value to replace it.")
