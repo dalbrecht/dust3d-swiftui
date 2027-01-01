@@ -38,10 +38,7 @@ import XCTest
         try await assertReturnApplies(
             "1.5", over: "0.75", select: { $0.selectPart(self.partID) },
             result: { $0.parts.first?.deformationScale(.width).map { String($0) } },
-            content: { store, snapshot in
-                PartDeformationControls(
-                    store: store, part: snapshot.parts[0], inspectorTarget: CanvasAdjustmentTarget(snapshot: snapshot))
-            })
+            content: { store, _ in self.selectionInspector(store) })
     }
 
     func testGraphThicknessScale() async throws {
@@ -54,14 +51,17 @@ import XCTest
             })
     }
 
+    func testPartName() async throws {
+        try await assertReturnApplies(
+            "Torso", over: "Tube", select: { $0.selectPart(self.partID) },
+            result: { $0.parts.first?.name }, content: { store, _ in self.selectionInspector(store) })
+    }
+
     func testInspectorMaterial() async throws {
         try await assertReturnApplies(
             "0.5", over: "0.25", select: { $0.selectPart(self.partID) },
             result: { $0.parts.first?.materialValue(.metallic).map { String($0) } },
-            content: { store, snapshot in
-                PartMaterialControls(
-                    store: store, part: snapshot.parts[0], inspectorTarget: CanvasAdjustmentTarget(snapshot: snapshot))
-            })
+            content: { store, _ in self.selectionInspector(store) })
     }
 
     func testGraphMaterial() async throws {
@@ -90,36 +90,21 @@ import XCTest
         try await assertReturnApplies(
             "45", over: "30.0", select: { $0.selectComponent(self.componentID) },
             result: { $0.selectedComponent?.smoothCutoffDegrees.map { String($0) } }, expected: "45.0",
-            content: { store, snapshot in
-                if let component = snapshot.selectedComponent {
-                    ComponentSmoothingControls(
-                        store: store, component: component, target: CanvasAdjustmentTarget(snapshot: snapshot))
-                }
-            })
+            content: { store, _ in self.selectionInspector(store) })
     }
 
     func testEquipmentSlot() async throws {
         try await assertReturnApplies(
             "armor/3", over: "armor/2", select: { $0.selectComponent(self.componentID) },
             result: { $0.selectedComponent?.equipmentSlot },
-            content: { store, snapshot in
-                if let component = snapshot.selectedComponent, let target = snapshot.equipmentSlotTarget {
-                    ComponentEquipmentSlotControls(store: store, component: component, target: target)
-                }
-            })
+            content: { store, _ in self.selectionInspector(store) })
     }
 
     func testComponentName() async throws {
         try await assertReturnApplies(
             "Torso", over: "Body", select: { $0.selectComponent(self.componentID) },
             result: { $0.selectedComponent?.name }, expected: "Torso @armor/2",
-            content: { store, snapshot in
-                if let component = snapshot.selectedComponent {
-                    ComponentNameFields(
-                        name: "Body", title: "Component base name",
-                        apply: store.inspectedComponentNameAction(component, equipment: snapshot.equipmentSlotTarget))
-                }
-            })
+            content: { store, _ in self.selectionInspector(store) })
     }
 
     func testBatchStitching() async throws {
@@ -146,6 +131,10 @@ import XCTest
                     store.setBatchStitchingSegments($0, target: target)
                 }
             })
+    }
+
+    private func selectionInspector(_ store: EditorStore) -> some View {
+        NodeInspector(store: store).environment(EditorPasteboard())
     }
 
     private func assertReturnApplies<Content: View>(
@@ -192,6 +181,7 @@ import XCTest
         host.layoutSubtreeIfNeeded()
         XCTAssertNotEqual(store.snapshot?.documentRevision, revision, "The other edit must change the document")
         XCTAssertEqual(editor.string, draft, "Another edit must keep the unapplied draft")
+        XCTAssertTrue(window.firstResponder === editor, "Another edit must keep the field focused")
 
         window.sendEvent(
             try XCTUnwrap(
@@ -201,6 +191,8 @@ import XCTest
                     charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36)))
         try await settle(store)
         XCTAssertEqual(store.snapshot.flatMap(result), expected ?? draft)
+        host.layoutSubtreeIfNeeded()
+        XCTAssertFalse(window.firstResponder === editor, "Undo must reach the document after Return")
     }
 
     private func tube() throws -> Dust3DDocument {
@@ -214,7 +206,8 @@ import XCTest
                 </nodes><edges>
                 <edge id='{00000000-0000-4000-8000-000000000013}' partId='\(partID)' from='\(nodeID)' to='\(second)'/>
                 </edges><parts>
-                <part id='\(partID)' target='Model' deformWidth='0.75' deformThickness='1.25' metallic='0.25'/>
+                <part id='\(partID)' name='Tube' target='Model' deformWidth='0.75' deformThickness='1.25'
+                metallic='0.25'/>
                 </parts><components>
                 <component id='\(componentID)' name='Body @armor/2' smoothCutoffDegrees='30' linkDataType='partId'
                 linkData='\(partID)'/>
@@ -242,12 +235,14 @@ import XCTest
     }
 }
 
-/// Rebuild the controls for every accepted snapshot, as the inspectors do.
+/// Rebuild the controls for every accepted snapshot and disable them during an edit, as the inspectors do.
 private struct MountedControls<Content: View>: View {
     let store: EditorStore
     @ViewBuilder let content: (EditorStore, EditorSnapshot) -> Content
 
     var body: some View {
-        if let snapshot = store.snapshot { content(store, snapshot) }
+        if let snapshot = store.snapshot {
+            content(store, snapshot).disabled(store.isWorking)
+        }
     }
 }
