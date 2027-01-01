@@ -1330,8 +1330,10 @@ final class EditorStore {
         referenceColorRaster: any ReferenceColorRasterServing = ReferenceColorRasterService(),
         referenceColorApplying: any ReferenceColorApplying = ReferenceColorApplicationService(),
         colorDraftPreview: (any ComponentColorDraftPreviewServing)? = nil,
+        componentPictures: ComponentPictures? = nil,
         diagnostics: EditorSessionDiagnostics? = nil
     ) {
+        self.componentPictures = componentPictures ?? ComponentPictures()
         self.referenceColorRaster = referenceColorRaster
         self.referenceColorApplying = referenceColorApplying
         self.addPlacements = addPlacements
@@ -1345,6 +1347,9 @@ final class EditorStore {
         materialPreparation = ArchiveMaterialPreparationService(
             importedLoader: importedMaterialLoader, proceduralBaker: materialBaker, sourceBaker: sourceMaterialBaker)
     }
+
+    /// Sidebar pictures, refreshed only while the sidebar is shown.
+    let componentPictures: ComponentPictures
 
     var locks: Set<EditingConstraint> { snapshot?.locks ?? [] }
     var canSave: Bool { !isWorking && acceptedDocumentSource != nil }
