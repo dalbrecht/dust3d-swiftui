@@ -164,7 +164,7 @@ private func stitchingClosureTitle(_ property: ComponentStitchingClosureProperty
     }
 }
 
-private struct StitchingNumberControl: View {
+struct StitchingNumberControl: View {
     let title: String
     let identifier: String
     let identity: String
@@ -180,7 +180,7 @@ private struct StitchingNumberControl: View {
             TextField(title, text: $draft)
                 .accessibilityIdentifier(identifier)
                 .focusedValue(\.editorTextEditing, true)
-                .onSubmit { apply(draft) }
+                .onCurrentSubmit { apply(draft) }
             if source == nil {
                 Text(nilNotice).font(.caption).foregroundStyle(.primary)
             }

@@ -24,7 +24,7 @@ struct ComponentColorControls: View {
             .accessibilityLabel("Component hex color, alpha first")
             .accessibilityIdentifier("component-color-hex")
             .focusedValue(\.editorTextEditing, true)
-            .onSubmit { apply() }
+            .onCurrentSubmit { apply() }
             .onExitCommand { reset() }
             if let conversionIssue = draft.conversionIssue {
                 Text(conversionIssue.message).font(.caption).foregroundStyle(.primary)

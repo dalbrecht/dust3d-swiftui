@@ -125,7 +125,7 @@ private struct WrappingNumberControl: View {
             TextField(title, text: $draft)
                 .accessibilityIdentifier(identifier)
                 .focusedValue(\.editorTextEditing, true)
-                .onSubmit { apply(draft) }
+                .onCurrentSubmit { apply(draft) }
             Text(range).font(.caption).foregroundStyle(.primary)
             if source == nil {
                 Text("Unsupported source value. Enter a replacement.").font(.caption).foregroundStyle(.primary)

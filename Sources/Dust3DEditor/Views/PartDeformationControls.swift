@@ -84,7 +84,7 @@ private struct PartDeformationScaleControl: View {
             TextField(title, text: $draft)
                 .accessibilityIdentifier("part-deformation-\(property.rawValue)")
                 .focusedValue(\.editorTextEditing, true)
-                .onSubmit { apply() }
+                .onCurrentSubmit { apply() }
                 .onExitCommand { reset() }
             if part.deformationScale(property) == nil {
                 Text("Unsupported source value. Enter a scale to replace it.")

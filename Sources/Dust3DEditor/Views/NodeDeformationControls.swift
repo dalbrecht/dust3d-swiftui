@@ -21,7 +21,7 @@ struct NodeDeformationControls: View {
     }
 }
 
-private struct NodeDeformationField: View {
+struct NodeDeformationField: View {
     let store: EditorStore
     let node: DocumentNode
     let property: PartDeformationProperty
@@ -36,7 +36,7 @@ private struct NodeDeformationField: View {
             TextField(title, text: $draft)
                 .accessibilityIdentifier("node-deformation-\(property.rawValue)")
                 .focusedValue(\.editorTextEditing, true)
-                .onSubmit(apply)
+                .onCurrentSubmit(apply)
             if node.deformationScale(property) == nil {
                 Text("Unsupported source value. Enter a positive scale to replace it.")
                     .font(.caption)

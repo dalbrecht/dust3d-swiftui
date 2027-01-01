@@ -4,7 +4,7 @@
 
 - Show a picture of each part and group in the sidebar. Parts without geometry keep their symbol.
 - Export untextured models as GLB from the export menus and the command line. Models with textures, rigs or imported geometry are rejected with a reason (#146).
-- Apply a typed cut rotation with Return after another edit to the same part. Previously, Return could do nothing.
+- Keep typing in an inspector field after another edit, and apply the value with Return. Previously, the field lost focus or Return did nothing in the rotation, scale, material, hollow, taper, smoothing, stitching, wrapping, color, equipment slot and name fields.
 
 - Say when an OBJ export leaves out materials, textures and procedural surface details, and keep shared vertices of imported models.
 

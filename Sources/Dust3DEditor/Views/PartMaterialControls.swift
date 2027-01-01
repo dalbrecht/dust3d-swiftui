@@ -49,7 +49,7 @@ private struct PartMaterialScalarControl: View {
                 .frame(minHeight: 40)
                 .accessibilityIdentifier("part-material-\(property.rawValue)")
                 .focusedValue(\.editorTextEditing, true)
-                .onSubmit { apply() }
+                .onCurrentSubmit { apply() }
                 .onExitCommand { reset() }
             if part.materialValue(property) == nil {
                 Text("Unsupported source value. Apply a value to replace it.")

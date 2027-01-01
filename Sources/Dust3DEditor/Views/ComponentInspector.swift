@@ -117,7 +117,7 @@ struct ComponentInspector: View {
     }
 }
 
-private struct ComponentNameFields: View {
+struct ComponentNameFields: View {
     let name: String
     let title: LocalizedStringKey
     let apply: (@MainActor (String) -> Void)?
@@ -127,7 +127,7 @@ private struct ComponentNameFields: View {
         TextField(title, text: $draft)
             .accessibilityIdentifier("component-name")
             .focusedValue(\.editorTextEditing, true)
-            .onSubmit { apply?(draft) }
+            .onCurrentSubmit { apply?(draft) }
             .onChange(of: name, initial: true) { _, value in draft = value }
         HStack {
             Button("Reset Name") { draft = name }
