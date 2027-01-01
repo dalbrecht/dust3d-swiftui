@@ -45,14 +45,12 @@ struct PartInspector: View {
                 )
                 .id(snapshot.documentIdentity)
             }
-            #if MOTE3D_EXPERIMENTAL_HOLLOW
-                if part.target == .model, let snapshot = store.snapshot {
-                    PartHollowControls(
-                        store: store, partID: part.id, target: CanvasAdjustmentTarget(snapshot: snapshot)
-                    )
-                    .id(part.id)
-                }
-            #endif
+            if part.target == .model, let snapshot = store.snapshot {
+                PartHollowControls(
+                    store: store, partID: part.id, target: CanvasAdjustmentTarget(snapshot: snapshot)
+                )
+                .id(part.id)
+            }
             if part.supportsDeformationScales, let snapshot = store.snapshot {
                 PartCutFaceControls(
                     store: store, part: part, inspectorTarget: CanvasAdjustmentTarget(snapshot: snapshot)

@@ -3093,19 +3093,18 @@ final class EditorStore {
             try await $0.setGraphPartMaterial(property, value: value, target: target)
         }
     }
-    #if MOTE3D_EXPERIMENTAL_HOLLOW
-        func setExperimentalHollowThickness(_ id: String, value: String, target: CanvasAdjustmentTarget) {
-            guard !stopped, !isWorking, let snapshot, target.isCurrent(in: snapshot),
-                let part = snapshot.selectedPart, part.target == .model, part.id.utf8.elementsEqual(id.utf8)
-            else { return }
-            perform {
-                guard let thickness = Double(value.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-                    throw DocumentError.invalidPartHollowThickness
-                }
-                return try await $0.setPartHollowThickness(id: id, thickness: thickness, target: target)
+    func setPartHollowThickness(_ id: String, value: String, target: CanvasAdjustmentTarget) {
+        guard !stopped, !isWorking, let snapshot, target.isCurrent(in: snapshot),
+            let part = snapshot.selectedPart, part.target == .model, part.id.utf8.elementsEqual(id.utf8)
+        else { return }
+        perform {
+            guard let thickness = EngineScalar.parse(value.trimmingCharacters(in: .whitespacesAndNewlines), in: 0...1)
+            else {
+                throw DocumentError.invalidPartHollowThickness
             }
+            return try await $0.setPartHollowThickness(id: id, thickness: thickness, target: target)
         }
-    #endif
+    }
 
     func setNodeDeformationScale(
         _ property: PartDeformationProperty, draft: String, nodeID: String, target: CanvasAdjustmentTarget

@@ -121,9 +121,8 @@ public enum DocumentCommand: Sendable {
     case setHeadHasEyelids(Bool)
     /// Set finite canvas origin coordinates within ±1,000,000 without moving any nodes.
     case setOrigin(NodePosition)
-    /// Store finite hollow thickness in 0...1; both endpoints are solid in the reviewed local core.
+    /// Store finite hollow thickness in 0...1; both endpoints are solid.
     /// Zero removes the attribute on change; semantic no-ops retain exact archive bytes.
-    /// Geometry requires the separately reviewed core; the production pin retains this as unsupported metadata.
     /// Throws `invalidPartHollowThickness` or `missingPart`. Example: `.setPartHollowThickness(id: id, thickness: 0.5)`.
     case setPartHollowThickness(id: String, thickness: Double)
     /// Rename the legacy part name, preserving component names. Empty input restores the default label.
