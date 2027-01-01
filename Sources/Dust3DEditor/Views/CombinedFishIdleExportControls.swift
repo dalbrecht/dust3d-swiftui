@@ -22,7 +22,7 @@
                     }
                 }
                 Text(
-                    "Experimental. Supports clips on their matching template rigs and bakes procedural materials."
+                    "Supports clips on their matching template rigs and bakes procedural materials."
                 )
                 .font(.caption).foregroundStyle(.secondary)
                 if let errorMessage {
