@@ -159,8 +159,9 @@
                 snapshot: snapshot, fileIdentity: UUID(),
                 surfaces: ["Stone", "Wood", "Sand", "Metal", "Grass", "Water", "Dirt", "Snow"])
             let model = folder.appendingPathComponent("Fish.glb")
+            let plan = try target.plan(modelName: "Fish")
             let receipt = await CombinedAnimationPublication.saveNativeFishIdle(
-                plan: target.plan(modelName: "Fish"), sources: target.sources, modelDestination: model,
+                plan: plan, sources: target.sources, modelDestination: model,
                 sourceURL: nil, isCurrent: { true },
                 limits: FishIdleCopyLimits(
                     nativeBytes: 256 * 1024 * 1024, swiftBytes: 64 * 1024 * 1024, combinedBytes: 256 * 1024 * 1024))
