@@ -293,6 +293,10 @@ struct EditorRootView: View {
             EdgeSidebar(store: store)
         }
         .frame(width: 180)
+        .task(id: ComponentPictures.Request(store: store)) {
+            await store.componentPictures.refresh(
+                store.snapshot, isPreviewBusy: store.isGenerating || store.isUpdatingMaterials)
+        }
     }
 
     private var editorLayout: some View {

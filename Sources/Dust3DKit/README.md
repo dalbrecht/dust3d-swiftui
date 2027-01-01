@@ -218,3 +218,7 @@ The data does not evaluate poses/animation or expose a complete UV/export model.
 A future preview must use the returned grounded body with its own joints, capture
 document identity/revision/bytes/settings and reject stale requests. Ordinary mesh
 geometry identity does not advance for rig-only edits. See ADR0161.
+
+## Component pictures
+
+`ComponentPictureService` draws small pictures of the requested components from one archive, off the main actor. Components without geometry are absent from the result. See [ADR 0180](../../docs/adr/0180-component-pictures.md).

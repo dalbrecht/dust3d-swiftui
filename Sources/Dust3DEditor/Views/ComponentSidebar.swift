@@ -260,7 +260,7 @@ struct ComponentSidebar: View {
                         )
                         .onDeleteCommand { deleteSelection() }
                         .listStyle(.sidebar)
-                        .frame(maxHeight: 120)
+                        .frame(maxHeight: 160)
                         .disabled(store.isWorking)
                         .onChange(of: store.snapshot?.componentRevealHint?.revision, initial: true) { _, _ in
                             guard let snapshot = store.snapshot, let hint = snapshot.componentRevealHint else { return }
@@ -309,9 +309,9 @@ struct ComponentSidebar: View {
             Label {
                 Text(row.title).lineLimit(1)
             } icon: {
-                Image(systemName: row.sidebarSymbolName)
-                    .foregroundStyle(Color.primary)
-                    .accessibilityHidden(true)
+                ComponentPictureIcon(
+                    image: store.componentPictures.images[row.id], symbolName: row.sidebarSymbolName,
+                    isGroup: row.component.isGroup)
             }
             if let stitchingOrdinal {
                 Spacer(minLength: 4)
