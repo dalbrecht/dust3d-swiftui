@@ -155,14 +155,81 @@ import XCTest
             })
     }
 
+    func testSurfaceScalar() async throws {
+        try await assertReturnApplies(
+            "0.8", over: "0.35", in: try groups(), select: { $0.selectComponent("group-a") },
+            anotherEdit: { $0.renamePart("a", name: "Front") },
+            result: { $0.selectedComponent?.wrapping.scalarText(.belly) },
+            content: { store, _ in self.selectionInspector(store) })
+    }
+
+    func testSurfaceInk() async throws {
+        try await assertReturnApplies(
+            "#ABCDEF", over: "#123456", in: try groups(), select: { $0.selectComponent("group-a") },
+            anotherEdit: { $0.renamePart("a", name: "Front") },
+            result: { $0.selectedComponent?.wrapping.inkText },
+            content: { store, _ in self.selectionInspector(store) })
+    }
+
+    func testBatchSmoothing() async throws {
+        try await assertBatchReturnApplies("45", over: "30.0", expected: "45.0") {
+            $0.smoothCutoffDegrees.map { String($0) }
+        }
+    }
+
+    func testBatchColor() async throws {
+        try await assertBatchReturnApplies("#ABCDEF", over: "", leaves: "") {
+            if case .value(let color) = $0.color { color.archiveValue } else { nil }
+        }
+    }
+
+    func testBatchWrapping() async throws {
+        // The color field is the first blank field and Target Faces is the second.
+        try await assertBatchReturnApplies("500", over: "", at: 1, leaves: "") {
+            $0.wrapping.targetFaces.map { String($0) }
+        }
+    }
+
+    func testBatchInk() async throws {
+        try await assertBatchReturnApplies("#ABCDEF", over: "#123456") { $0.wrapping.inkText }
+    }
+
+    private func assertBatchReturnApplies(
+        _ draft: String, over initial: String, at index: Int = 0, expected: String? = nil, leaves: String? = nil,
+        value: @escaping (DocumentComponent) -> String?
+    ) async throws {
+        try await assertReturnApplies(
+            draft, over: initial, at: index, in: try groups(), select: { $0.selectComponents(["group-a", "group-b"]) },
+            anotherEdit: { $0.renamePart("a", name: "Front") },
+            result: { snapshot in
+                let values = Set(snapshot.selectedComponentRows.map { value($0.component) })
+                return values.count == 1 ? values.first.flatMap { $0 } : "mixed"
+            }, expected: expected, leaves: leaves,
+            content: { store, _ in self.selectionInspector(store) })
+    }
+
+    private func groups() throws -> Dust3DDocument {
+        let finish = "wrap='Skin' wrapPattern='Spots' wrapPatternColor='#123456' wrapBelly='0.35'"
+        return try Dust3DDocument(
+            snapshotXML: Data(
+                """
+                <canvas originX='.5' originY='.5' originZ='.5'><parts><part id='a'/><part id='b'/></parts><components>
+                <component id='group-a' smoothCutoffDegrees='30' \(finish)>
+                <component id='leaf-a' linkDataType='partId' linkData='a'/></component>
+                <component id='group-b' smoothCutoffDegrees='30' \(finish)>
+                <component id='leaf-b' linkDataType='partId' linkData='b'/></component></components></canvas>
+                """.utf8))
+    }
+
     private func selectionInspector(_ store: EditorStore) -> some View {
         NodeInspector(store: store).environment(EditorPasteboard())
     }
 
     private func assertReturnApplies<Content: View>(
-        _ draft: String, over initial: String, whileWorking: Bool = false, in document: Dust3DDocument? = nil,
+        _ draft: String, over initial: String, at index: Int = 0, whileWorking: Bool = false,
+        in document: Dust3DDocument? = nil,
         select: (EditorStore) -> Void, anotherEdit: ((EditorStore) -> Void)? = nil,
-        result: (EditorSnapshot) -> String?, expected: String? = nil,
+        result: (EditorSnapshot) -> String?, expected: String? = nil, leaves: String? = nil,
         @ViewBuilder content: @escaping (EditorStore, EditorSnapshot) -> Content
     ) async throws {
         _ = NSApplication.shared
@@ -184,9 +251,9 @@ import XCTest
         defer { window.close() }
         try await wait("The field never mounted") {
             host.layoutSubtreeIfNeeded()
-            return self.field(showing: initial, in: host) != nil
+            return self.field(showing: initial, at: index, in: host) != nil
         }
-        let field = try XCTUnwrap(self.field(showing: initial, in: host))
+        let field = try XCTUnwrap(self.field(showing: initial, at: index, in: host))
         window.makeKey()
 
         field.selectText(nil)
@@ -227,6 +294,7 @@ import XCTest
         XCTAssertEqual(store.snapshot.flatMap(result), expected ?? draft)
         host.layoutSubtreeIfNeeded()
         XCTAssertFalse(window.firstResponder === editor, "Undo must reach the document after Return")
+        if let leaves { XCTAssertEqual(field.stringValue, leaves, "An applied draft must clear") }
     }
 
     private func tube() throws -> Dust3DDocument {
@@ -249,9 +317,16 @@ import XCTest
                 """.utf8))
     }
 
-    private func field(showing text: String, in view: NSView) -> NSTextField? {
-        if let field = view as? NSTextField, field.isEditable, field.stringValue == text { return field }
-        return view.subviews.lazy.compactMap { self.field(showing: text, in: $0) }.first
+    /// Find a field by its text, counting from the top when several match.
+    private func field(showing text: String, at index: Int, in host: NSView) -> NSTextField? {
+        let matches = fields(in: host).filter { $0.isEditable && $0.stringValue == text }
+        let top = { (field: NSTextField) in field.convert(field.bounds, to: host).minY }
+        let ordered = matches.sorted { top($0) < top($1) }
+        return ordered.indices.contains(index) ? ordered[index] : nil
+    }
+
+    private func fields(in view: NSView) -> [NSTextField] {
+        (view as? NSTextField).map { [$0] } ?? view.subviews.flatMap { fields(in: $0) }
     }
 
     private func settle(_ store: EditorStore) async throws {
@@ -266,6 +341,16 @@ import XCTest
             try await Task.sleep(for: .milliseconds(10))
         }
         XCTFail(failure)
+    }
+}
+
+extension ComponentWrappingSettings {
+    fileprivate func scalarText(_ property: ComponentSurfaceScalar) -> String? {
+        surfaceDetails.scalarValue(property).map { String($0) }
+    }
+
+    fileprivate var inkText: String? {
+        if case .value(let color) = surfaceDetails.ink { color.archiveValue } else { nil }
     }
 }
 
