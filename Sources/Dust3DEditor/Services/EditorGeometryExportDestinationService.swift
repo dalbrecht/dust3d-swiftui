@@ -46,12 +46,13 @@ final class EditorGeometryExportDestinationService: EditorGeometryExportDestinat
     }
 
     #if MOTE3D_EXPERIMENTAL_FISH_IDLE && MOTE3D_EXPERIMENTAL_GENERATED_RIG
-        func chooseCombinedFishIdleDestination() async throws -> URL? {
-            try await choose(
-                title: "Export Animated FBX and WAVs",
+        func chooseCombinedFishIdleDestination(format: AnimatedModelFormat) async throws -> URL? {
+            let output: DocumentExportFormat = format == .glb ? .glb : .fbx
+            return try await choose(
+                title: "Export Animated \(format.rawValue.uppercased()) and WAVs",
                 message: "Exports a textured animated model and saves sound files beside it.",
-                type: Self.contentType(for: .fbx), suggestedName: "Animated Model.fbx"
-            ) { try Self.destination(wasAccepted: $0, url: $1, format: .fbx) }
+                type: Self.contentType(for: output), suggestedName: "Animated Model.\(output.fileExtension)"
+            ) { try Self.destination(wasAccepted: $0, url: $1, format: output) }
         }
 
         func chooseWavDestination() async throws -> URL? {
@@ -107,9 +108,9 @@ final class EditorGeometryExportDestinationService: EditorGeometryExportDestinat
         case .obj, .fbx:
             "Exports original geometry, including imported models. Materials, textures, rigs and animations are not included."
         case .fbxTextured:
-            "Exports procedural geometry with baked textures and UVs. Imported models, rigs and animations are unsupported."
+            "Exports one model with its textures, and its rig if it has animations. Imported models are unsupported."
         case .glb:
-            "Exports an untextured model as GLB. Textures, surface effects, rigs and imported models are unsupported."
+            "Exports one model with its textures, and its rig and animations if it has them. Imported models are unsupported."
         }
     }
 

@@ -156,15 +156,29 @@ final class NativeGLBExportEncoderTests: XCTestCase {
         XCTAssertGreaterThan(corners, 0)
     }
 
-    func testUnsupportedContentRejectsWithOriginalReason() async throws {
-        for (name, reason) in [("Sword", "nondefault material channels"), ("ImportedSurface", "imported GLB")] {
-            do {
-                _ = try await NativeGLBExportEncoder().encode(archive: fixture(name), format: .glb)
-                XCTFail("\(name) must not export with content missing")
-            } catch let error as MeshLoadingError {
-                XCTAssertEqual(error.status, DUST3D_STATUS_UNSUPPORTED_ASSET.rawValue)
-                XCTAssertTrue(error.message.contains(reason), error.message)
-            }
+    func testMaterialChannelsExportAsEmbeddedTextures() async throws {
+        let output = try await NativeGLBExportEncoder().encode(archive: fixture("Sword"), format: .glb)
+        XCTAssertTrue(output.warning.isEmpty, output.warning)
+        let bytes = [UInt8](output.bytes)
+        let length = (0..<4).reduce(0) { $0 | Int(bytes[12 + $1]) << (8 * $1) }
+        let json = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(bytes[20..<(20 + length)])) as? [String: Any])
+        let material = try XCTUnwrap((json["materials"] as? [[String: Any]])?.first)
+        let surface = try XCTUnwrap(material["pbrMetallicRoughness"] as? [String: Any])
+        XCTAssertNotNil(surface["baseColorTexture"])
+        XCTAssertNotNil(surface["metallicRoughnessTexture"])
+        let images = try XCTUnwrap(json["images"] as? [[String: Any]])
+        XCTAssertGreaterThanOrEqual(images.count, 2)
+        XCTAssertTrue(images.allSatisfy { $0["mimeType"] as? String == "image/png" })
+    }
+
+    func testImportedModelRejectsWithOriginalReason() async throws {
+        do {
+            _ = try await NativeGLBExportEncoder().encode(archive: fixture("ImportedSurface"), format: .glb)
+            XCTFail("An imported model must not export with content missing")
+        } catch let error as MeshLoadingError {
+            XCTAssertEqual(error.status, DUST3D_STATUS_UNSUPPORTED_ASSET.rawValue)
+            XCTAssertTrue(error.message.contains("imported GLB"), error.message)
         }
     }
 }

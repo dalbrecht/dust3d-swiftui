@@ -1,3 +1,4 @@
+import Dust3DDocument
 import Dust3DEditorModel
 import Foundation
 
@@ -16,6 +17,15 @@ struct GeneratedRigPreviewRequest: Sendable, Hashable {
         archive = snapshot.document.encoded()
         sourceType = snapshot.rigSettings.sourceRigType
         headHasEyelids = snapshot.rigSettings.headHasEyelids
+    }
+
+    /// Describe an owned archive that is not open in an editor session.
+    init(archive: Data, settings: DocumentRigSettings) {
+        documentIdentity = UUID()
+        documentRevision = 0
+        self.archive = archive
+        sourceType = settings.sourceRigType
+        headHasEyelids = settings.headHasEyelids
     }
 
     func matches(_ snapshot: EditorSnapshot) -> Bool { self == Self(snapshot: snapshot) }

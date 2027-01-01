@@ -6,11 +6,13 @@
     import Foundation
 
     actor ExperimentalFishIdleFbxService {
-        func encode(rig: GeneratedRigPreviewRequest, animations: [DocumentAnimation], limits: FishIdleCopyLimits)
-            async throws -> Data
-        {
+        /// Write one textured, rigged model with the selected clips in the given order.
+        func encode(
+            rig: GeneratedRigPreviewRequest, animations: [DocumentAnimation], limits: FishIdleCopyLimits,
+            format: AnimatedModelFormat = .fbx
+        ) async throws -> Data {
             try Task.checkCancellation()
-            guard (1...128).contains(animations.count),
+            guard format.clipCounts.contains(animations.count),
                 let hierarchy = try RigTemplateHierarchy.load(sourceType: rig.sourceType)
             else { throw FishIdleCopyError.sourceMismatch }
             var storage: [CChar] = []
@@ -48,28 +50,47 @@
                                     256 * 1024 * 1024, limits.nativeBytes, limits.combinedBytes)
                                 options.head_has_eyelids = rig.headHasEyelids ? 1 : 0
                                 options.cancellation = pointer
-                                let bakeOptions = MeshBakeOptions(
-                                    maximumMetadataPayloadBytes: 32 * 1024 * 1024,
-                                    maximumBakePayloadBytes: 128 * 1024 * 1024)
+                                // The FBX writer reserves both bake budgets from its own output budget.
+                                let bakeOptions =
+                                    format == .glb
+                                    ? MeshBakeOptions()
+                                    : MeshBakeOptions(
+                                        maximumMetadataPayloadBytes: 32 * 1024 * 1024,
+                                        maximumBakePayloadBytes: 128 * 1024 * 1024)
+                                let source = archive.bindMemory(to: UInt8.self)
                                 let exported = try MeshBakedInput.withArchiveOptions(
                                     archive: rig.archive, options: bakeOptions, cancellation: pointer
                                 ) { bake in
-                                    dust3d_experimental_fish_idle_fbx_create_baked(
-                                        archive.bindMemory(to: UInt8.self).baseAddress, archive.count,
-                                        bones.baseAddress, bones.count, ids.baseAddress, ids.count, &options, &bake,
-                                        outputBudget, &error)
+                                    format == .glb
+                                        ? dust3d_experimental_animated_glb_create(
+                                            source.baseAddress, source.count, bones.baseAddress, bones.count,
+                                            ids.baseAddress, ids.count, &options, &bake, nil, 0, 0, outputBudget,
+                                            &error)
+                                        : dust3d_experimental_fish_idle_fbx_create_baked(
+                                            source.baseAddress, source.count, bones.baseAddress, bones.count,
+                                            ids.baseAddress, ids.count, &options, &bake, outputBudget, &error)
                                 }
                                 guard let owner = exported else {
                                     try Task.checkCancellation()
                                     throw MeshLoader.loadingError(error)
                                 }
-                                defer { dust3d_experimental_fish_idle_fbx_destroy(owner) }
-                                return try FishIdleFbxCopy.copy(
-                                    byteCount: dust3d_experimental_fish_idle_fbx_size(owner), limits: limits
-                                ) { count in
-                                    guard let bytes = dust3d_experimental_fish_idle_fbx_bytes(owner)
-                                    else { throw FishIdleCopyError.nativeReceipt }
-                                    return Data(bytes: bytes, count: count)
+                                defer {
+                                    switch format {
+                                    case .fbx: dust3d_experimental_fish_idle_fbx_destroy(owner)
+                                    case .glb: dust3d_experimental_animated_glb_destroy(owner)
+                                    }
+                                }
+                                let bytes =
+                                    format == .glb
+                                    ? dust3d_experimental_animated_glb_bytes(owner)
+                                    : dust3d_experimental_fish_idle_fbx_bytes(owner)
+                                let count =
+                                    format == .glb
+                                    ? dust3d_experimental_animated_glb_size(owner)
+                                    : dust3d_experimental_fish_idle_fbx_size(owner)
+                                return try FishIdleFbxCopy.copy(byteCount: count, limits: limits, format: format) {
+                                    guard let bytes else { throw FishIdleCopyError.nativeReceipt }
+                                    return Data(bytes: bytes, count: $0)
                                 }
                             }
                         }

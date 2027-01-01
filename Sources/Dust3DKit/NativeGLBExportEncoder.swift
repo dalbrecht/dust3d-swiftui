@@ -18,8 +18,8 @@ public enum NativeGLBExportError: LocalizedError, Equatable {
     }
 }
 
-/// Serial off-main GLB 2.0 export of untextured, unrigged procedural models.
-/// The core rejects textures, surface effects, rigs and imported models instead of dropping them.
+/// Serial off-main GLB 2.0 export of unrigged procedural models with their baked textures.
+/// The core rejects rigs and imported models instead of dropping them.
 public actor NativeGLBExportEncoder: DocumentExportEncoding {
     /// The core's source archive limit for GLB export.
     static let maximumArchiveBytes = 64 * 1024 * 1024
@@ -103,13 +103,19 @@ struct NativeGLBExportOperation: GLBExportOperation {
     func encode(archive: Data, maximumOutputPayloadBytes: Int, cancellation: OpaquePointer) throws
         -> DocumentExportArtifact
     {
-        var options = Dust3DGlbExportOptions()
-        options.struct_size = MemoryLayout<Dust3DGlbExportOptions>.size
-        options.maximum_output_payload_bytes = maximumOutputPayloadBytes
-        options.cancellation = cancellation
         var error = Dust3DError()
-        let owner = archive.withUnsafeBytes { bytes in
-            dust3d_glb_export_load(bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, &options, &error)
+        let owner = try MeshBakedInput.withArchiveOptions(
+            archive: archive, options: MeshBakeOptions(), cancellation: cancellation
+        ) { bake in
+            var options = Dust3DTexturedGlbExportOptions()
+            options.struct_size = MemoryLayout<Dust3DTexturedGlbExportOptions>.size
+            options.maximum_output_payload_bytes = maximumOutputPayloadBytes
+            options.cancellation = cancellation
+            options.bake = bake
+            return archive.withUnsafeBytes { bytes in
+                dust3d_glb_export_load_textured(
+                    bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, &options, &error)
+            }
         }
         guard let owner else { throw MeshLoader.loadingError(error) }
         defer { dust3d_glb_export_destroy(owner) }

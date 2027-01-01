@@ -76,7 +76,7 @@ struct EditorRootView: View {
         }
     ) {
         let store = EditorStore(
-            exportService: DocumentExportFileService(encoder: NativeGeometryExportEncoder()),
+            exportService: DocumentExportFileService(encoder: EditorModelExportEncoder()),
             animationCatalog: NativeAnimationCatalogLoader(), diagnostics: diagnostics)
         let destinations = EditorGeometryExportDestinationService()
         _file = file
