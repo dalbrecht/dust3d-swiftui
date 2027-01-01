@@ -42,12 +42,36 @@ final class HollowArchiveTests: XCTestCase {
     func testClearHollowAndRejectInvalidValues() throws {
         let xml = "<canvas><parts><part id='p' hollowThickness='0.5'/></parts></canvas>"
         let document = try Dust3DDocument(snapshotXML: Data(xml.utf8))
-        for value in [Double.nan, .infinity, -0.1, 1.1] {
+        for value in [Double.nan, .infinity, -0.1, 1.1, 1e-20] {
             XCTAssertThrowsError(try document.applying(.setPartHollowThickness(id: "p", thickness: value))) {
                 XCTAssertEqual($0 as? DocumentError, .invalidPartHollowThickness)
             }
         }
         let cleared = try document.applying(.setPartHollowThickness(id: "p", thickness: 0))
         XCTAssertNil(try cleared.partHollowThicknessSource(id: "p"))
+    }
+
+    func testReapplyingCommaDecimalKeepsExactArchive() throws {
+        let xml = "<canvas><parts><part id='p' hollowThickness='0,5'/></parts></canvas>"
+        let document = try Dust3DDocument(snapshotXML: Data(xml.utf8))
+        let same = try document.applying(.setPartHollowThickness(id: "p", thickness: 0.5))
+        XCTAssertEqual(same.encoded(), document.encoded())
+        let changed = try document.applying(.setPartHollowThickness(id: "p", thickness: 0.25))
+        XCTAssertEqual(try changed.partHollowThicknessSource(id: "p"), "0.25")
+    }
+
+    func testInputRejectsCollapsedWallsAndReportsQtSaveThreshold() {
+        for (text, value) in [("0", 0), (" 0.5 ", 0.5), ("0,5", 0.5), ("1", 1), ("0.001", 0.001)] {
+            XCTAssertEqual(PartHollowThickness.parse(text), value, text)
+        }
+        for text in ["", "nan", "-0.1", "1.1", "1e-20", "1e-9"] {
+            XCTAssertNil(PartHollowThickness.parse(text), text)
+        }
+        for (text, endpoint) in [("0.001", 0), ("0.005", 0), ("0.01", 0), ("0.9999996", 1), ("0.99999999", 1)] {
+            XCTAssertEqual(PartHollowThickness.solidEndpointAfterQtSave(text), endpoint, text)
+        }
+        for text in ["0", "0.011", "0.5", "0.999999", "1", "invalid"] {
+            XCTAssertNil(PartHollowThickness.solidEndpointAfterQtSave(text), text)
+        }
     }
 }
