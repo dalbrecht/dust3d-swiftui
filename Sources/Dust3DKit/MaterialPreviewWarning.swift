@@ -1,3 +1,5 @@
+import Foundation
+
 /// Select truthful notices from retained geometry and the current accepted material output.
 public enum MaterialPreviewWarning {
     /// Combine diagnostics without granting a legacy bake imported-model capabilities.
@@ -15,6 +17,33 @@ public enum MaterialPreviewWarning {
         _ warning: String, hasBakedMaterials: Bool, hasImportedMaterials: Bool = false,
         hasSourceBakedMaterials: Bool = false, hasLegacySurfaceDetails: Bool?,
         hasRenderedSurfaceDetails: Bool = false, materialWarning: String? = nil
+    ) -> String? {
+        // Content left out of an import stays left out, even after its materials are drawn.
+        let geometry = separatingImportOmissions(warning)
+        let prepared = materialWarning.map(separatingImportOmissions)
+        let notice = combinedMessage(
+            geometry.warning, hasBakedMaterials: hasBakedMaterials, hasImportedMaterials: hasImportedMaterials,
+            hasSourceBakedMaterials: hasSourceBakedMaterials, hasLegacySurfaceDetails: hasLegacySurfaceDetails,
+            hasRenderedSurfaceDetails: hasRenderedSurfaceDetails, materialWarning: prepared?.warning)
+        let messages = [notice, geometry.omissions ?? prepared?.omissions].compactMap { $0 }
+        return messages.isEmpty ? nil : messages.joined(separator: "\n")
+    }
+
+    /// Take the engine's omission sentence from directly after its imported-geometry notice.
+    private static func separatingImportOmissions(_ warning: String) -> (warning: String, omissions: String?) {
+        let imported = "Imported geometry preview: GLB materials, textures and transparency are not yet applied."
+        let label = "Left out of the imported models: "
+        guard let start = warning.range(of: imported + " " + label, options: .literal),
+            let end = warning.range(of: ".", options: .literal, range: start.upperBound..<warning.endIndex)
+        else { return (warning, nil) }
+        let omissions = "\(label)\(warning[start.upperBound..<end.upperBound])"
+        return ("\(warning[..<start.lowerBound])\(imported)\(warning[end.upperBound...])", omissions)
+    }
+
+    private static func combinedMessage(
+        _ warning: String, hasBakedMaterials: Bool, hasImportedMaterials: Bool,
+        hasSourceBakedMaterials: Bool, hasLegacySurfaceDetails: Bool?,
+        hasRenderedSurfaceDetails: Bool, materialWarning: String?
     ) -> String? {
         let ordinary = ordinaryMessage(
             warning, hasBakedMaterials: hasBakedMaterials,
