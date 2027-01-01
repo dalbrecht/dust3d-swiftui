@@ -86,24 +86,25 @@ public actor ComponentPictureService: ComponentPictureServing {
         }
     }
 
-    private typealias Images = (document: Dust3DDocument, references: [String: DocumentTextureImageReference])
+    private typealias Images = (document: Dust3DDocument, assets: [String: DocumentColorImageAsset])
 
     private static func imageReferences(_ data: Data) -> Images? {
-        guard let document = try? Dust3DDocument(data: data), let references = try? document.textureImageReferences()
-        else { return nil }
-        let byIdentity = Dictionary(
-            references.map { (identity($0.imageID), $0) }, uniquingKeysWith: { first, _ in first })
-        return (document, byIdentity)
+        guard let document = try? Dust3DDocument(data: data) else { return nil }
+        // One broken image must not take the others away, so each asset stands on its own.
+        let usable = document.colorImageAssets().filter(\.canAssign).compactMap { asset in
+            asset.imageID.map { (identity($0), asset) }
+        }
+        return (document, Dictionary(usable, uniquingKeysWith: { first, _ in first }))
     }
 
     private static func decode(_ imageID: String, from images: Images) throws -> MeshBakeImage? {
         let maximumEncodedBytes = 32 * 1024 * 1024
-        guard let reference = images.references[imageID], reference.encodedByteCount <= maximumEncodedBytes,
-            let encoded = images.document.asset(named: reference.assetName)
+        guard let asset = images.assets[imageID], asset.encodedByteCount <= maximumEncodedBytes,
+            let encoded = images.document.asset(named: asset.assetName)
         else { return nil }
         do {
             return try MeshPNGDecoder.decode(
-                encoded, imageID: reference.imageID, maximumEncodedBytes: maximumEncodedBytes,
+                encoded, imageID: imageID, maximumEncodedBytes: maximumEncodedBytes,
                 maximumDecodedBytes: 64 * 1024 * 1024)
         } catch let error as CancellationError {
             throw error
@@ -114,7 +115,7 @@ public actor ComponentPictureService: ComponentPictureServing {
 
     /// Archives write the same image identity with or without braces.
     private static func identity(_ source: String) -> String {
-        source.trimmingCharacters(in: CharacterSet(charactersIn: "{}")).lowercased()
+        source.trimmingCharacters(in: CharacterSet(charactersIn: "{}"))
     }
 
     private static func loadBatch(data: Data, ids: [String], cancellation: OpaquePointer) throws

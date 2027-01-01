@@ -93,6 +93,29 @@ final class ComponentPictureTests: XCTestCase {
         }
     }
 
+    func testBrokenImageReferenceLeavesOtherImagesAlone() async throws {
+        let first = "{cccccccc-cccc-4ccc-8ccc-cccccccccccc}"
+        let second = "{dddddddd-dddd-4ddd-8ddd-dddddddddddd}"
+        let plain = try Dust3DDocument(data: fixture("RoundedCrossing"))
+        let xml = String(decoding: plain.modelXML, as: UTF8.self).replacingOccurrences(
+            of: "<component id=\"\(second)\"",
+            with: "<component id=\"\(second)\" colorImageId=\"{kkkkkkkk-kkkk-kkkk-kkkk-kkkkkkkkkkkk}\"")
+        XCTAssertNotEqual(Data(xml.utf8), plain.modelXML)
+        let png = try XCTUnwrap(
+            Data(
+                base64Encoded:
+                    "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABAQMAAADO7O3JAAAABlBMVEX/AAAAAP9sof2OAAAAAnRSTlOAAToXZeUAAAAKSURBVHicY3AAAABCAEEpN/TvAAAAAElFTkSuQmCC"
+            ))
+        let textured = try Dust3DDocument(snapshotXML: Data(xml.utf8)).applying(
+            .importComponentColorImage(id: first, imageID: "{iiiiiiii-iiii-iiii-iiii-iiiiiiiiiiii}", png: png))
+        let service = ComponentPictureService()
+        let before = try await service.pictures(data: plain.encoded(), componentIDs: [first, second], side: side)
+        let after = try await service.pictures(data: textured.encoded(), componentIDs: [first, second], side: side)
+        XCTAssertNotNil(after[first])
+        XCTAssertNotEqual(after[first], before[first])
+        XCTAssertEqual(after[second], before[second])
+    }
+
     func testInvalidRequestsKeepTheirCause() async throws {
         let archive = try fixture("Capsule")
         let service = ComponentPictureService()
