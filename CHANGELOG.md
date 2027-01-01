@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Say when an OBJ export leaves out materials, textures and procedural surface details, and keep shared vertices of imported models.
+
 - Preview rigs, bones and weights, play and scrub animations with sound, and export WAV or animated FBX with WAVs in the normal app. These were limited to experimental builds (#144, #145, #146).
 
 - Make parts hollow from the part inspector. Values between 0 and 1 cut a cavity, and both endpoints stay solid (#96).

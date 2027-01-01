@@ -12,7 +12,7 @@ and animated FBX export with WAVs.
 `MOTE3D_EXPERIMENTAL_GENERATED_RIG` and `MOTE3D_EXPERIMENTAL_FISH_IDLE` for the SDK,
 the editor and their tests. The editor links the core's animation product directly.
 The core registers that product by default from revision
-`0349c8e8a95af668f7749bc98d9f1fe1762ae0c3` (core ADR 0215).
+`1c02b6c9d7ac74cd3e596888a64aca80a17312ce` (core ADR 0215).
 
 The compile conditions stay in the source for now. Removing them would reindent about
 30 files and hide this change. Deleting one list in `Package.swift` turns the features
