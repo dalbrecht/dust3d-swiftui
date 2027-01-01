@@ -8,7 +8,7 @@ import XCTest
 @MainActor
 final class EditorGeometryExportDestinationTests: XCTestCase {
     func testSelectedFormatsProvideNativePanelTypes() throws {
-        for format in [DocumentExportFormat.obj, .fbx, .fbxTextured] {
+        for format in [DocumentExportFormat.obj, .fbx, .fbxTextured, .glb] {
             let type = try EditorGeometryExportDestinationService.contentType(for: format)
             XCTAssertEqual(type.preferredFilenameExtension, format.fileExtension)
         }
@@ -24,6 +24,15 @@ final class EditorGeometryExportDestinationTests: XCTestCase {
                 try EditorGeometryExportDestinationService.destination(
                     wasAccepted: true, url: URL(fileURLWithPath: "/owned/Example.obj"), format: format))
         }
+    }
+
+    func testGLBDestinationRequiresGLBExtension() throws {
+        let valid = URL(fileURLWithPath: "/owned/Example.glb")
+        XCTAssertEqual(
+            try EditorGeometryExportDestinationService.destination(wasAccepted: true, url: valid, format: .glb), valid)
+        XCTAssertThrowsError(
+            try EditorGeometryExportDestinationService.destination(
+                wasAccepted: true, url: URL(fileURLWithPath: "/owned/Example.gltf"), format: .glb))
     }
 
     func testShouldRejectMissingWindowWithoutGlobalFallback() async throws {

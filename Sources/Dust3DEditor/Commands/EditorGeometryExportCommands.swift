@@ -28,6 +28,8 @@ struct EditorGeometryExportCommands: Commands {
                 .disabled(action?.canPerform != true)
             Button("Export Textured FBX…") { action?.perform(.fbxTextured) }
                 .disabled(action?.canPerform != true)
+            Button("Export GLB Model…") { action?.perform(.glb) }
+                .disabled(action?.canPerform != true)
         }
     }
 }

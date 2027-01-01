@@ -22,9 +22,10 @@ final class NativeGeometryExportEncoderTests: XCTestCase {
     func testRoutesExactCapturedSourceAndFormatWithoutCrossFormatFallback() async throws {
         let obj = RoutingExportEncoder()
         let fbx = RoutingExportEncoder()
-        let router = NativeGeometryExportEncoder(obj: obj, fbx: fbx)
+        let glb = RoutingExportEncoder()
+        let router = NativeGeometryExportEncoder(obj: obj, fbx: fbx, glb: glb)
         let archive = Data([1, 2, 3])
-        for format in [DocumentExportFormat.obj, .fbx] {
+        for format in [DocumentExportFormat.obj, .fbx, .glb] {
             let result = try await router.encode(archive: archive, format: format)
             XCTAssertEqual(result.bytes, Data(format.rawValue.utf8))
             XCTAssertEqual(result.warning, "original " + format.rawValue)
@@ -33,6 +34,10 @@ final class NativeGeometryExportEncoderTests: XCTestCase {
         let fbxFormats = await fbx.formats
         let objArchives = await obj.archives
         let fbxArchives = await fbx.archives
+        let glbFormats = await glb.formats
+        let glbArchives = await glb.archives
+        XCTAssertEqual(glbFormats, [.glb])
+        XCTAssertEqual(glbArchives, [archive])
         XCTAssertEqual(objFormats, [.obj])
         XCTAssertEqual(fbxFormats, [.fbx])
         XCTAssertEqual(objArchives, [archive])
@@ -42,7 +47,7 @@ final class NativeGeometryExportEncoderTests: XCTestCase {
     func testOriginalFBXFailureCannotFallBackToOBJ() async throws {
         let obj = RoutingExportEncoder()
         let fbx = RoutingExportEncoder(fails: true)
-        let router = NativeGeometryExportEncoder(obj: obj, fbx: fbx)
+        let router = NativeGeometryExportEncoder(obj: obj, fbx: fbx, glb: RoutingExportEncoder())
         do {
             _ = try await router.encode(archive: Data([1]), format: .fbx)
             XCTFail("An export failure must not change formats")

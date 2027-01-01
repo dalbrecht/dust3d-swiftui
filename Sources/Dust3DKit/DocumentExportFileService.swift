@@ -3,7 +3,7 @@ import Foundation
 
 /// Export choices. Geometry and textured FBX share a file extension.
 public enum DocumentExportFormat: String, Sendable {
-    case obj, fbx, fbxTextured
+    case obj, fbx, fbxTextured, glb
 
     public var fileExtension: String {
         self == .fbxTextured ? "fbx" : rawValue

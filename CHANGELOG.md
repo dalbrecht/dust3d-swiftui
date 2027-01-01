@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Export untextured models as GLB from the export menus and the command line. Models with textures, rigs or imported geometry are rejected with a reason (#146).
+
 - Say when an OBJ export leaves out materials, textures and procedural surface details, and keep shared vertices of imported models.
 
 - Preview rigs, bones and weights, play and scrub animations with sound, and export WAV or animated FBX with WAVs in the normal app. These were limited to experimental builds (#144, #145, #146).

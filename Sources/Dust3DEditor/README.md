@@ -24,7 +24,8 @@ with later destinations.
 The editor CLI exports procedural geometry to `.obj` and textured geometry to
 `.fbx`. Use `--geometry-fbx output.fbx` to export geometry only or
 `--textured-fbx output.fbx` to request the textured mode explicitly.
-A `.glb` destination reports that export is unavailable. Exit status `0` means all outputs
+A `.glb` destination accepts untextured models without rigs or imported geometry
+and reports an error for anything else. Exit status `0` means all outputs
 succeeded, `1` means an input or output failed, and `2` means a usage or path
 preflight error.
 

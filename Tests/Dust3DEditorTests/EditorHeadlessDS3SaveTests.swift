@@ -377,17 +377,15 @@ final class EditorHeadlessDS3SaveTests: XCTestCase {
         XCTAssertTrue(messages.contains { $0.contains("Unsupported output format") && $0.contains(unsupported.path) })
     }
 
-    func testNativeEncoderExportsGeometryAndContinuesAfterUnavailableGLB() async throws {
+    func testNativeEncoderExportsEveryGeometryFormat() async throws {
         let directory = try temporaryDirectory()
         let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Dust3DKitTests/Fixtures/Capsule.ds3")
         let original = try Data(contentsOf: source)
         let obj = directory.appendingPathComponent("model.obj")
-        let glb = directory.appendingPathComponent("existing.glb")
+        let glb = directory.appendingPathComponent("model.glb")
         let fbx = directory.appendingPathComponent("model.fbx")
         let copy = directory.appendingPathComponent("copy.ds3")
-        let previousGLB = Data("previous GLB".utf8)
-        try previousGLB.write(to: glb)
         var messages: [String] = []
         var errors: [String] = []
 
@@ -396,17 +394,16 @@ final class EditorHeadlessDS3SaveTests: XCTestCase {
             geometryEncoder: NativeGeometryExportEncoder(),
             stdout: { messages.append($0) }, stderr: { errors.append($0) })
 
-        XCTAssertEqual(status, 1)
-        XCTAssertEqual(messages.count, 3)
-        XCTAssertEqual(errors.count, 2)
+        XCTAssertEqual(status, 0)
+        XCTAssertEqual(messages.count, 4)
+        XCTAssertEqual(errors.count, 1)
         XCTAssertTrue(errors.first?.contains("Export note for \(obj.path): OBJ contains geometry only.") == true)
-        XCTAssertTrue(errors.last?.contains(glb.path) == true)
         XCTAssertTrue(
             try String(contentsOf: obj, encoding: .utf8).split(separator: "\n").contains {
                 $0.hasPrefix("f ")
             })
         XCTAssertTrue(try Data(contentsOf: fbx).starts(with: "Kaydara FBX Binary".utf8))
-        XCTAssertEqual(try Data(contentsOf: glb), previousGLB)
+        XCTAssertTrue(try Data(contentsOf: glb).starts(with: "glTF".utf8))
         XCTAssertEqual(try Data(contentsOf: source), original)
         XCTAssertEqual(try Data(contentsOf: copy), original)
     }
@@ -430,20 +427,19 @@ final class EditorHeadlessDS3SaveTests: XCTestCase {
             geometryEncoder: encoder)
 
         XCTAssertEqual(result.status, 1)
-        XCTAssertEqual(result.errors.count, 2)
+        XCTAssertEqual(result.errors.count, 1)
         XCTAssertTrue(result.errors.first?.contains(obj.path) == true)
-        XCTAssertTrue(result.errors.last?.contains(glb.path) == true)
-        XCTAssertEqual(result.output.count, 2)
+        XCTAssertEqual(result.output.count, 3)
         XCTAssertTrue(result.output.first?.contains(fbx.path) == true)
         XCTAssertTrue(result.output.last?.contains(saved.path) == true)
         XCTAssertEqual(try Data(contentsOf: source), replacement)
         XCTAssertEqual(try Data(contentsOf: obj), previous)
         XCTAssertEqual(try Data(contentsOf: fbx), Data("inert FBX".utf8))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: glb.path))
+        XCTAssertEqual(try Data(contentsOf: glb), Data("inert glb".utf8))
         XCTAssertEqual(try Data(contentsOf: saved), original)
         let calls = await encoder.calls
-        XCTAssertEqual(calls.map(\.format), [.obj, .fbxTextured])
-        XCTAssertEqual(calls.map(\.archive), [original, original])
+        XCTAssertEqual(calls.map(\.format), [.obj, .fbxTextured, .glb])
+        XCTAssertEqual(calls.map(\.archive), [original, original, original])
     }
 
     func testMixedPreflightRejectsHardLinkToXMLAndCrossFormatOutputAlias() async throws {
@@ -607,7 +603,7 @@ private actor FakeGeometryEncoder: DocumentExportEncoding {
             try replacement.write(to: source, options: .atomic)
         }
         if format == .obj { throw Failure.obj }
-        return DocumentExportArtifact(bytes: Data("inert FBX".utf8), warning: "")
+        return DocumentExportArtifact(bytes: Data((format == .glb ? "inert glb" : "inert FBX").utf8), warning: "")
     }
 }
 

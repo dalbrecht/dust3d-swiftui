@@ -105,9 +105,11 @@ final class EditorGeometryExportDestinationService: EditorGeometryExportDestinat
     static func message(for format: DocumentExportFormat) -> String {
         switch format {
         case .obj, .fbx:
-            "Exports original procedural geometry. Materials, textures, rigs and animations are not included. Imported models are unsupported."
+            "Exports original geometry, including imported models. Materials, textures, rigs and animations are not included."
         case .fbxTextured:
             "Exports procedural geometry with baked textures and UVs. Imported models, rigs and animations are unsupported."
+        case .glb:
+            "Exports an untextured model as GLB. Textures, surface effects, rigs and imported models are unsupported."
         }
     }
 
@@ -145,6 +147,7 @@ extension DocumentExportFormat {
         case .obj: "OBJ Geometry"
         case .fbx: "FBX Geometry"
         case .fbxTextured: "Textured FBX"
+        case .glb: "GLB Model"
         }
     }
 }
