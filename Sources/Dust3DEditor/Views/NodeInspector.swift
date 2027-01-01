@@ -202,7 +202,7 @@ struct NodeInspector: View {
             Spacer()
         }
         .padding(16)
-        .environment(\.editorIsWorking, store.isWorking)
+        .environment(store)
         .onChange(of: draftSource, initial: true) { _, current in
             guard store.inspectorNodeDraftSource == current else { return }
             draft.synchronize(to: current)

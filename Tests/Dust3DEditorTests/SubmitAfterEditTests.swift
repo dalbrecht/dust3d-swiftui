@@ -57,6 +57,28 @@ import XCTest
             result: { $0.parts.first?.name }, content: { store, _ in self.selectionInspector(store) })
     }
 
+    func testReturnDuringAnotherEdit() async throws {
+        try await assertReturnApplies(
+            "1.5", over: "0.75", whileWorking: true, select: { $0.selectPart(self.partID) },
+            result: { $0.parts.first?.deformationScale(.width).map { String($0) } },
+            content: { store, _ in self.selectionInspector(store) })
+    }
+
+    func testReturnDuringSelectionChangeKeepsBothNames() async throws {
+        let document = try Dust3DDocument(
+            snapshotXML: Data(
+                """
+                <canvas><parts><part id='a' name='Tube'/><part id='b' name='Arm'/></parts>
+                <components><component id='first' linkDataType='partId' linkData='a'/>
+                <component id='second' linkDataType='partId' linkData='b'/></components></canvas>
+                """.utf8))
+        try await assertReturnApplies(
+            "Torso", over: "Tube", whileWorking: true, in: document, select: { $0.selectPart("a") },
+            anotherEdit: { $0.selectPart("b") },
+            result: { $0.parts.map(\.name).joined(separator: ",") }, expected: "Tube,Arm",
+            content: { store, _ in self.selectionInspector(store) })
+    }
+
     func testInspectorMaterial() async throws {
         try await assertReturnApplies(
             "0.5", over: "0.25", select: { $0.selectPart(self.partID) },
@@ -138,7 +160,7 @@ import XCTest
     }
 
     private func assertReturnApplies<Content: View>(
-        _ draft: String, over initial: String, in document: Dust3DDocument? = nil,
+        _ draft: String, over initial: String, whileWorking: Bool = false, in document: Dust3DDocument? = nil,
         select: (EditorStore) -> Void, anotherEdit: ((EditorStore) -> Void)? = nil,
         result: (EditorSnapshot) -> String?, expected: String? = nil,
         @ViewBuilder content: @escaping (EditorStore, EditorSnapshot) -> Content
@@ -150,7 +172,7 @@ import XCTest
         try await settle(store)
         select(store)
         try await settle(store)
-        XCTAssertNotEqual(store.snapshot.flatMap(result), expected ?? draft)
+        if !whileWorking { XCTAssertNotEqual(store.snapshot.flatMap(result), expected ?? draft) }
 
         let host = NSHostingView(rootView: MountedControls(store: store, content: content))
         let window = NSWindow(
@@ -177,11 +199,15 @@ import XCTest
         } else {
             store.setPartModifier(partID, property: .hardJoin, value: true)
         }
-        try await settle(store)
-        host.layoutSubtreeIfNeeded()
-        XCTAssertNotEqual(store.snapshot?.documentRevision, revision, "The other edit must change the document")
-        XCTAssertEqual(editor.string, draft, "Another edit must keep the unapplied draft")
-        XCTAssertTrue(window.firstResponder === editor, "Another edit must keep the field focused")
+        if whileWorking {
+            XCTAssertTrue(store.isWorking, "Return must arrive during the other edit")
+        } else {
+            try await settle(store)
+            host.layoutSubtreeIfNeeded()
+            XCTAssertNotEqual(store.snapshot?.documentRevision, revision, "The other edit must change the document")
+            XCTAssertEqual(editor.string, draft, "Another edit must keep the unapplied draft")
+            XCTAssertTrue(window.firstResponder === editor, "Another edit must keep the field focused")
+        }
 
         window.sendEvent(
             try XCTUnwrap(
@@ -190,6 +216,14 @@ import XCTest
                     windowNumber: window.windowNumber, context: nil, characters: "\r",
                     charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36)))
         try await settle(store)
+        if whileWorking {
+            // Let the view see the finished edit, then wait for the submission it held.
+            for _ in 0..<20 {
+                host.layoutSubtreeIfNeeded()
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            try await settle(store)
+        }
         XCTAssertEqual(store.snapshot.flatMap(result), expected ?? draft)
         host.layoutSubtreeIfNeeded()
         XCTAssertFalse(window.firstResponder === editor, "Undo must reach the document after Return")
@@ -242,7 +276,7 @@ private struct MountedControls<Content: View>: View {
 
     var body: some View {
         if let snapshot = store.snapshot {
-            content(store, snapshot).disabled(store.isWorking).environment(\.editorIsWorking, store.isWorking)
+            content(store, snapshot).disabled(store.isWorking).environment(store)
         }
     }
 }
