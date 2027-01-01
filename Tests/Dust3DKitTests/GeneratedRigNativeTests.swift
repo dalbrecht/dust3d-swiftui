@@ -25,12 +25,14 @@
             return Data((prefix + offset + "\n" + header + model).utf8)
         }
 
+        nonisolated static func loadAssignedRig() throws -> GeneratedRig {
+            let hierarchy = try RigTemplateHierarchy.parse(
+                Data("<rig type='Test'><bone name='Body'/></rig>".utf8), expectedType: "Test")
+            return try GeneratedRig.load(data: assignedCapsule(), hierarchy: hierarchy)
+        }
+
         func testAssignedRigCopiesActualBonesGroundedMeshAndInfluences() async throws {
-            let result = try await Task.detached {
-                let hierarchy = try RigTemplateHierarchy.parse(
-                    Data("<rig type='Test'><bone name='Body'/></rig>".utf8), expectedType: "Test")
-                return try GeneratedRig.load(data: Self.assignedCapsule(), hierarchy: hierarchy)
-            }.value
+            let result = try await Task.detached { try GeneratedRigNativeTests.loadAssignedRig() }.value
             XCTAssertEqual(result.joints.map(\.name), ["Body"])
             let joint = try XCTUnwrap(result.joints.first)
             XCTAssertNil(joint.parentIndex)
