@@ -8,6 +8,18 @@ struct PartCutFaceControls: View {
     var graphTarget: GraphPartCrossSectionTarget? = nil
     var inspectorTarget: CanvasAdjustmentTarget? = nil
     @State private var rotation = ""
+    // A focused field can keep an older submit handler, so read the edit target from state when it runs.
+    @State private var currentTarget: RotationTarget?
+
+    private struct RotationTarget {
+        let partID: String
+        let graph: GraphPartCrossSectionTarget?
+        let inspector: CanvasAdjustmentTarget?
+    }
+
+    private var rotationTarget: RotationTarget {
+        RotationTarget(partID: part.id, graph: graphTarget, inspector: inspectorTarget)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -57,6 +69,9 @@ struct PartCutFaceControls: View {
                     : "Rotation ranges from −1 to 1; 1 is 180°. Each profile choice or applied rotation is one undo step."
             )
             .font(.caption).foregroundStyle(.primary)
+        }
+        .onChange(of: store.snapshot.map(CanvasAdjustmentTarget.init(snapshot:)), initial: true) { _, _ in
+            currentTarget = rotationTarget
         }
         .onChange(of: part.id, initial: true) { _, _ in resetRotation() }
         .onChange(of: part.cutRotation) { _, _ in resetRotation() }
@@ -131,10 +146,11 @@ struct PartCutFaceControls: View {
     }
 
     private func applyRotation() {
-        if let graphTarget {
-            store.setGraphPartCutRotation(rotation, target: graphTarget)
-        } else if let inspectorTarget {
-            store.setPartCutRotation(part.id, rotation: rotation, target: inspectorTarget)
+        let target = currentTarget ?? rotationTarget
+        if let graph = target.graph {
+            store.setGraphPartCutRotation(rotation, target: graph)
+        } else if let inspector = target.inspector {
+            store.setPartCutRotation(target.partID, rotation: rotation, target: inspector)
         }
     }
 
