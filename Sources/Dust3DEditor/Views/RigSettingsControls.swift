@@ -72,7 +72,7 @@ struct RigSettingsControls: View {
                 }
                 #if MOTE3D_EXPERIMENTAL_GENERATED_RIG
                     Text(
-                        "Changes are included when you save. Generated rest preview is experimental; pose preview is not available yet."
+                        "Changes are included when you save. Play animations in the Animations inspector."
                     )
                     .font(.caption).foregroundStyle(.primary)
                 #else

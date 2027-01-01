@@ -12,7 +12,9 @@ are in [the acceptance matrix](parity-acceptance-matrix.md).
   native CPU coverage (#691). Local test-only candidate
   `9da47e9e997a0f455e0dba4f61953762f2adcae3` adds selected-FBX and Metal coverage.
 - At this snapshot, production Core was `48b0ce2d6d61cf58731bb0c3e14ef5965a686d68`;
-  [ADR 0177](adr/0177-current-core-and-hollow-parts.md) later moved it to `7f02686c`.
+  [ADR 0177](adr/0177-current-core-and-hollow-parts.md) later moved it to `7f02686c`, and
+  [ADR 0178](adr/0178-default-rig-and-animation.md) turned rig previews and evaluated
+  animation on in every build. The flag notes below describe the earlier snapshot.
   Guarded evaluated animation uses explicit local Core integration and both
   `MOTE3D_EXPERIMENTAL_FISH_IDLE` and `MOTE3D_EXPERIMENTAL_GENERATED_RIG`;
   Core's optional SwiftPM product requires `DUST3D_EXPERIMENTAL_ANIMATION=1`.

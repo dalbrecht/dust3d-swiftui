@@ -38,7 +38,9 @@ Unknown or missing evidence remains open. The baseline includes the guarded anim
 ## Guarded evaluated animation evidence
 
 Production Core stays at `48b0ce2d6d61cf58731bb0c3e14ef5965a686d68`.
-The evaluated runtime is opt-in: both `MOTE3D_EXPERIMENTAL_FISH_IDLE` and
+The evaluated runtime is now on in every build
+([ADR 0178](adr/0178-default-rig-and-animation.md)). When this snapshot was taken it was
+opt-in: both `MOTE3D_EXPERIMENTAL_FISH_IDLE` and
 `MOTE3D_EXPERIMENTAL_GENERATED_RIG`, with Core's optional SwiftPM product enabled
 by `DUST3D_EXPERIMENTAL_ANIMATION=1`. Core #393/#394 are merged at
 `0d93595fb359de8eecfd33046d1a7b09eafee46d`. Core #395 subsequently merged

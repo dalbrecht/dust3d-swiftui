@@ -1,6 +1,12 @@
-import Foundation
 // swift-tools-version: 6.0
 import PackageDescription
+
+/// Rig previews and evaluated animation are on in every build.
+let animationFeatures: [SwiftSetting] = [
+    .define("MOTE3D_EXPERIMENTAL_RIG_TEMPLATE"),
+    .define("MOTE3D_EXPERIMENTAL_GENERATED_RIG"),
+    .define("MOTE3D_EXPERIMENTAL_FISH_IDLE"),
+]
 
 let package = Package(
     name: "Dust3DNative",
@@ -16,7 +22,7 @@ let package = Package(
     ],
     dependencies: [
         .package(
-            url: "https://github.com/dalbrecht/dust3d-core.git", revision: "7f02686c8e5b2951a2256a9e0a064f9c1d80da26")
+            url: "https://github.com/dalbrecht/dust3d-core.git", revision: "1c02b6c9d7ac74cd3e596888a64aca80a17312ce")
     ],
     targets: [
         .target(name: "Dust3DEditorModel", dependencies: ["Dust3DDocument"], exclude: ["README.md"]),
@@ -31,9 +37,14 @@ let package = Package(
             name: "Dust3DRenderingTests", dependencies: ["Dust3DRendering", "Dust3DKit", "Dust3DDocument"]),
         .executableTarget(
             name: "Dust3DEditor",
-            dependencies: ["Dust3DDocument", "Dust3DEditorModel", "Dust3DKit", "Dust3DRendering"],
-            exclude: ["README.md"]),
-        .testTarget(name: "Dust3DEditorTests", dependencies: ["Dust3DEditor", "Dust3DDocument"]),
+            dependencies: [
+                "Dust3DDocument", "Dust3DEditorModel", "Dust3DKit", "Dust3DRendering",
+                .product(name: "Dust3DExperimentalAnimation", package: "dust3d-core"),
+            ],
+            exclude: ["README.md"], swiftSettings: animationFeatures),
+        .testTarget(
+            name: "Dust3DEditorTests", dependencies: ["Dust3DEditor", "Dust3DDocument"],
+            swiftSettings: animationFeatures),
         .target(name: "Dust3DDocument", exclude: ["README.md"]),
         .testTarget(name: "Dust3DDocumentTests", dependencies: ["Dust3DDocument"]),
         .target(
@@ -42,7 +53,7 @@ let package = Package(
                 "Dust3DDocument", .product(name: "Dust3DEngine", package: "dust3d-core"),
                 .product(name: "Dust3DWorkerRuntime", package: "dust3d-core"),
             ],
-            exclude: ["README.md"], resources: [.copy("RigTemplates")]),
+            exclude: ["README.md"], resources: [.copy("RigTemplates")], swiftSettings: animationFeatures),
         .executableTarget(
             name: "Dust3DViewer",
             dependencies: ["Dust3DKit", "Dust3DRendering"], exclude: ["README.md"]
@@ -72,13 +83,8 @@ let package = Package(
                 "Dust3DKit", "Dust3DDocument", "Dust3DEditorModel",
                 .product(name: "Dust3DEngine", package: "dust3d-core"),
             ],
-            resources: [.copy("Fixtures")]
+            resources: [.copy("Fixtures")], swiftSettings: animationFeatures
         ),
     ],
     cxxLanguageStandard: .cxx17
 )
-
-if ProcessInfo.processInfo.environment["DUST3D_EXPERIMENTAL_ANIMATION"] == "1" {
-    package.targets.first { $0.name == "Dust3DEditor" }?.dependencies.append(
-        .product(name: "Dust3DExperimentalAnimation", package: "dust3d-core"))
-}
