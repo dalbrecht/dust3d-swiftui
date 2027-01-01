@@ -27,7 +27,7 @@ The editor CLI exports procedural geometry to `.obj` and textured geometry to
 includes the rig when the document has an animation for it.
 A `.glb` destination includes baked textures, plus the rig and its animations when the
 document has them. Animations made for another rig are left out and named. Imported
-models are still refused with an error. Exit status `0` means all outputs
+models keep their textures. Exit status `0` means all outputs
 succeeded, `1` means an input or output failed, and `2` means a usage or path
 preflight error.
 
@@ -373,8 +373,8 @@ editor preview, sharing the viewer's bounded imported renderer. Source/texture/b
 factors, scalar PBR, alpha modes and sidedness follow ADR 0074. Material work remains
 transient: current-frame progress/compatibility feedback, retry and revision checks
 do not modify document bytes or undo. Existing procedural documents retain the
-baked renderer. Imported atlas/baking, component-image overrides on imported faces,
-additional maps/features, rendered file previews and textured exports remain open.
+baked renderer. An image on an imported part's component replaces the model's color;
+see ADR 0183. Additional maps/features and rendered file previews remain open.
 See [editor adoption](../../docs/adr/0075-imported-material-editor.md) and its
 [verification limits](../../docs/imported-material-editor-verification.md).
 
@@ -485,8 +485,7 @@ OBJ Geometry exports positions and faces. FBX Geometry exports procedural
 geometry and any supplied static corner data. Textured FBX also bakes supported
 procedural materials into an embedded atlas and requires complete packed UVs.
 If Textured FBX reports missing packed UVs, choose FBX Geometry to export the
-mesh without the baked texture. Embedded imported models, rigs, and animation
-remain unsupported by these commands. The completion strip
+mesh without the baked texture. Imported models keep their textures. The completion strip
 shows the destination, byte count and original warning. Failures use the existing
 error banner. Cancel/Escape prevents uncommitted publication; synchronous native
 generation must finish before the workflow becomes available again. “Finishing

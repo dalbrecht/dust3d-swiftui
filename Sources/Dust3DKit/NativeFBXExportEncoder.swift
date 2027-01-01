@@ -1,3 +1,4 @@
+import Dust3DDocument
 import Dust3DEngine
 import Foundation
 
@@ -20,7 +21,7 @@ public enum NativeFBXExportError: LocalizedError, Equatable {
     }
 }
 
-/// Serial off-main procedural FBX export with optional baked materials.
+/// Serial off-main FBX export with optional baked materials, including imported models.
 public actor NativeFBXExportEncoder: DocumentExportEncoding {
     private let maximumGeometryPayloadBytes: Int
     private let maximumOutputPayloadBytes: Int
@@ -76,9 +77,9 @@ public actor NativeFBXExportEncoder: DocumentExportEncoding {
 
     /// Encode the captured archive and copy bytes/warning before releasing the C owner.
     /// - Parameters: archive is the exact complete source; format must be `.fbx` or `.fbxTextured`.
-    /// - Returns: Owned static FBX bytes and original warning. Textured FBX includes procedural materials and UVs.
+    /// - Returns: Owned static FBX bytes and original warning. Textured FBX includes materials and UVs.
     /// - Throws: Typed admission/native errors or Swift cancellation before/after synchronous work.
-    /// Textured exports request cooperative native cancellation. Imported archives reject before GLB decoding.
+    /// Textured exports request cooperative native cancellation. Imported models keep their textures.
     /// - Example: `try await encoder.encode(archive: document.encoded(), format: .fbx)`.
     public func encode(archive: Data, format: DocumentExportFormat) async throws -> DocumentExportArtifact {
         try Task.checkCancellation()
@@ -144,6 +145,19 @@ struct NativeFBXExportOperation: FBXExportOperation {
     ) throws
         -> DocumentExportArtifact
     {
+        if try Dust3DDocument(data: archive).hasEmbeddedModelAssets {
+            return try SourceMeshBakeInput.withExportOptions(
+                archive: archive, maximumOutputPayloadBytes: maximumOutputPayloadBytes, cancellation: cancellation
+            ) { options in
+                options.maximum_geometry_payload_bytes = maximumGeometryPayloadBytes
+                var error = Dust3DError()
+                let owner = archive.withUnsafeBytes { bytes in
+                    dust3d_fbx_export_load_source_textured(
+                        bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, &options, &error)
+                }
+                return try Self.copy(owner, error: error, maximumOutputPayloadBytes: maximumOutputPayloadBytes)
+            }
+        }
         let images = try ArchiveTextureImagePreparation.load(data: archive, limits: ArchiveTextureLimits())
         try Task.checkCancellation()
         return try MeshBakedInput.withOptions(images: images, options: MeshBakeOptions(), cancellation: cancellation) {
@@ -170,6 +184,13 @@ struct NativeFBXExportOperation: FBXExportOperation {
         let owner = archive.withUnsafeBytes { bytes in
             dust3d_fbx_export_load(bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, &options, &error)
         }
+        return try Self.copy(owner, error: error, maximumOutputPayloadBytes: maximumOutputPayloadBytes)
+    }
+
+    /// Take ownership of a native result and copy it, or throw the native cause.
+    private static func copy(_ owner: OpaquePointer?, error: Dust3DError, maximumOutputPayloadBytes: Int) throws
+        -> DocumentExportArtifact
+    {
         guard let owner else { throw MeshLoader.loadingError(error) }
         defer { dust3d_fbx_export_destroy(owner) }
         let count = dust3d_fbx_export_byte_count(owner)

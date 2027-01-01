@@ -156,6 +156,36 @@
                 [Data("idle".utf8), Data("swim".utf8)])
         }
 
+        func testRiggedDocumentKeepsItsImportedModelInBothFormats() async throws {
+            let part = identity(300)
+            let node = "<node id='\(identity(301))' partId='\(part)' x='1' y='0' z='0' radius='.2'/>"
+            let component = "<component id='\(identity(302))' linkDataType='partId' linkData='\(part)'/>"
+            let xml = fishXML.replacingOccurrences(of: "</nodes>", with: node + "</nodes>")
+                .replacingOccurrences(of: "</parts>", with: "<part id='\(part)' target='Model'/></parts>")
+                .replacingOccurrences(of: "</components>", with: component + "</components>")
+            let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+                .appendingPathComponent("Dust3DKitTests/Fixtures/ImportedSurface.ds3")
+            let model = try XCTUnwrap(
+                Dust3DDocument(data: Data(contentsOf: fixture))
+                    .asset(named: "models/{00000300-0000-4000-8000-000000000300}.glb"))
+            let archive = try Dust3DDocument(snapshotXML: Data(xml.utf8))
+                .applying(.importPartModel(id: part, modelID: "{44444444-4444-4444-8444-444444444444}", glb: model))
+                .encoded()
+
+            let glb = try await EditorModelExportEncoder().encode(archive: archive, format: .glb)
+            let json = try glbJSON(glb.bytes)
+            XCTAssertEqual((json["animations"] as? [Any])?.count, 2)
+            XCTAssertNotNil(json["skins"])
+            let materials = try XCTUnwrap(json["materials"] as? [[String: Any]])
+            XCTAssertEqual(materials.filter { $0["alphaMode"] as? String == "MASK" }.count, 1)
+            XCTAssertEqual(materials.count, 2)
+
+            let fbx = try await EditorModelExportEncoder().encode(archive: archive, format: .fbxTextured)
+            XCTAssertEqual(
+                try FbxAnimationStackInspector.inspect(fbx.bytes).map(\.titleUTF8),
+                [Data("idle".utf8), Data("swim".utf8)])
+        }
+
         func testCombinedExportAcceptsGLBModelDestination() async throws {
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
