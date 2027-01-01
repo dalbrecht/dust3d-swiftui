@@ -15,37 +15,6 @@ The tool copies tracked and unignored app inputs into that directory, resolves t
 
 This workflow does not replace the ordinary pinned `make ci` gate or reviewed core and dependency updates. It does not update the production manifest or pin. It requires SwiftPM to resolve the production dependency before switching to the local checkout, so resolution may require network access.
 
-## Reviewed hollow preview experiment
-
-The optional `-Xswiftc -DMOTE3D_EXPERIMENTAL_HOLLOW` flag enables the hollow experiment. It enables the hollow inspector and the explicitly
-admitted `HollowNativeHistoryTests`; the flag is recorded in the embedded identity
-JSON as `experimentalFeatures`. All other compiler/linker/path overrides remain
-rejected. Use it only with the reviewed hollow core, currently
-`c4607af815d90394ac617c36e764c6150da20f5f`, after running both source guards and
-checking that the core checkout is clean, including ignored files.
-
-```sh
-MOTE3D_EXPECTED_CORE_REVISION=c4607af815d90394ac617c36e764c6150da20f5f \
-DUST3D_BUILD_JOBS=2 python3 script/local_core_integration.py \
-  --core /absolute/path/to/core-hollow-endpoint-review \
-  --build-root /absolute/path/to/disposable-hollow-builds \
-  test --filter 'HollowArchiveTests|HollowHistoryTests|HollowNativeHistoryTests' \
-  -Xswiftc -DMOTE3D_EXPERIMENTAL_HOLLOW
-```
-
-The native contract uses only one readable two-node tube and its four authored
-archive states. Material/import/animation services are blocked, and preview calls
-reject any other bytes. It checks cavity generation, exact solid endpoint buffers,
-Undo/redo, no-op/invalid edits, save/reopen and embedded core identity. This is not
-permission to run quarantined fixtures, fault probes, GLB/material experiments or
-live pose evaluation. Inspect admitted source before execution; never reuse old
-experimental binaries.
-
-The production pin remains unchanged and its preserved-metadata warning remains
-visible. These document commands alone do not establish hollow geometry support in
-the standard editor. A dependency update, combined editor acceptance and physical
-inspector/keyboard/VoiceOver verification remain separate gates for issue #96.
-
 ## Experimental animation module
 
 Use a Core checkout exposing `Dust3DExperimentalAnimation` to build the evaluated
