@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Export untextured models as GLB from the export menus and the command line. Models with textures, rigs or imported geometry are rejected with a reason (#146).
+- Apply a typed cut rotation with Return after another edit to the same part. Previously, Return could do nothing.
 
 - Say when an OBJ export leaves out materials, textures and procedural surface details, and keep shared vertices of imported models.
 
