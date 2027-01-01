@@ -31,6 +31,8 @@ is rejected.
 
 `HollowNativeHistoryTests` now runs in the ordinary suite against the pinned core.
 It checks the cavity, both solid endpoints, undo and redo, save and reopen, stale
-edits and invalid input. Hosted `make ci` is the gate for the whole suite.
+edits and invalid input. `PartHollowControlsTests` types into the mounted native
+field and checks Return, Escape, an out-of-range value, undo and the resulting
+preview mesh. It also renders the controls in light and dark. Hosted `make ci` is the gate for the whole suite.
 
 Physical inspector, viewport and VoiceOver acceptance remains open in #96.

@@ -3095,7 +3095,7 @@ final class EditorStore {
     }
     func setPartHollowThickness(_ id: String, value: String, target: CanvasAdjustmentTarget) {
         guard !stopped, !isWorking, let snapshot, target.isCurrent(in: snapshot),
-            let part = snapshot.selectedPart, part.target == .model, part.id.utf8.elementsEqual(id.utf8)
+            let part = snapshot.inspectedPart, part.target == .model, part.id.utf8.elementsEqual(id.utf8)
         else { return }
         perform {
             guard let thickness = EngineScalar.parse(value.trimmingCharacters(in: .whitespacesAndNewlines), in: 0...1)
