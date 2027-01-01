@@ -13,9 +13,12 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Button("Export Animated FBX and WAVs…", action: begin)
-                        .disabled(
-                            operation != nil || !store.canManageAnimations || store.authoringCatalog.catalog == nil)
+                    ForEach(AnimatedModelFormat.allCases, id: \.self) { format in
+                        Button("Export Animated \(format.rawValue.uppercased()) and WAVs…") { begin(format) }
+                            .disabled(
+                                operation != nil || !store.canManageAnimations
+                                    || store.authoringCatalog.catalog == nil)
+                    }
                     if operation != nil {
                         ProgressView().controlSize(.small).accessibilityLabel("Exporting animation")
                         Button("Cancel Export") { operation?.cancel() }
@@ -52,7 +55,7 @@
             .onDisappear { operation?.cancel() }
         }
 
-        private func begin() {
+        private func begin(_ format: AnimatedModelFormat) {
             guard operation == nil else { return }
             receipt = nil
             errorMessage = nil
@@ -62,9 +65,9 @@
                 operation = Task {
                     defer { operation = nil }
                     do {
-                        guard let destination = try await destinations.chooseCombinedFishIdleDestination() else {
-                            return
-                        }
+                        guard
+                            let destination = try await destinations.chooseCombinedFishIdleDestination(format: format)
+                        else { return }
                         try Task.checkCancellation()
                         let plan = try target.plan(modelName: destination.deletingPathExtension().lastPathComponent)
                         let result = await CombinedAnimationPublication.saveNativeFishIdle(

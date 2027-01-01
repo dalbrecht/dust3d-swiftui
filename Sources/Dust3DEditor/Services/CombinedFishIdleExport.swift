@@ -64,7 +64,7 @@ extension CombinedAnimationPublication {
             plan: CombinedAnimationExportPlan, sources: [SuppliedAnimationSource],
             modelDestination: URL, sourceURL: URL?, isCurrent: () -> Bool, limits: FishIdleCopyLimits
         ) async -> Receipt {
-            guard modelDestination.pathExtension.lowercased() == "fbx" else {
+            guard let format = AnimatedModelFormat(rawValue: modelDestination.pathExtension.lowercased()) else {
                 return Receipt(
                     failure: Failure(destination: modelDestination, cause: DocumentExportError.invalidDestination))
             }
@@ -74,7 +74,7 @@ extension CombinedAnimationPublication {
                 plan: plan, sources: sources, modelDestination: modelDestination, sourceURL: sourceURL,
                 isCurrent: isCurrent,
                 encodeAnimatedModel: { rig, animations in
-                    try await writer.encode(rig: rig, animations: animations, limits: limits)
+                    try await writer.encode(rig: rig, animations: animations, limits: limits, format: format)
                 },
                 loadSurfaces: { source, surfaces in
                     try await loader.loadSurfaces(source: source, expectedSurfaces: surfaces, limits: limits)

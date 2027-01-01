@@ -182,10 +182,11 @@ it does not request baking, imported assets, material, rig or animation output.
 Use `NativeGeometryExportEncoder()` for explicit format routing without fallback.
 See ADR 0121 and the scoped independent Assimp verification.
 
-`NativeGLBExportEncoder()` writes GLB 2.0 for untextured models without rigs or
-imported geometry. The core rejects other documents with a reason instead of
+`NativeGLBExportEncoder()` writes GLB 2.0 with baked textures for models without
+rigs or imported geometry. The core rejects other documents with a reason instead of
 dropping content. Archives are limited to 64 MiB, and output to 64 MiB by default.
-Cancelling the task asks the core to stop. See ADR 0179.
+Cancelling the task asks the core to stop. The editor writes rigged models through
+the animation product instead. See ADR 0179 and ADR 0182.
 
 ## Pinned rig template resources
 

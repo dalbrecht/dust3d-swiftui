@@ -1,5 +1,7 @@
 # ADR 0179: Static GLB export in the editor
 
+ADR 0182 replaces the untextured, unrigged limits below.
+
 Issues: #63 (core), #146. Binds core ADR 0214.
 
 ## Decision

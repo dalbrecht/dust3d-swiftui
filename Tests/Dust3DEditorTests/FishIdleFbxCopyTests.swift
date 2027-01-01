@@ -24,4 +24,14 @@ final class FishIdleFbxCopyTests: XCTestCase {
             try FishIdleFbxCopy.copy(byteCount: wrongVersion.count, limits: limits) { _ in wrongVersion }
         ) { XCTAssertEqual($0 as? FishIdleCopyError, .nativeReceipt) }
     }
+
+    func testCopyChecksTheRequestedFormat() throws {
+        let bytes = Data("glTF".utf8) + Data([2, 0, 0, 0, 42])
+        let limits = FishIdleCopyLimits(nativeBytes: 64, swiftBytes: 64, combinedBytes: 64)
+        XCTAssertEqual(
+            try FishIdleFbxCopy.copy(byteCount: bytes.count, limits: limits, format: .glb) { _ in bytes }, bytes)
+        XCTAssertThrowsError(
+            try FishIdleFbxCopy.copy(byteCount: bytes.count, limits: limits, format: .fbx) { _ in bytes }
+        ) { XCTAssertEqual($0 as? FishIdleCopyError, .nativeReceipt) }
+    }
 }

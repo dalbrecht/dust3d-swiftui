@@ -94,6 +94,97 @@
             }
         }
 
+        func testRiggedDocumentExportsAsGLBWithMatchingClipsInOrder() async throws {
+            let mixed = fishXML.replacingOccurrences(
+                of: "</animations>",
+                with: "<animation id='foreign' name='Bird trot' type='BirdWalk' durationSeconds='1'/></animations>")
+            let archive = try Dust3DDocument(snapshotXML: Data(mixed.utf8)).encoded()
+            let output = try await EditorModelExportEncoder().encode(archive: archive, format: .glb)
+            XCTAssertEqual(output.warning, "Left out animations that do not fit the Fish rig: Bird trot.")
+            let json = try glbJSON(output.bytes)
+            let animations = try XCTUnwrap(json["animations"] as? [[String: Any]])
+            XCTAssertEqual(animations.map { $0["name"] as? String }, ["idle", "swim"])
+            let skin = try XCTUnwrap((json["skins"] as? [[String: Any]])?.first)
+            let joints = try XCTUnwrap(skin["joints"] as? [Int])
+            XCTAssertEqual((animations[0]["channels"] as? [Any])?.count, joints.count * 2)
+            XCTAssertFalse(try XCTUnwrap(json["images"] as? [Any]).isEmpty)
+        }
+
+        func testRigWithoutClipsExportsItsSkeletonAndUnriggedDocumentDoesNot() async throws {
+            var xml = fishXML
+            let start = try XCTUnwrap(xml.range(of: "<animations>")).lowerBound
+            let end = try XCTUnwrap(xml.range(of: "</animations>")).upperBound
+            xml.removeSubrange(start..<end)
+            let encoder = EditorModelExportEncoder()
+            let rigged = try await encoder.encode(
+                archive: Dust3DDocument(snapshotXML: Data(xml.utf8)).encoded(), format: .glb)
+            XCTAssertTrue(rigged.warning.isEmpty)
+            let json = try glbJSON(rigged.bytes)
+            XCTAssertNotNil(json["skins"])
+            XCTAssertNil(json["animations"])
+            let model = try await encoder.encode(
+                archive: Dust3DDocument(snapshotXML: Data(xml.utf8)).encoded(), format: .fbxTextured)
+            XCTAssertTrue(model.warning.contains("has no rig"), model.warning)
+            XCTAssertTrue(try FbxAnimationStackInspector.inspect(model.bytes).isEmpty)
+            for (rig, isRigged) in [("None", false), ("Dragon", true)] {
+                let archive = try Dust3DDocument(
+                    snapshotXML: Data(xml.replacingOccurrences(of: "rigType='Fish'", with: "rigType='\(rig)'").utf8)
+                ).encoded()
+                do {
+                    let output = try await encoder.encode(archive: archive, format: .glb)
+                    XCTAssertFalse(isRigged, "An unknown rig must not be dropped")
+                    XCTAssertNil(try glbJSON(output.bytes)["skins"])
+                } catch let error as EditorModelExportError {
+                    XCTAssertEqual(error, .unknownRig("Dragon"))
+                }
+                guard isRigged else { continue }
+                do {
+                    _ = try await encoder.encode(archive: archive, format: .fbxTextured)
+                    XCTFail("Textured FBX must not drop an unknown rig")
+                } catch let error as EditorModelExportError {
+                    XCTAssertEqual(error, .unknownRig("Dragon"))
+                }
+            }
+        }
+
+        func testTexturedFBXOfRiggedDocumentKeepsItsClips() async throws {
+            let archive = try Dust3DDocument(snapshotXML: Data(fishXML.utf8)).encoded()
+            let output = try await EditorModelExportEncoder().encode(archive: archive, format: .fbxTextured)
+            XCTAssertTrue(output.warning.isEmpty)
+            XCTAssertEqual(
+                try FbxAnimationStackInspector.inspect(output.bytes).map(\.titleUTF8),
+                [Data("idle".utf8), Data("swim".utf8)])
+        }
+
+        func testCombinedExportAcceptsGLBModelDestination() async throws {
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let document = try Dust3DDocument(snapshotXML: Data(fishXML.utf8))
+            let snapshot = try await EditorSession().open(data: document.encoded())
+            let target = try CombinedFishIdleExportTarget(
+                snapshot: snapshot, fileIdentity: UUID(),
+                surfaces: ["Stone", "Wood", "Sand", "Metal", "Grass", "Water", "Dirt", "Snow"])
+            let model = folder.appendingPathComponent("Fish.glb")
+            let plan = try target.plan(modelName: "Fish")
+            let receipt = await CombinedAnimationPublication.saveNativeFishIdle(
+                plan: plan, sources: target.sources, modelDestination: model,
+                sourceURL: nil, isCurrent: { true },
+                limits: FishIdleCopyLimits(
+                    nativeBytes: 256 * 1024 * 1024, swiftBytes: 64 * 1024 * 1024, combinedBytes: 256 * 1024 * 1024))
+            XCTAssertNil(receipt.failure.map(\.cause.localizedDescription))
+            XCTAssertEqual(receipt.published.first, model)
+            XCTAssertEqual((try glbJSON(Data(contentsOf: model))["animations"] as? [Any])?.count, 2)
+        }
+
+        private func glbJSON(_ data: Data) throws -> [String: Any] {
+            let bytes = [UInt8](data)
+            XCTAssertEqual(Array(bytes.prefix(4)), Array("glTF".utf8))
+            let length = (0..<4).reduce(0) { $0 | Int(bytes[12 + $1]) << (8 * $1) }
+            return try XCTUnwrap(
+                JSONSerialization.jsonObject(with: Data(bytes[20..<(20 + length)])) as? [String: Any])
+        }
+
         private func identity(_ value: Int) -> String {
             "{00000000-0000-4000-8000-\(String(format: "%012d", value))}"
         }
