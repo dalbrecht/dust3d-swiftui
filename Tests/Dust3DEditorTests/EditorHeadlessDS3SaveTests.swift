@@ -398,8 +398,9 @@ final class EditorHeadlessDS3SaveTests: XCTestCase {
 
         XCTAssertEqual(status, 1)
         XCTAssertEqual(messages.count, 3)
-        XCTAssertEqual(errors.count, 1)
-        XCTAssertTrue(errors.first?.contains(glb.path) == true)
+        XCTAssertEqual(errors.count, 2)
+        XCTAssertTrue(errors.first?.contains("Export note for \(obj.path): OBJ contains geometry only.") == true)
+        XCTAssertTrue(errors.last?.contains(glb.path) == true)
         XCTAssertTrue(
             try String(contentsOf: obj, encoding: .utf8).split(separator: "\n").contains {
                 $0.hasPrefix("f ")

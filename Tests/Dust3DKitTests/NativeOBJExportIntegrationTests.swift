@@ -12,7 +12,9 @@ final class NativeOBJExportIntegrationTests: XCTestCase {
         let archive = try Data(contentsOf: url)
         let encoder = NativeOBJExportEncoder()
         let output = try await encoder.encode(archive: archive, format: .obj)
-        XCTAssertTrue(output.warning.isEmpty)
+        XCTAssertEqual(
+            output.warning,
+            "OBJ contains geometry only. Materials, textures, and procedural surface details are omitted.")
         let text = try XCTUnwrap(String(data: output.bytes, encoding: .utf8))
         var vertices = 0
         var faces: [[Int]] = []
