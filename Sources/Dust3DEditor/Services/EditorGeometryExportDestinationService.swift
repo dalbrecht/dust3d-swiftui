@@ -108,9 +108,9 @@ final class EditorGeometryExportDestinationService: EditorGeometryExportDestinat
         case .obj, .fbx:
             "Exports original geometry, including imported models. Materials, textures, rigs and animations are not included."
         case .fbxTextured:
-            "Exports one model with its textures, and its rig if it has animations."
+            "Exports one model with its textures, and its rig if it has animations. Imported models are unsupported."
         case .glb:
-            "Exports one model with its textures, and its rig and animations if it has them."
+            "Exports one model with its textures, and its rig and animations if it has them. Imported models are unsupported."
         }
     }
 

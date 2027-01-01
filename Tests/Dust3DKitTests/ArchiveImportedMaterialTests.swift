@@ -1,4 +1,3 @@
-import Dust3DDocument
 import Foundation
 import XCTest
 
@@ -29,23 +28,6 @@ final class ArchiveImportedMaterialTests: XCTestCase {
         XCTAssertEqual(image.pixels.count, 16)
         XCTAssertEqual(value.decodedPayloadBytes, 16)
         XCTAssertTrue(value.surface.triangles.allSatisfy { $0.colorEncoding == .linear && $0.sourceUVs != nil })
-    }
-
-    func test_should_bake_and_export_an_imported_part_with_a_component_image() async throws {
-        // Qt saves an imported model's texture as the component's color image.
-        let encoded = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAAAAADRSSBWAAAAC0lEQVR4nGMQPAEAAO0A2ompDWMAAAAASUVORK5CYII="
-        let png = try XCTUnwrap(Data(base64Encoded: encoded))
-        let data = try Dust3DDocument(data: resource("ImportedSurface")).applying(
-            .importComponentColorImage(
-                id: "{00000200-0000-4000-8000-000000000200}", imageID: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", png: png)
-        ).encoded()
-        let selection = try await ArchiveImportedMaterialService().selectForPreparation(
-            data: data, limits: .init(), inspectionLimits: .init())
-        guard case .mixed = selection else { return XCTFail("A component image needs the source-aware bake") }
-        let baked = try await ArchiveSourceTextureBakingService().load(data: data)
-        XCTAssertEqual(baked.geometry.triangleCount, 4)
-        let output = try await NativeGeometryExportEncoder().encode(archive: data, format: .glb)
-        XCTAssertFalse(output.bytes.isEmpty)
     }
 
     func test_should_leave_procedural_archives_to_the_existing_baker() async throws {

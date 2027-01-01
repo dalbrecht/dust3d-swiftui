@@ -1,7 +1,7 @@
 import Dust3DEngine
 import Foundation
 
-package enum SourceMeshBakeInput {
+enum SourceMeshBakeInput {
     static func validate(dataCount: Int, options: SourceMeshBakeOptions) throws {
         let maximum = 256 * 1024 * 1024
         guard dataCount >= 0,
@@ -38,78 +38,6 @@ package enum SourceMeshBakeInput {
             guard image.rowStride >= rowBytes, image.pixels.count >= rowBytes,
                 image.height == 1 || image.rowStride <= (image.pixels.count - rowBytes) / (image.height - 1)
             else { throw SourceMeshBakeError.invalidInputImage }
-        }
-    }
-
-    /// Lend native options with pinned image views for one synchronous native call.
-    static func withOptions<Result>(
-        modelImages: [SourceMeshBakeImage], images: [MeshBakeImage], options: SourceMeshBakeOptions,
-        cancellation: OpaquePointer?, _ body: (inout Dust3DSourceBakeOptions) throws -> Result
-    ) throws -> Result {
-        try validateImages(modelImages, legacy: images, maximumBytes: options.maximumInputImageBytes)
-        var legacy = try MeshBakedInput.descriptors(images)
-        // Immutable NSData pins all pixel/identity pointers until the synchronous C call ends.
-        let legacyPixels = images.map { $0.pixels as NSData }
-        let modelPixels = modelImages.map { $0.pixels as NSData }
-        let identities = modelImages.map { Data($0.modelID.utf8) as NSData }
-        for index in legacy.indices {
-            legacy[index].pixels = legacyPixels[index].bytes.assumingMemoryBound(to: UInt8.self)
-        }
-        let models = modelImages.enumerated().map { index, image in
-            var value = Dust3DModelBakeImage()
-            value.model_id = identities[index].bytes.assumingMemoryBound(to: CChar.self)
-            value.model_id_length = identities[index].length
-            value.image.width = image.width
-            value.image.height = image.height
-            value.image.row_stride = image.rowStride
-            value.image.byte_count = image.pixels.count
-            value.image.pixels = modelPixels[index].bytes.assumingMemoryBound(to: UInt8.self)
-            return value
-        }
-        return try withExtendedLifetime((legacyPixels, modelPixels, identities)) {
-            try legacy.withUnsafeBufferPointer { legacyViews in
-                try models.withUnsafeBufferPointer { modelViews in
-                    var native = Self.native(options, cancellation: cancellation)
-                    native.legacy.images = legacyViews.baseAddress
-                    native.legacy.image_count = legacyViews.count
-                    native.model_images = modelViews.baseAddress
-                    native.model_image_count = modelViews.count
-                    return try body(&native)
-                }
-            }
-        }
-    }
-
-    /// Decode an archive's model and component images and lend bake options for one native file export.
-    package static func withArchiveOptions<Result>(
-        archive: Data, cancellation: OpaquePointer, _ body: (inout Dust3DSourceBakeOptions) throws -> Result
-    ) throws -> Result {
-        // A file saved by Qt holds each model texture twice, so allow more input than the preview does.
-        let maximum = 256 * 1024 * 1024
-        let options = SourceMeshBakeOptions(maximumSamplerPayloadBytes: maximum, maximumInputImageBytes: maximum)
-        let prepared = try ArchiveSourceImagePreparation.load(
-            data: archive, options: options,
-            limits: ArchiveSourceTextureLimits(
-                materials: ImportedMaterialOptions(
-                    maximumNativePayloadBytes: maximum, maximumCopiedPayloadBytes: maximum),
-                textures: ArchiveTextureLimits()))
-        try Task.checkCancellation()
-        return try withOptions(
-            modelImages: prepared.models, images: prepared.legacy, options: options, cancellation: cancellation, body)
-    }
-
-    /// Lend textured export options for an unrigged archive with imported models.
-    static func withExportOptions<Result>(
-        archive: Data, maximumOutputPayloadBytes: Int, cancellation: OpaquePointer,
-        _ body: (inout Dust3DSourceTexturedExportOptions) throws -> Result
-    ) throws -> Result {
-        try withArchiveOptions(archive: archive, cancellation: cancellation) { bake in
-            var native = Dust3DSourceTexturedExportOptions()
-            native.struct_size = MemoryLayout<Dust3DSourceTexturedExportOptions>.size
-            native.maximum_output_payload_bytes = maximumOutputPayloadBytes
-            native.cancellation = cancellation
-            native.bake = bake
-            return try body(&native)
         }
     }
 
