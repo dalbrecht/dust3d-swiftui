@@ -57,7 +57,7 @@ struct ComponentMeshSelectionControls: View {
             }
             DisclosureGroup("Owning Component Colors") {
                 ComponentBatchColorControls(store: store, target: target)
-                    .id(target)
+                    .id(InspectorDraftIdentity(snapshot: snapshot, componentIDs: target.ids))
             }
         }
     }
@@ -66,7 +66,7 @@ struct ComponentMeshSelectionControls: View {
         let presentation = ComponentMeshSelectionPresentation(snapshot: snapshot, target: target)
         if presentation.isAvailable {
             ComponentMeshSelectionEditor(store: store, presentation: presentation, target: target)
-                .id(target)
+                .id(InspectorDraftIdentity(snapshot: snapshot, componentIDs: target.ids))
         }
     }
 }
@@ -125,7 +125,7 @@ private struct ComponentMeshSelectionEditor: View {
                     .accessibilityLabel("\(scope.capitalized) smoothing cutoff in degrees")
                     .accessibilityIdentifier("multi-component-smoothing-cutoff")
                     .focusedValue(\.editorTextEditing, true)
-                    .onSubmit { store.componentMeshSmoothingAction(degrees, target: target)() }
+                    .onCurrentSubmit { store.componentMeshSmoothingAction(degrees, target: target)() }
                 if !degrees.isEmpty && ComponentMeshSmoothingInput.value(degrees) == nil {
                     Text("Enter a finite cutoff from 0 to 180 degrees.").font(.caption).foregroundStyle(.secondary)
                 }
@@ -148,7 +148,7 @@ private struct ComponentMeshSelectionEditor: View {
             "Cutoff affects normals without moving authored nodes. Each edit applies to the displayed component scope."
         )
         .disabled(!store.canEditComponentMeshSettings(target))
-        .onAppear { reset() }
+        .onChange(of: presentation.smoothCutoffDegrees, initial: true) { _, _ in reset() }
     }
     private func reset() {
         if case .uniform(let value) = presentation.smoothCutoffDegrees { degrees = String(value) } else { degrees = "" }

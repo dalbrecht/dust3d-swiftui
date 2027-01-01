@@ -11,10 +11,7 @@ struct ComponentWrappingSelectionControls: View {
             if presentation.isAvailable {
                 let target = ComponentWrappingSelectionTarget(snapshot: snapshot)
                 MultiWrappingEditor(store: store, presentation: presentation, target: target)
-                    .id([
-                        snapshot.documentIdentity.uuidString, String(snapshot.documentRevision),
-                        String(snapshot.selectionRevision), String(snapshot.constraintRevision),
-                    ])
+                    .id(InspectorDraftIdentity(snapshot: snapshot, componentIDs: presentation.groups.map(\.id)))
             }
         }
     }
@@ -150,7 +147,7 @@ private struct MultiWrappingNumber: View {
             TextField("Replacement " + label, text: $draft)
                 .accessibilityIdentifier("multi-wrap-" + identifier)
                 .focusedValue(\.editorTextEditing, true)
-                .onSubmit { if !draft.isEmpty { apply(draft) } }
+                .onCurrentSubmit { if !draft.isEmpty { apply(draft) } }
                 .onExitCommand { draft = "" }
             Text(help).font(.caption)
             HStack {
@@ -160,5 +157,6 @@ private struct MultiWrappingNumber: View {
                     .accessibilityLabel("Apply selected groups " + label)
             }
         }
+        .onChange(of: source) { _, _ in draft = "" }
     }
 }

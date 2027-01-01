@@ -1,5 +1,6 @@
 import Dust3DDocument
 import Dust3DEditorModel
+import Foundation
 import SwiftUI
 
 struct ComponentColorControls: View {
@@ -85,6 +86,11 @@ struct ComponentBatchColorControls: View {
     @State private var draft = ComponentColorDraft(source: .unset)
 
     private var scope: String { target.isGraphSelection ? "owning components" : "selected components" }
+    private var sourceColors: [ComponentColorValue] {
+        let ids = Set(target.ids.map { Data($0.utf8) })
+        let rows = store.snapshot?.componentTree.rows ?? []
+        return rows.map(\.component).filter { ids.contains(Data($0.id.utf8)) }.map(\.color)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -108,7 +114,7 @@ struct ComponentBatchColorControls: View {
                     : "Selected components’ hex color, alpha first"
             )
             .focusedValue(\.editorTextEditing, true)
-            .onSubmit { apply() }
+            .onCurrentSubmit { apply() }
             .onExitCommand { draft = ComponentColorDraft(source: .unset) }
             if let conversionIssue = draft.conversionIssue {
                 Text(conversionIssue.message).font(.caption)
@@ -130,6 +136,7 @@ struct ComponentBatchColorControls: View {
             .font(.caption)
         }
         .disabled(!store.canEditSelectedComponentColors(target))
+        .onChange(of: sourceColors) { _, _ in draft = ComponentColorDraft(source: .unset) }
         .accessibilityElement(children: .contain)
     }
     private func apply() {

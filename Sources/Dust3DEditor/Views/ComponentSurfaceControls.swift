@@ -2,7 +2,7 @@ import Dust3DDocument
 import Dust3DEditorModel
 import SwiftUI
 
-/// Finish controls are tied to the rendered document/selection epoch, including local native picker sessions.
+/// Finish drafts last while the same group stays selected. Each action captures the current edit target.
 struct ComponentSurfaceControls: View {
     let store: EditorStore
     let component: DocumentComponent
@@ -12,10 +12,7 @@ struct ComponentSurfaceControls: View {
         {
             let target = ComponentSurfaceTarget(snapshot: snapshot)
             SurfaceDetailEditor(store: store, component: component, target: target)
-                .id([
-                    snapshot.documentIdentity.uuidString, String(snapshot.documentRevision),
-                    String(snapshot.selectionRevision), String(snapshot.constraintRevision), component.id,
-                ])
+                .id(InspectorDraftIdentity(snapshot: snapshot, componentIDs: [component.id]))
         }
     }
 }
@@ -93,7 +90,8 @@ struct SurfaceInkControls: View {
     }
     var body: some View {
         let choose = draft.choosingAction(canEdit: canEdit)
-        let edit = draft.editingAction(canEdit: canEdit)
+        // The field is editable only while enabled, and stays so during another edit. Typing changes the draft alone.
+        let edit = draft.editingAction(canEdit: { true })
         VStack(alignment: .leading, spacing: 6) {
             Text("Pattern ink").font(.callout)
             switch source {
@@ -121,7 +119,7 @@ struct SurfaceInkControls: View {
             TextField("Ink hex RGB", text: Binding(get: { draft.color.text }, set: { value in edit(value) }))
                 .accessibilityIdentifier(identifier + "-hex")
                 .focusedValue(\.editorTextEditing, true)
-                .onSubmit { commit() }
+                .onCurrentSubmit { commit() }
                 .onExitCommand { cancel() }
             if let issue = draft.color.conversionIssue {
                 Text(issue.message).font(.caption)
@@ -156,7 +154,7 @@ private struct SurfaceNumberControl: View {
             TextField(title, text: $draft)
                 .accessibilityIdentifier("component-surface-" + property.rawValue)
                 .focusedValue(\.editorTextEditing, true)
-                .onSubmit { apply(draft) }
+                .onCurrentSubmit { apply(draft) }
                 .onExitCommand { reset() }
             Text(String(property.bounds.lowerBound) + "–" + String(property.bounds.upperBound)).font(.caption)
             if source == nil { Text("Unsupported source value. Apply a replacement.").font(.caption) }

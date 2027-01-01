@@ -61,7 +61,7 @@ struct NodeInspector: View {
                     let colorTarget = ComponentMeshSelectionTarget(snapshot: snapshot)
                     ComponentBatchPartStateMenu(store: store, target: colorTarget)
                     ComponentBatchColorControls(store: store, target: colorTarget)
-                        .id(colorTarget)
+                        .id(InspectorDraftIdentity(snapshot: snapshot, componentIDs: colorTarget.ids))
                 }
             }
             if let snapshot = store.snapshot {
