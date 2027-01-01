@@ -33,8 +33,8 @@ struct PartHollowControls: View {
                 Text(
                     "Qt saves this thickness as \(endpoint), which makes the part solid. Mote3D keeps the entered value."
                 )
-                    .font(.caption).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .onChange(of: target, initial: true) { _, target in currentTarget = target }
