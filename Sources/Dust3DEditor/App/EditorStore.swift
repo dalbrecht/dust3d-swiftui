@@ -3094,16 +3094,14 @@ final class EditorStore {
         }
     }
     func setPartHollowThickness(_ id: String, value: String, target: CanvasAdjustmentTarget) {
-        guard !stopped, !isWorking, let snapshot, target.isCurrent(in: snapshot),
-            let part = snapshot.inspectedPart, part.target == .model, part.id.utf8.elementsEqual(id.utf8)
+        guard !isWorking, let source = acceptedDocumentSource, target.isCurrent(in: source),
+            let part = source.inspectedPart, part.target == .model, part.id.utf8.elementsEqual(id.utf8)
         else { return }
-        perform {
-            guard let thickness = EngineScalar.parse(value.trimmingCharacters(in: .whitespacesAndNewlines), in: 0...1)
-            else {
-                throw DocumentError.invalidPartHollowThickness
-            }
-            return try await $0.setPartHollowThickness(id: id, thickness: thickness, target: target)
+        guard let thickness = PartHollowThickness.parse(value) else {
+            errorMessage = Self.message(DocumentError.invalidPartHollowThickness)
+            return
         }
+        perform { try await $0.setPartHollowThickness(id: id, thickness: thickness, target: target) }
     }
 
     func setNodeDeformationScale(
@@ -5292,7 +5290,8 @@ final class EditorStore {
                 return "Choose a preset or an existing profile part with an engine-compatible identity."
             case .invalidPartCutRotation:
                 return "Enter a cut rotation from -1 to 1 that the modeling engine can represent."
-            case .invalidPartHollowThickness: return "Enter a hollow thickness from 0 to 1."
+            case .invalidPartHollowThickness:
+                return "Enter a hollow thickness from 0 to 1. Values too close to 0 to form a wall are not supported."
             case .invalidPartMirrorRole: return "Mirrored copies require a procedural or imported model part."
             case .invalidPartMirrorOrigin: return "Set all three canvas origin coordinates before enabling Mirrored."
             case .invalidPartMaterial: return "Enter a material value within its supported range."

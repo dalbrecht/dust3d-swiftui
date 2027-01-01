@@ -17,8 +17,9 @@ because the old core ignored the value.
 
 Hollow thickness accepts 0 to 1. Values between the endpoints cut a cavity. Both
 endpoints are solid, as defined by core ADR 0201. Input uses the same engine-scalar
-rules as the other part modifiers, so a value that the engine would store as zero
-is rejected.
+rules as the other part modifiers. A nonzero value too small to separate the inner
+and outer walls is rejected. Qt drops values of about 0.01 and below when it saves,
+so the control warns about them and keeps the entered value.
 
 ## Unchanged boundaries
 

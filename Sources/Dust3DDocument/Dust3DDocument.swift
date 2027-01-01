@@ -884,13 +884,12 @@ public struct Dust3DDocument: Sendable {
             else { return self }
             return try replacingModel(model.xmlData(options: [.nodePreserveAll]))
         case .setPartHollowThickness(let id, let thickness):
-            guard thickness.isFinite, (0...1).contains(thickness) else {
-                throw DocumentError.invalidPartHollowThickness
-            }
+            guard PartHollowThickness.isValid(thickness) else { throw DocumentError.invalidPartHollowThickness }
             let part = try Self.hollowPart(in: root, id: id)
             let key = "hollowThickness"
             let current = part.attribute(forName: key)
-            if (current?.stringValue.flatMap(Double.init) ?? (current == nil ? 0 : nil)) == thickness { return self }
+            let stored = current.map { EngineScalar.parse($0.stringValue ?? "", in: 0...1) } ?? 0
+            if stored == thickness { return self }
             part.removeAttribute(forName: key)
             if thickness > 0 {
                 let attribute = XMLNode(kind: .attribute)

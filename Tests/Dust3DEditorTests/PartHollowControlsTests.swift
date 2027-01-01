@@ -3,6 +3,7 @@ import Dust3DDocument
 import Dust3DEditorModel
 import SwiftUI
 import XCTest
+import simd
 
 @testable import Dust3DEditor
 
@@ -71,6 +72,7 @@ import XCTest
         let hollow = store.snapshot?.document.encoded()
         try type("1.5", into: field, in: window)
         try press("\r", keyCode: 36, in: window)
+        XCTAssertFalse(store.isWorking, "Invalid input must not start an edit")
         try await settle(store)
         XCTAssertEqual(store.errorMessage, EditorStore.message(DocumentError.invalidPartHollowThickness))
         XCTAssertEqual(store.snapshot?.document.encoded(), hollow)
@@ -96,6 +98,20 @@ import XCTest
         store.setPartHollowThickness(partID, value: "0.5", target: CanvasAdjustmentTarget(snapshot: snapshot))
         try await settle(store)
         XCTAssertEqual(try store.snapshot?.document.partHollowThicknessSource(id: partID), "0.5")
+    }
+
+    func testThinWallGeneratesACavityWithoutCollapsedTriangles() async throws {
+        let thin = try tube().applying(.setPartHollowThickness(id: partID, thickness: 0.001))
+        let store = EditorStore()
+        defer { store.stop() }
+        await store.load(data: thin.encoded())
+        try await settle(store)
+        let mesh = try XCTUnwrap(store.mesh)
+        XCTAssertEqual(mesh.triangleCount, 32)
+        for corner in stride(from: 0, to: mesh.indices.count, by: 3) {
+            let points = (corner..<corner + 3).map { mesh.vertices[Int(mesh.indices[$0])].position }
+            XCTAssertGreaterThan(simd_length(simd_cross(points[1] - points[0], points[2] - points[0])), 0)
+        }
     }
 
     func testControlsRenderInBothAppearancesWithoutEditing() async throws {

@@ -27,6 +27,11 @@ struct PartHollowControls: View {
                     .accessibilityLabel("Apply hollow thickness")
             }
             guidance.font(.caption)
+            if PartHollowThickness.isDroppedByQt(draft) {
+                Text("Qt saves this thickness as 0, which makes the part solid. Mote3D keeps the entered value.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .onChange(of: store.snapshot?.documentIdentity, initial: true) { _, _ in refreshDraft(reset: true) }
         .onChange(of: store.snapshot?.documentRevision) { _, _ in refreshDraft() }
