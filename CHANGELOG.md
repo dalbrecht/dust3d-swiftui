@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Import a GLB file into a part from the part role section. The model follows the part's nodes. Files with moved, nested or multiple meshes are refused with a reason (#143).
+- Import a GLB file into a part from the part role section. The model follows the part's nodes. Moved, nested and repeated objects keep their place. The preview names anything left out, such as rigs, animation and extra materials (#143).
 - Show a picture of each part and group in the sidebar. Parts without geometry keep their symbol.
 - Keep a half-typed value in the surface finish and multi-selection smoothing, color and wrapping fields when something else in the document changes, and apply it with Return.
 - Export untextured models as GLB from the export menus and the command line. Models with textures, rigs or imported geometry are rejected with a reason (#146).

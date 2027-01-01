@@ -22,13 +22,14 @@ or Cancel drop a pending import.
 
 - Files may be at most 32 MiB. Undo keeps whole documents within 64 MiB, so a large model
   leaves few undo steps.
-- The engine still refuses moved, rotated, scaled or nested models, several meshes or
-  materials, and extra material maps. Qt ignores those features and imports the rest of
-  the file. Core #64 and #65 track transforms and nesting.
+- The engine draws moved, nested and repeated objects as the file places them (core ADR 0216).
+- A model uses one material. Further materials, extra texture maps, rigs, animation and morph
+  shapes are left out, and the preview names them (core ADR 0217). Qt leaves them out silently.
+- Required extensions, such as Draco compression, are still refused.
 - Replacing a model keeps the earlier one in the archive, as with color images.
 
 ## Verification
 
 Tests cover exact undo and redo, replacement, invalid identities and files, a real model
-drawn through the engine, cancellation and edits made during an import. Use of the file
+drawn through the engine, a rigged scene with two objects, cancellation and edits made during an import. Use of the file
 chooser by hand and a comparison with Qt remain open.

@@ -222,7 +222,7 @@ work. Unsupported source roles remain explicit until replacement.
 
 Import GLB File embeds a model and makes the part an imported model in one undo
 step. Replace GLB File swaps the model. The engine checks the file before the
-document changes. See [ADR 0181](../../docs/adr/0181-part-model-import.md).
+document changes, and the preview names content it leaves out. See [ADR 0181](../../docs/adr/0181-part-model-import.md).
 
 Group component inspectors expose stitching Front/Back/Side closed flags, Target
 segments (0–100, zero automatic), Loop cap depth (0–2) and sharpness (0–1).

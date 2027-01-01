@@ -22,6 +22,31 @@ final class MaterialPreviewWarningTests: XCTestCase {
                 hasLegacySurfaceDetails: true), "Procedural surface details are not yet displayed.")
     }
 
+    func testContentLeftOutOfAnImportStaysVisibleOnceItsMaterialsAreDrawn() {
+        let surface = "Untextured preview: image textures and procedural surface details are not yet displayed."
+        let imported = "Imported geometry preview: GLB materials, textures and transparency are not yet applied."
+        let omissions = "Left out of the imported models: animation, skeleton."
+        let engine = imported + " " + omissions
+        XCTAssertEqual(
+            MaterialPreviewWarning.message(engine, hasBakedMaterials: false, hasLegacySurfaceDetails: false),
+            imported + "\n" + omissions)
+        for prepared in [nil, engine] {
+            XCTAssertEqual(
+                MaterialPreviewWarning.message(
+                    engine, hasBakedMaterials: false, hasImportedMaterials: true, hasLegacySurfaceDetails: false,
+                    materialWarning: prepared), omissions)
+        }
+        XCTAssertEqual(
+            MaterialPreviewWarning.message(
+                surface + " " + engine, hasBakedMaterials: true, hasSourceBakedMaterials: true,
+                hasLegacySurfaceDetails: true, materialWarning: engine + " Original mip cause."),
+            "Original mip cause.\n" + omissions)
+        let quoted = "Original cause: " + omissions
+        XCTAssertEqual(
+            MaterialPreviewWarning.message(
+                quoted, hasBakedMaterials: false, hasImportedMaterials: true, hasLegacySurfaceDetails: false), quoted)
+    }
+
     func testBakedImagesRemoveOnlyRecognizedImageWarnings() {
         let image = "Untextured preview: image textures are not yet displayed."
         let combined = "Untextured preview: image textures and procedural surface details are not yet displayed."

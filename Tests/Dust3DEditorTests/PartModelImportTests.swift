@@ -54,6 +54,20 @@ final class PartModelImportTests: XCTestCase {
         return try XCTUnwrap(archive.asset(named: "models/{00000300-0000-4000-8000-000000000300}.glb"))
     }
 
+    /// Add top-level members to the model's JSON chunk, whose bytes are four-byte aligned.
+    private func model(adding members: String) throws -> Data {
+        let source = try model()
+        let size = source[12..<16].enumerated().reduce(0) { $0 | Int($1.element) << (8 * $1.offset) }
+        var json = Data("{\(members),".utf8) + source[21..<(20 + size)]
+        while json.count % 4 != 0 { json.append(0x20) }
+        let rest = source[(20 + size)...]
+        var result = Data(source[..<8])
+        for value in [UInt32(20 + json.count + rest.count), UInt32(json.count)] {
+            withUnsafeBytes(of: value.littleEndian) { result.append(contentsOf: $0) }
+        }
+        return result + source[16..<20] + json + rest
+    }
+
     private func file(_ name: String, _ data: Data) throws -> URL {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -106,6 +120,30 @@ final class PartModelImportTests: XCTestCase {
         try await settle(store)
         XCTAssertEqual(store.snapshot?.document.encoded(), source.encoded())
         XCTAssertFalse(store.canUndo)
+    }
+
+    func testRiggedSceneImportsItsGeometryAndNamesWhatIsLeftOut() async throws {
+        let scene =
+            #""nodes":[{"mesh":0,"skin":0},{"children":[2],"scale":[-1,1,1]},{"mesh":0,"translation":[3,0,0]}],"#
+            + #""skins":[{"joints":[0]}],"animations":[{}]"#
+        let store = EditorStore()
+        defer { store.stop() }
+        await store.load(data: try document().encoded())
+        try await settle(store)
+        try choose(file("Rigged.glb", model(adding: scene)), in: store)
+        try await settle(store)
+        await store.materialGeneration?.value
+
+        XCTAssertNil(store.errorMessage)
+        let changed = try XCTUnwrap(store.snapshot?.document)
+        let single = try document()
+            .applying(
+                .importPartModel(id: partID, modelID: "{44444444-4444-4444-8444-444444444444}", glb: model()))
+        XCTAssertEqual(
+            try MeshLoader.load(data: changed.encoded()).triangleCount,
+            try MeshLoader.load(data: single.encoded()).triangleCount * 2)
+        let warning = try XCTUnwrap(store.previewCompatibilityWarning)
+        XCTAssertTrue(warning.hasSuffix("Left out of the imported models: animation, skeleton."), warning)
     }
 
     func testUnreadableModelsNameTheFileAndKeepTheDocument() async throws {
