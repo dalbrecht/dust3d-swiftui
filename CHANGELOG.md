@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Import a GLB file into a part from the part role section. The model follows the part's nodes. Files with moved, nested or multiple meshes are refused with a reason (#143).
 - Show a picture of each part and group in the sidebar. Parts without geometry keep their symbol.
 - Export untextured models as GLB from the export menus and the command line. Models with textures, rigs or imported geometry are rejected with a reason (#146).
 - Apply a typed cut rotation with Return after another edit to the same part. Previously, Return could do nothing.

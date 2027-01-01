@@ -27,6 +27,7 @@ public enum DocumentError: Error, Equatable, Sendable {
     case invalidPartDeformation
     case invalidPartMaterial
     case invalidPartName
+    case invalidPartModel
     case invalidBoneName
     case invalidNode
     case invalidNodeDeformation
@@ -160,6 +161,12 @@ public enum DocumentCommand: Sendable {
     case setComponentColorImages(ids: [String], imageID: String?)
     /// Append one PNG and assign its identity to all captured components in one archive update.
     case importComponentColorImages(ids: [String], imageID: String, png: Data)
+    /// Atomically embed one GLB and make the part an imported model that follows its nodes.
+    /// A part that changes role also leaves boolean combination. An earlier model stays in the archive.
+    /// Throws `invalidPartModel` for a bad identity or GLB envelope, `missingPart`, `conflictingAsset`
+    /// for an identity in use, or `limitExceeded` above 32 MiB. This does not decode the model.
+    /// Example: `.importPartModel(id: partID, modelID: freshID, glb: bytes)`.
+    case importPartModel(id: String, modelID: String, glb: Data)
     /// Replace one mesh setting across literal component IDs in one indexed transaction.
     /// All roles and links are eligible. Invalid IDs or cutoff reject atomically. Empty arrays are no-ops.
     case editComponentMeshSettings(ids: [String], edit: ComponentMeshEdit)
@@ -976,6 +983,13 @@ public struct Dust3DDocument: Sendable {
         case .setPartTarget(let id, let target):
             guard try PartTargetMetadata.set(model, parts: contents.parts, id: id, target: target) else { return self }
             return try replacingModel(model.xmlData(options: [.nodePreserveAll]))
+        case .importPartModel(let id, let modelID, let glb):
+            try PartModelImport.validateEnvelope(glb)
+            guard let canonical = PartModelImport.canonicalID(modelID) else { throw DocumentError.invalidPartModel }
+            try PartModelImport.assign(model, partID: id, modelID: canonical)
+            return try appendingAsset(
+                named: PartModelImport.assetName(canonical), data: glb,
+                replacementModel: model.xmlData(options: [.nodePreserveAll]))
         case .setPartCutFace(let id, let selection):
             guard try PartCutFace.setSelection(model, parts: contents.parts, id: id, selection: selection) else {
                 return self
@@ -1547,8 +1561,14 @@ public struct Dust3DDocument: Sendable {
                 })
             else { throw DocumentError.conflictingAsset(assetName) }
         }
+        return try appendingAsset(named: assetName, data: png, replacementModel: replacementModel)
+    }
+
+    private func appendingAsset(
+        named assetName: String, data: Data, replacementModel: Data?
+    ) throws -> Dust3DDocument {
         guard !items.contains(where: { $0.name == assetName }) else { throw DocumentError.conflictingAsset(assetName) }
-        guard items.count < 10_000, bytes.count - payloadOffset <= 256 * 1024 * 1024 - png.count else {
+        guard items.count < 10_000, bytes.count - payloadOffset <= 256 * 1024 * 1024 - data.count else {
             throw DocumentError.limitExceeded
         }
         let xml: XMLDocument
@@ -1560,10 +1580,10 @@ public struct Dust3DDocument: Sendable {
             xml = try Self.xml(header, root: "ds3")
             payload = Data(bytes[payloadOffset...])
         }
-        guard payload.count <= 256 * 1024 * 1024 - png.count else { throw DocumentError.limitExceeded }
+        guard payload.count <= 256 * 1024 * 1024 - data.count else { throw DocumentError.limitExceeded }
         let asset = XMLElement(name: "asset")
         for (name, value) in [
-            ("name", assetName), ("offset", String(payload.count)), ("size", String(png.count)),
+            ("name", assetName), ("offset", String(payload.count)), ("size", String(data.count)),
         ] {
             let attribute = XMLNode(kind: .attribute)
             attribute.name = name
@@ -1571,7 +1591,7 @@ public struct Dust3DDocument: Sendable {
             asset.addAttribute(attribute)
         }
         xml.rootElement()?.addChild(asset)
-        payload.append(png)
+        payload.append(data)
         return try rebuildingArchive(xml, payload: payload)
     }
 

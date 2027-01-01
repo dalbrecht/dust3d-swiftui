@@ -31,10 +31,37 @@ struct PartTargetControls: View {
             if part.target == .cutFace {
                 CutFaceReferenceCountLabel(count: part.cutFaceReferenceCount)
             }
+            modelImport
             Text(
                 "Profiles supply cross-sections without joining the mesh. Stitching roles supply component boundaries; stitching settings are separate. Each choice is one undo step."
             )
             .font(.caption).foregroundStyle(.primary)
+        }
+    }
+
+    @ViewBuilder private var modelImport: some View {
+        let target = store.snapshot.map(CanvasAdjustmentTarget.init(snapshot:))
+        Button {
+            guard let target else { return }
+            store.choosePartModel(part.id, target: target)
+        } label: {
+            Label(part.isImportedModel ? "Replace GLB File…" : "Import GLB File…", systemImage: "square.and.arrow.down")
+                .frame(maxWidth: .infinity, minHeight: 32)
+        }
+        .help("Show a GLB model in place of this part's tube. The model follows the part's nodes.")
+        .accessibilityIdentifier("part-model-import")
+        .disabled(
+            store.isPreparingPartModel || store.partModelChoiceRequestID != nil
+                || target.map { store.canImportPartModel(part.id, target: $0) } != true
+        )
+        if store.isPreparingPartModel {
+            HStack {
+                ProgressView().controlSize(.small)
+                Text("Checking model…").font(.caption)
+                Spacer(minLength: 4)
+                Button("Cancel") { store.cancelPartModelPreparation() }
+                    .accessibilityLabel("Cancel GLB import")
+            }
         }
     }
 

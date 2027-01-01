@@ -170,6 +170,10 @@ struct EditorRootView: View {
                     ComponentColorImagePicker(store: store, requestID: requestID)
                         .id(requestID)
                 }
+                if let requestID = store.partModelChoiceRequestID {
+                    PartModelPicker(store: store, requestID: requestID)
+                        .id(requestID)
+                }
                 if let requestID = store.qtXMLFilePasteRequestID {
                     QtXMLFilePicker(store: store, requestID: requestID)
                         .id(requestID)

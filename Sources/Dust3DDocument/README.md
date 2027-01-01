@@ -131,8 +131,9 @@ remain nil and byte-preserved. `.setPartTarget(id:target:)` explicitly replaces
 the role, preserving nodes, flags, assets and unrelated metadata. Model removes
 the attribute only when a semantic change is needed; no-ops retain exact source
 spellings and redo. Missing owners throw `DocumentError.missingPart`. Example:
-`.setPartTarget(id: part.id, target: .cutFace)`. Imported model role creation
-requires the separate embedded-model pipeline and is not offered here.
+`.setPartTarget(id: part.id, target: .cutFace)`. Use
+`.importPartModel(id:modelID:glb:)` to embed a GLB and set the ImportedModel role
+together. It checks the GLB envelope only; decode the model before applying it.
 
 `DocumentComponent.stitching` exposes optional closure flags, target segment
 count and loop-cap scalars. `.closureValue(.front/.back/.side)` defaults to false;

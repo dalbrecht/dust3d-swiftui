@@ -1,7 +1,7 @@
 import Foundation
 
 /// Procedural roles supported by the native modeling editor, using inherited archive spellings.
-/// ImportedModel requires the separate embedded-model pipeline and remains unsupported metadata here.
+/// ImportedModel needs an embedded GLB, so `.importPartModel` sets it instead of a role choice.
 public enum PartTarget: String, CaseIterable, Sendable {
     /// Produce ordinary tube geometry.
     case model = "Model"
