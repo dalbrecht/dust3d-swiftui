@@ -242,7 +242,7 @@ private struct MountedControls<Content: View>: View {
 
     var body: some View {
         if let snapshot = store.snapshot {
-            content(store, snapshot).disabled(store.isWorking)
+            content(store, snapshot).disabled(store.isWorking).environment(\.editorIsWorking, store.isWorking)
         }
     }
 }

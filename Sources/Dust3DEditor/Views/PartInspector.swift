@@ -15,7 +15,7 @@ struct PartInspector: View {
             TextField("Part name", text: $name)
                 .accessibilityIdentifier("part-name")
                 .focusedValue(\.editorTextEditing, true)
-                .onSubmit { store.renamePart(part.id, name: name) }
+                .onCurrentSubmit { store.renamePart(part.id, name: name) }
             HStack {
                 Button("Reset Name") { name = part.name }
                 Spacer()
