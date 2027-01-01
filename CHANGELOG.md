@@ -4,6 +4,7 @@
 
 - Import a GLB file into a part from the part role section. The model follows the part's nodes. Files with moved, nested or multiple meshes are refused with a reason (#143).
 - Show a picture of each part and group in the sidebar. Parts without geometry keep their symbol.
+- Keep a half-typed value in the surface finish and multi-selection smoothing, color and wrapping fields when something else in the document changes, and apply it with Return.
 - Export untextured models as GLB from the export menus and the command line. Models with textures, rigs or imported geometry are rejected with a reason (#146).
 - Keep typing in an inspector field after another edit, and apply the value with Return. Previously, the field lost focus or Return did nothing in the rotation, scale, material, hollow, taper, smoothing, stitching, wrapping, color, equipment slot and name fields.
 

@@ -41,6 +41,7 @@ struct CanvasComponentPropertiesSheet: View {
                     ComponentMeshSelectionControls(store: store).graphEditor(snapshot: snapshot, target: target)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .environment(store)
             } else {
                 ContentUnavailableView("Components Changed", systemImage: "square.3.layers.3d")
             }
