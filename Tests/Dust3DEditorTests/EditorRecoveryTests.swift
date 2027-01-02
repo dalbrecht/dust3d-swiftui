@@ -10,7 +10,7 @@ final class EditorRecoveryTests: XCTestCase {
 
     @MainActor func testCompositionNotificationDoesNotReuseLegacyBroadcastName() {
         XCTAssertNotEqual(
-            EditorCompositionRecoveryChannel.notification.rawValue, "org.dust3d.editor.cancel-reference-composition")
+            EditorCompositionRecoveryChannel.notification.rawValue, "com.dalbrecht.mote3d.cancel-reference-composition")
     }
 
     func testUntargetedCopyCommandIsRejected() {
@@ -47,27 +47,28 @@ final class EditorRecoveryTests: XCTestCase {
         let id = UUID()
         let info: [String: String] = ["requestID": id.uuidString, "processIdentifier": "42"]
         let name = EditorCompositionRecoveryChannel.notification
-        let valid = Notification(name: name, object: "org.dust3d.editor.combine-qa", userInfo: info)
+        let valid = Notification(name: name, object: "com.dalbrecht.mote3d.combine-qa", userInfo: info)
         XCTAssertEqual(
             EditorRecoveryRequestChannel.requestID(
-                valid, bundleIdentifier: "org.dust3d.editor.combine-qa",
+                valid, bundleIdentifier: "com.dalbrecht.mote3d.combine-qa",
                 processIdentifier: 42, notificationName: name), id)
         XCTAssertNil(
             EditorRecoveryRequestChannel.requestID(
-                valid, bundleIdentifier: "org.dust3d.editor.combine-qa",
+                valid, bundleIdentifier: "com.dalbrecht.mote3d.combine-qa",
                 processIdentifier: 43, notificationName: name))
         for rejectedName in [
-            Notification.Name("org.dust3d.editor.cancel-reference-composition"), EditorRecoveryCopyChannel.notification,
+            Notification.Name("com.dalbrecht.mote3d.cancel-reference-composition"),
+            EditorRecoveryCopyChannel.notification,
         ] {
             XCTAssertNil(
                 EditorRecoveryRequestChannel.requestID(
-                    Notification(name: rejectedName, object: "org.dust3d.editor.combine-qa", userInfo: info),
-                    bundleIdentifier: "org.dust3d.editor.combine-qa", processIdentifier: 42, notificationName: name))
+                    Notification(name: rejectedName, object: "com.dalbrecht.mote3d.combine-qa", userInfo: info),
+                    bundleIdentifier: "com.dalbrecht.mote3d.combine-qa", processIdentifier: 42, notificationName: name))
         }
         XCTAssertNil(
             EditorRecoveryRequestChannel.requestID(
-                Notification(name: name, object: "org.dust3d.editor.combine-qa", userInfo: nil),
-                bundleIdentifier: "org.dust3d.editor.combine-qa", processIdentifier: 42, notificationName: name))
+                Notification(name: name, object: "com.dalbrecht.mote3d.combine-qa", userInfo: nil),
+                bundleIdentifier: "com.dalbrecht.mote3d.combine-qa", processIdentifier: 42, notificationName: name))
     }
 
     @MainActor func testRecoveryCancelsOnlyNewestDraftAndDoesNotFallBackWhenApplying() {

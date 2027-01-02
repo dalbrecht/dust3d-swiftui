@@ -6,7 +6,7 @@ import XCTest
 final class EditorRecoveryDispatchTests: XCTestCase {
     func testBothCommandsProduceRequestsAcceptedOnlyByTheExactReceiver() throws {
         let requestID = UUID()
-        for bundle in ["org.dust3d.editor", "org.dust3d.editor.combine-qa"] {
+        for bundle in ["com.dalbrecht.mote3d", "com.dalbrecht.mote3d.combine-qa"] {
             for (argument, name) in [
                 ("--cancel-reference-composition", EditorCompositionRecoveryChannel.notification),
                 ("--write-recovery-copies", EditorRecoveryCopyChannel.notification),
@@ -31,7 +31,7 @@ final class EditorRecoveryDispatchTests: XCTestCase {
                         notification, bundleIdentifier: bundle, processIdentifier: 43, notificationName: name))
                 XCTAssertTrue(request.acknowledgement.contains("42"))
                 XCTAssertTrue(request.acknowledgement.contains(requestID.uuidString))
-                XCTAssertNotEqual(name.rawValue, "org.dust3d.editor.cancel-reference-composition")
+                XCTAssertNotEqual(name.rawValue, "com.dalbrecht.mote3d.cancel-reference-composition")
             }
         }
     }
@@ -44,9 +44,9 @@ final class EditorRecoveryDispatchTests: XCTestCase {
             EditorRecoveryDispatchPlan(mode: .application, bundleIdentifier: nil, requestID: requestID), .application)
         XCTAssertEqual(
             EditorRecoveryDispatchPlan(
-                mode: .invalidRecoveryCommand, bundleIdentifier: "org.dust3d.editor", requestID: requestID),
+                mode: .invalidRecoveryCommand, bundleIdentifier: "com.dalbrecht.mote3d", requestID: requestID),
             .failure(.invalidCommand))
-        for bundle in [nil, "org.dust3d.viewer", ""] {
+        for bundle in [nil, "com.dalbrecht.mote3d.viewer", ""] {
             XCTAssertEqual(
                 EditorRecoveryDispatchPlan(
                     mode: .cancelComposition(processIdentifier: 42), bundleIdentifier: bundle, requestID: requestID),
@@ -56,7 +56,7 @@ final class EditorRecoveryDispatchTests: XCTestCase {
             XCTAssertEqual(
                 EditorRecoveryDispatchPlan(
                     mode: .writeRecoveryCopies(processIdentifier: processIdentifier),
-                    bundleIdentifier: "org.dust3d.editor", requestID: requestID), .failure(.invalidCommand))
+                    bundleIdentifier: "com.dalbrecht.mote3d", requestID: requestID), .failure(.invalidCommand))
         }
     }
 }

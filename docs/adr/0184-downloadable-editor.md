@@ -4,7 +4,7 @@ Issue: #147.
 
 ## Decision
 
-`script/package_release.sh VERSION` makes `dist/release/Dust3D-Editor-VERSION.dmg` and a SHA-256 file. It builds the
+`script/package_release.sh VERSION` makes `dist/release/Mote3D-VERSION.dmg` and a SHA-256 file. It builds the
 editor and its two file preview extensions in release mode for arm64 and x86_64 with the existing staging script, then
 joins each pair of executables with `lipo`. The app and its extensions get the same version and build number.
 

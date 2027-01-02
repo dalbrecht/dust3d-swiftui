@@ -29,7 +29,7 @@ struct PartHollowControls: View {
             guidance.font(.caption)
             if let endpoint = PartHollowThickness.solidEndpointAfterQtSave(draft) {
                 Text(
-                    "Qt saves this thickness as \(endpoint), which makes the part solid. Mote3D keeps the entered value."
+                    "Dust3D saves this thickness as \(endpoint), which makes the part solid. Mote3D keeps your value."
                 )
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

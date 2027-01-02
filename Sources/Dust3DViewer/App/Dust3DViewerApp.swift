@@ -15,11 +15,11 @@ struct Dust3DViewerApp: App {
 
     private var applicationName: String {
         BuildIdentityPresentation.applicationName(
-            bundleIdentifier: buildIdentity.launchBundleIdentifier, fallback: "Dust3D Viewer")
+            bundleIdentifier: buildIdentity.launchBundleIdentifier, fallback: "Mote3D Viewer")
     }
 
     var body: some Scene {
-        WindowGroup("Dust3D Viewer") {
+        WindowGroup("Mote3D Viewer") {
             ContentView()
         }
         .defaultSize(width: 1000, height: 720)
@@ -112,7 +112,7 @@ final class ViewerAppDelegate: NSObject, NSApplicationDelegate {
     private let buildIdentity = RuntimeBuildIdentity.current
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        buildIdentity.logStartup(fallbackSubsystem: "org.dust3d.viewer")
+        buildIdentity.logStartup(fallbackSubsystem: "com.dalbrecht.mote3d.viewer")
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
     }

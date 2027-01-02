@@ -1,20 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_NAME="Dust3DViewer"
-DISPLAY_NAME="Dust3D Viewer"
-BUNDLE_ID="org.dust3d.viewer"
+# SwiftPM products keep the names inherited from Dust3D; the staged apps use the Mote3D names.
+PRODUCT_NAME="Dust3DViewer"
+APP_NAME="Mote3DViewer"
+DISPLAY_NAME="Mote3D Viewer"
+BUNDLE_ID="com.dalbrecht.mote3d.viewer"
 DOCUMENT_ROLE="Viewer"
 IS_QA=false
 if [ "${1:-}" = "--editor" ] || [ "${1:-}" = "--editor-qa" ]; then
-    APP_NAME="Dust3DEditor"
-    DISPLAY_NAME="Dust3D Editor"
-    BUNDLE_ID="org.dust3d.editor"
+    PRODUCT_NAME="Dust3DEditor"
+    APP_NAME="Mote3D"
+    DISPLAY_NAME="Mote3D"
+    BUNDLE_ID="com.dalbrecht.mote3d"
     DOCUMENT_ROLE="Editor"
     if [ "$1" = "--editor-qa" ]; then
         IS_QA=true
-        DISPLAY_NAME="Dust3D Editor QA"
-        BUNDLE_ID="org.dust3d.editor.combine-qa"
+        DISPLAY_NAME="Mote3D QA"
+        BUNDLE_ID="com.dalbrecht.mote3d.combine-qa"
     fi
     shift
 fi
@@ -44,8 +47,8 @@ case "$MODE" in
 esac
 
 python3 -B "$ROOT_DIR/script/check_running_app.py" "$APP_BINARY"
-./script/swift.sh build --product "$APP_NAME" --configuration "$BUILD_CONFIGURATION"
-if [ "$APP_NAME" = "Dust3DEditor" ] && [ "$IS_QA" = false ]; then
+./script/swift.sh build --product "$PRODUCT_NAME" --configuration "$BUILD_CONFIGURATION"
+if [ "$PRODUCT_NAME" = "Dust3DEditor" ] && [ "$IS_QA" = false ]; then
     for EXTENSION_NAME in Dust3DQuickLookExtension Dust3DThumbnailExtension; do
         ./script/swift.sh build --product "$EXTENSION_NAME" --configuration "$BUILD_CONFIGURATION"
     done
@@ -54,17 +57,17 @@ BUILD_DIR="${DUST3D_BINARY_DIR%/*}/$BUILD_CONFIGURATION"
 # The target may have launched during compilation; check again before touching its bundle.
 python3 -B "$ROOT_DIR/script/check_running_app.py" "$APP_BINARY"
 mkdir -p "$APP_CONTENTS/MacOS" "$APP_CONTENTS/Resources" "$ARCHIVE_OUTPUT_DIR"
-cp "$BUILD_DIR/$APP_NAME" "$APP_BINARY"
-cp "$ROOT_DIR/assets/app-icons/$APP_NAME.icns" "$APP_CONTENTS/Resources/$APP_NAME.icns"
+cp "$BUILD_DIR/$PRODUCT_NAME" "$APP_BINARY"
+cp "$ROOT_DIR/assets/app-icons/$PRODUCT_NAME.icns" "$APP_CONTENTS/Resources/$APP_NAME.icns"
 
 cp -R "$BUILD_DIR/Dust3DNative_Dust3DRendering.bundle" "$APP_CONTENTS/Resources/"
 cp -R "$BUILD_DIR/Dust3DNative_Dust3DKit.bundle" "$APP_CONTENTS/Resources/"
 chmod +x "$APP_BINARY"
 CLIPBOARD_TYPE_DECLARATION=""
-if [ "$APP_NAME" = "Dust3DEditor" ]; then
+if [ "$PRODUCT_NAME" = "Dust3DEditor" ]; then
     CLIPBOARD_TYPE_DECLARATION='<key>UTExportedTypeDeclarations</key><array><dict>
-<key>UTTypeIdentifier</key><string>org.dust3d.node-clipboard.v1</string>
-<key>UTTypeDescription</key><string>Dust3D Node Clipboard</string>
+<key>UTTypeIdentifier</key><string>com.dalbrecht.mote3d.node-clipboard.v1</string>
+<key>UTTypeDescription</key><string>Mote3D Node Clipboard</string>
 <key>UTTypeConformsTo</key><array><string>public.data</string></array>
 </dict></array>'
 fi
@@ -83,14 +86,14 @@ cat > "$APP_CONTENTS/Info.plist" <<PLIST
 <key>NSPrincipalClass</key><string>NSApplication</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>CFBundleDocumentTypes</key><array><dict>
-<key>CFBundleTypeName</key><string>Dust3D Document</string>
+<key>CFBundleTypeName</key><string>Mote3D Document</string>
 <key>CFBundleTypeRole</key><string>$DOCUMENT_ROLE</string>
 <key>LSHandlerRank</key><string>Alternate</string>
 <key>LSItemContentTypes</key><array><string>org.dust3d.document</string></array>
 </dict></array>
 <key>UTImportedTypeDeclarations</key><array><dict>
 <key>UTTypeIdentifier</key><string>org.dust3d.document</string>
-<key>UTTypeDescription</key><string>Dust3D Document</string>
+<key>UTTypeDescription</key><string>Mote3D Document</string>
 <key>UTTypeConformsTo</key><array><string>public.data</string></array>
 <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>ds3</string></array></dict>
 </dict></array>
@@ -100,13 +103,13 @@ PLIST
 # Strip copied Finder metadata before ad-hoc signing this local development bundle.
 if [ "$IS_QA" = true ]; then
     rm -rf "$APP_CONTENTS/PlugIns/Dust3DQuickLookExtension.appex" "$APP_CONTENTS/PlugIns/Dust3DThumbnailExtension.appex"
-elif [ "$APP_NAME" = "Dust3DEditor" ]; then
+elif [ "$PRODUCT_NAME" = "Dust3DEditor" ]; then
     "$ROOT_DIR/script/package_file_preview_extensions.sh" "$APP_BUNDLE" "$BUILD_DIR"
 fi
 xattr -cr "$APP_BUNDLE"
 codesign --force --sign - "$APP_BUNDLE"
 codesign --verify --deep --strict "$APP_BUNDLE"
-if [ "$APP_NAME" = "Dust3DEditor" ] && [ "$IS_QA" = false ]; then
+if [ "$PRODUCT_NAME" = "Dust3DEditor" ] && [ "$IS_QA" = false ]; then
     "$ROOT_DIR/script/check_file_preview_bundles.sh" "$APP_BUNDLE"
 fi
 # Launch Services detects rebuilt bundle metadata through the application directory timestamp.

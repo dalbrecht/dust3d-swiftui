@@ -14,7 +14,7 @@ public enum NativeFBXExportError: LocalizedError, Equatable {
         switch self {
         case .invalidGeometryBudget: "The FBX geometry limit must be positive and at most 256 MiB."
         case .invalidOutputBudget: "The FBX output limit must be positive and at most 256 MiB."
-        case .invalidArchiveByteCount: "Choose a nonempty Dust3D archive no larger than 256 MiB."
+        case .invalidArchiveByteCount: "Choose a nonempty .ds3 archive no larger than 256 MiB."
         case .unsupportedFormat: "This encoder supports FBX format only."
         case .invalidNativeOutput: "The engine returned an invalid or out-of-bounds FBX output."
         }

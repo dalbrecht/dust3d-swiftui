@@ -9,14 +9,14 @@ public enum ApplicationHelpLink: CaseIterable, Hashable, Sendable {
     case upstreamAcknowledgements
     case upstreamSupport
 
-    /// Human-readable menu title; the upstream project is distinct from the native issue tracker.
+    /// Human-readable menu title. Mote3D is a fork, so links to Dust3D name it as the original project.
     public var title: String {
         switch self {
         case .nativeProject: "Project on GitHub"
         case .reportIssue: "Report an Issue"
-        case .upstreamWebsite: "Upstream Dust3D Website"
-        case .upstreamAcknowledgements: "Upstream Dust3D Acknowledgements"
-        case .upstreamSupport: "Support Upstream Dust3D"
+        case .upstreamWebsite: "Original Dust3D Website"
+        case .upstreamAcknowledgements: "Original Dust3D Acknowledgements"
+        case .upstreamSupport: "Support the Original Dust3D"
         }
     }
 

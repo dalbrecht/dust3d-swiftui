@@ -99,17 +99,17 @@ class RunningAppTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('check_running_app', script)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        listing = '  12 /tmp/QA App.app/Contents/MacOS/Dust3DEditor\n13 /tmp/Other.app/Contents/MacOS/Dust3DEditor\n14 /tmp/QA App.app/Contents/MacOS/Dust3DEditorHelper\ninvalid row\n'
+        listing = '  12 /tmp/QA App.app/Contents/MacOS/Mote3D\n13 /tmp/Other.app/Contents/MacOS/Mote3D\n14 /tmp/QA App.app/Contents/MacOS/Mote3DHelper\ninvalid row\n'
         self.assertEqual(module.matching_process_identifiers(
-            Path('/tmp/QA App.app/Contents/MacOS/Dust3DEditor'), listing), [12])
+            Path('/tmp/QA App.app/Contents/MacOS/Mote3D'), listing), [12])
 
     def test_should_normalize_tmp_alias_without_matching_other_apps(self):
         import importlib.util
         spec = importlib.util.spec_from_file_location('check_running_app', SCRIPT.parent / 'check_running_app.py')
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        binary = Path('/tmp/IdentityQA.app/Contents/MacOS/Dust3DEditor')
-        listing = '90 ' + str(binary.resolve()) + '\n91 /tmp/Other.app/Contents/MacOS/Dust3DEditor\n'
+        binary = Path('/tmp/IdentityQA.app/Contents/MacOS/Mote3D')
+        listing = '90 ' + str(binary.resolve()) + '\n91 /tmp/Other.app/Contents/MacOS/Mote3D\n'
         self.assertEqual(module.matching_process_identifiers(binary, listing), [90])
 
     def test_expect_running_mode_checks_the_exact_target(self):
@@ -118,8 +118,8 @@ class RunningAppTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('check_running_app', SCRIPT.parent / 'check_running_app.py')
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        binary = '/tmp/ExpectedQA.app/Contents/MacOS/Dust3DEditor'
-        for listing, expected in [('71 ' + binary + '\n', 0), ('72 /tmp/Other.app/Contents/MacOS/Dust3DEditor\n', 1)]:
+        binary = '/tmp/ExpectedQA.app/Contents/MacOS/Mote3D'
+        for listing, expected in [('71 ' + binary + '\n', 0), ('72 /tmp/Other.app/Contents/MacOS/Mote3D\n', 1)]:
             with patch.object(module.sys, 'argv', ['check_running_app.py', '--expect-running', binary]), \
                     patch.object(module.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, stdout=listing)), \
                     patch.object(module.sys, 'stderr'), patch('builtins.print'):

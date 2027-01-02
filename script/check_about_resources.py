@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory(prefix='mote3d-about-resources-') as temp:
     (stage / 'main.swift').write_text(main)
     binary = stage / 'ResourceLookupVerification'
     subprocess.run(['xcrun', 'swiftc', '-swift-version', '6', '-module-cache-path', str(stage / 'clang'), *inputs, str(stage / 'main.swift'), '-o', str(binary)], check=True)
-    for product in ['Dust3DEditor', 'Dust3DViewer']:
+    for product in ['Mote3D', 'Mote3DViewer']:
         extracted = stage / product
         with zipfile.ZipFile(archives / (product + '.zip')) as archive:
             archive.extractall(extracted)

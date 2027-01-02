@@ -24,7 +24,7 @@ final class ComponentPictures {
 
     /// Pixels for a 28-point picture on a 2x display.
     static let pixelSide = 56
-    private static let logger = Logger(subsystem: "org.dust3d.editor", category: "component-pictures")
+    private static let logger = Logger(subsystem: "com.dalbrecht.mote3d", category: "component-pictures")
 
     private(set) var images: [String: CGImage] = [:]
     @ObservationIgnored private var documentIdentity: UUID?

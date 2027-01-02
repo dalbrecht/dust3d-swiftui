@@ -1288,7 +1288,7 @@ final class EditorStore {
     private(set) var previewCacheStatistics: MeshGenerationStatistics?
     private(set) var previewSourceIssue: MeshLoadingError?
     private static let previewLogger = Logger(
-        subsystem: RuntimeBuildIdentity.current.loggingSubsystem(fallback: "org.dust3d.editor"),
+        subsystem: RuntimeBuildIdentity.current.loggingSubsystem(fallback: "com.dalbrecht.mote3d"),
         category: "PreviewCache")
     private let colorImages: any ColorImageServing
     private(set) var colorImagePreparation: Task<Void, Never>?
@@ -5411,8 +5411,8 @@ final class EditorStore {
         }
         if let clipboard = error as? ClipboardError {
             switch clipboard {
-            case .invalidPayload: return "The clipboard contains invalid Dust3D node data."
-            case .unsupportedVersion: return "This clipboard data requires a newer Dust3D editor."
+            case .invalidPayload: return "The clipboard contains invalid node data."
+            case .unsupportedVersion: return "This clipboard data requires a newer version of Mote3D."
             }
         }
         if let pasteboard = error as? PasteboardError {

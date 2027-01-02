@@ -12,7 +12,7 @@ public enum NativeGLBExportError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .invalidOutputBudget: "The GLB output limit must be positive and at most 256 MiB."
-        case .invalidArchiveByteCount: "GLB export needs a nonempty Dust3D archive no larger than 64 MiB."
+        case .invalidArchiveByteCount: "GLB export needs a nonempty .ds3 archive no larger than 64 MiB."
         case .unsupportedFormat: "This encoder supports GLB format only."
         case .invalidNativeOutput: "The engine returned an invalid or out-of-bounds GLB output."
         }

@@ -16,15 +16,15 @@ struct AddModeControls: View {
             .help("While the canvas has keyboard focus, A toggles Add and S returns to selection.")
             if store.canvasProfiles.isDualProfile {
                 Toggle(
-                    "Qt Opposite-Profile Depth",
+                    "Opposite-Profile Depth",
                     isOn: Binding(
                         get: { store.usesQtOppositeProfileDepth },
                         set: { store.setQtOppositeProfileDepth($0) })
                 )
                 .disabled(store.isAddingNodes || !store.canSave)
-                .help("Seed the first node’s depth from the pointer and turnaround width, as in Dust3D for Qt.")
+                .help("Seed the first node’s depth from the pointer and turnaround width, as in Dust3D.")
                 if store.qtOppositeProfileDepthNeedsReference {
-                    Text("The embedded reference image must load before starting a new part with Qt depth.")
+                    Text("The embedded reference image must load before starting a new part with this depth.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
