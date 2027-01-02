@@ -25,6 +25,9 @@ final class ApplicationAboutPanelTests: XCTestCase {
         try "Embedded supporters".write(
             to: try XCTUnwrap(embedded.resourceURL).appendingPathComponent("ApplicationSupporters.txt"),
             atomically: true, encoding: .utf8)
+        try "Embedded notices".write(
+            to: try XCTUnwrap(embedded.resourceURL).appendingPathComponent("ApplicationThirdPartyNotices.txt"),
+            atomically: true, encoding: .utf8)
         var usedDevelopment = false
         let options = ApplicationAboutPanel.options(applicationName: "Copied", applicationBundle: app) {
             usedDevelopment = true
@@ -33,7 +36,8 @@ final class ApplicationAboutPanelTests: XCTestCase {
         XCTAssertEqual(
             (options[.credits] as? NSAttributedString)?.string,
             ApplicationAboutPanel.origin + "\n\n" + license + "\n\nDust3D Authors\n\nEmbedded authors"
-                + "\n\nDust3D Contributors\n\nEmbedded contributors\n\nDust3D Supporters\n\nEmbedded supporters")
+                + "\n\nDust3D Contributors\n\nEmbedded contributors\n\nDust3D Supporters\n\nEmbedded supporters"
+                + "\n\nThird-Party Licenses\n\nEmbedded notices")
         XCTAssertFalse(usedDevelopment)
     }
 
@@ -101,12 +105,14 @@ final class ApplicationAboutPanelTests: XCTestCase {
             .replacingOccurrences(of: "\r\n", with: "\n")
         let contributors = try String(contentsOf: root.appendingPathComponent("CONTRIBUTORS"), encoding: .utf8)
         let supporters = try String(contentsOf: root.appendingPathComponent("SUPPORTERS"), encoding: .utf8)
+        let noticesURL = root.appendingPathComponent("Sources/Dust3DRendering/ApplicationThirdPartyNotices.txt")
+        let notices = try String(contentsOf: noticesURL, encoding: .utf8)
         let options = ApplicationAboutPanel.options(applicationName: "Mote3D Viewer")
         XCTAssertEqual(
             (options[.credits] as? NSAttributedString)?.string,
             "Mote3D is an independent product that began as a fork of Dust3D.\n\n" + license
                 + "\n\nDust3D Authors\n\n" + authors + "\n\nDust3D Contributors\n\n" + contributors
-                + "\n\nDust3D Supporters\n\n" + supporters)
+                + "\n\nDust3D Supporters\n\n" + supporters + "\n\nThird-Party Licenses\n\n" + notices)
     }
 
     func testMissingAttributionResourcesRemainVisible() {
@@ -115,6 +121,7 @@ final class ApplicationAboutPanelTests: XCTestCase {
         XCTAssertTrue(credits.contains("the bundled ApplicationAuthors.txt file is missing"))
         XCTAssertTrue(credits.contains("the bundled ApplicationContributors.txt file is missing"))
         XCTAssertTrue(credits.contains("the bundled ApplicationSupporters.txt file is missing"))
+        XCTAssertTrue(credits.contains("the bundled ApplicationThirdPartyNotices.txt file is missing"))
     }
 
     func testUnreadableCreditsRetainEachResourceAndReadFailureCause() throws {
@@ -128,11 +135,11 @@ final class ApplicationAboutPanelTests: XCTestCase {
         }
         let options = ApplicationAboutPanel.options(
             applicationName: "Mote3D Viewer", licenseURL: missing, authorsURL: missing, contributorsURL: missing,
-            supportersURL: missing)
+            supportersURL: missing, thirdPartyNoticesURL: missing)
         let credits = (options[.credits] as? NSAttributedString)?.string ?? ""
         for resource in [
             "ApplicationLicense.txt", "ApplicationAuthors.txt", "ApplicationContributors.txt",
-            "ApplicationSupporters.txt",
+            "ApplicationSupporters.txt", "ApplicationThirdPartyNotices.txt",
         ] {
             XCTAssertTrue(credits.contains("Unable to read \(resource): \(cause)"))
         }

@@ -85,7 +85,9 @@ remain separate. The editor's metadata/picking adoption follows separately. See
 Mote3D is built on Dust3D, Copyright (c) 2018 Dust3D Project, and is available under the same [MIT License](LICENSE).
 [AUTHORS](AUTHORS), [CONTRIBUTORS](CONTRIBUTORS), [SUPPORTERS](SUPPORTERS) and
 [ACKNOWLEDGEMENTS.html](ACKNOWLEDGEMENTS.html) list the people behind Dust3D. The app shows them in its About panel
-and Help menu. Mote3D is not affiliated with the Dust3D project.
+and Help menu. The About panel also shows the licenses of the libraries in the engine. After changing the
+`dust3d-core` version, update them with `python3 script/third_party_notices.py --core path/to/dust3d-core`.
+Mote3D is not affiliated with the Dust3D project.
 
 <!-- Sponsors begin --><!-- Sponsors end -->
 ## Native product roadmap
