@@ -150,7 +150,7 @@ UI changes MUST be validated against reference designs in `assets/designs/<route
 
 - The product is Mote3D, an independent fork of Dust3D without Qt. Use "Mote3D" in everything people see. Keep `Dust3D` in internal names, the `.ds3` format and the original project's credits. See ADR 0185.
 - The user's authorized implementation request enables direct local edits and validation. Do not require a second approval for those steps. Publishing, pushing, and merging remain separate user decisions; local delivery does not require a PR.
-- This checkout uses `master` upstream and `codex/` implementation branches. Preserve the Qt application as a reference; native targets must never link it or Qt.
+- This checkout uses `master` upstream and `codex/` implementation branches. Native targets must never link Qt. The Qt application was removed from this repository (ADR 0186); `dalbrecht/dust3d-core` keeps a reference copy.
 - Read `docs/coding-standards-audit.md`, `docs/cpp-standards.md`, and `docs/adr/0001-native-engine-and-viewer.md` for project-specific standards and current verification limits.
 - C++ remains C++17. Preserve the root `.clang-format` (four spaces, WebKit braces, left pointer alignment, `.cc`/`.h`, existing `m_` members). No mass formatting or renaming of inherited code or vendored dependencies.
 - New C++ uses RAII, explicit bounds checks, finite geometry values, checked conversions, and caught exceptions at the C ABI. Borrowed buffers remain valid only until their owning opaque handle is destroyed. Never expose STL types or C++ exceptions to Swift.
@@ -160,4 +160,4 @@ UI changes MUST be validated against reference designs in `assets/designs/<route
 - Run `make ci` for native build, tests, formatting, and Qt-link checks. Report measured coverage and manual GPU checks honestly. Do not claim the inherited engine meets the standards repo's 100% core coverage target.
 - Canonical launch: `./script/build_and_run.sh`. Use `--verify` for process verification and `--build-only` to stage a bundle without opening it.
 
-- Native engine implementation now belongs to `dalbrecht/dust3d-core`. Update the exact SwiftPM revision and committed `Package.resolved` through reviewed dependency PRs; never maintain a second native adapter here. Inherited Qt/reference trees remain uncompiled by native targets.
+- Native engine implementation now belongs to `dalbrecht/dust3d-core`. Update the exact SwiftPM revision and committed `Package.resolved` through reviewed dependency PRs; never maintain a second native adapter here. The core repository's Qt reference tree remains uncompiled by native targets.

@@ -8,13 +8,11 @@ import shutil
 import subprocess
 from typing import Dict, List, Optional
 
+# Installed apps with the batch command line. Mote3D is last because these checks were written against Dust3D.
 _CANDIDATES = [
-    "application/dust3d",
-    "build/dust3d",
-    "application/dust3d.app/Contents/MacOS/dust3d",
-    "build/dust3d.app/Contents/MacOS/dust3d",
     "/Applications/dust3d.app/Contents/MacOS/dust3d",
     "/Applications/Dust3D.app/Contents/MacOS/dust3d",
+    "/Applications/Mote3D.app/Contents/MacOS/Mote3D",
 ]
 
 
@@ -24,9 +22,7 @@ def find_dust3d(explicit: Optional[str] = None) -> str:
     env = os.environ.get("DUST3D_BIN")
     if env:
         return env
-    repo = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-    for c in _CANDIDATES:
-        p = c if os.path.isabs(c) else os.path.join(repo, c)
+    for p in _CANDIDATES:
         if os.path.isfile(p) and os.access(p, os.X_OK):
             return p
     p = shutil.which("dust3d")

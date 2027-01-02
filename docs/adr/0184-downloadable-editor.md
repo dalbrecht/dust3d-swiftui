@@ -28,7 +28,8 @@ credentials and publishes nothing. Its DMG is a workflow artifact that expires a
 macOS blocks an ad-hoc signed download until the person allows it under Privacy & Security. A public download needs a
 paid Apple Developer account.
 
-`release.yml` still builds the original Qt app. Replacing those downloads is a separate decision.
+`release.yml` built the original Qt app until [ADR 0186](0186-remove-qt-application.md) removed it. No workflow publishes a
+release yet.
 
 ## Not included
 

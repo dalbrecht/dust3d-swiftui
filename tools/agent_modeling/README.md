@@ -44,9 +44,11 @@ spec.json ──compile──▶ model.ds3 ──dust3d -o──▶ model.glb �
   hierarchy) are read from the binary with `dust3d -list-rigs`, so they always match
   the Dust3D you build with.
 - **A Dust3D binary**, pointed to by `DUST3D_BIN`: the AppImage, `dust3d.exe`, or
-  `Dust3D.app/Contents/MacOS/dust3d`. Any release built by
-  `.github/workflows/release.yml` from a commit that includes this branch's engine
-  changes has everything. With an older release:
+  `Dust3D.app/Contents/MacOS/dust3d`. Get it from the
+  [Dust3D project](https://github.com/huxingyi/dust3d); this repository no longer builds
+  it. Without a Dust3D install, the scripts use `/Applications/Mote3D.app`, which has the
+  same `-o` and `-list-rigs` options but hasn't been tested with this toolkit. An older
+  Dust3D release lacks some features:
 
   | feature | older release | release with this branch |
   |---|---|---|
