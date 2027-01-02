@@ -25,6 +25,8 @@ let data = try JSONSerialization.data(withJSONObject: result, options: [.sortedK
 print(String(decoding: data, as: UTF8.self))
 '''
 results = []
+license_text = (root / 'LICENSE').read_text()
+notices = (root / 'Sources/Dust3DRendering/ApplicationThirdPartyNotices.txt').read_text()
 with tempfile.TemporaryDirectory(prefix='mote3d-about-resources-') as temp:
     stage = Path(temp)
     inputs = []
@@ -52,8 +54,10 @@ with tempfile.TemporaryDirectory(prefix='mote3d-about-resources-') as temp:
         proc = subprocess.run([str(executable)], text=True, capture_output=True, check=True)
         observed = json.loads(proc.stdout)
         assert Path(observed['applicationBundle']).resolve() == app.resolve(), observed
-        passed = (root / 'LICENSE').read_text() in observed['credits'] and observed['developmentLookupCount'] == 0
-        results.append(dict(product=product, embeddedLicenseContainedExactly=(root / 'LICENSE').read_text() in observed['credits'], developmentLookupCount=observed['developmentLookupCount'], passed=passed))
+        contains_license = license_text in observed['credits']
+        contains_notices = notices in observed['credits']
+        passed = contains_license and contains_notices and observed['developmentLookupCount'] == 0
+        results.append(dict(product=product, embeddedLicenseContainedExactly=contains_license, thirdPartyNoticesContainedExactly=contains_notices, developmentLookupCount=observed['developmentLookupCount'], passed=passed))
 report.write_text(json.dumps(dict(sourceRoot=str(root), products=results, originalBuildResourcesAvailableToVerifier=False, packagedGUIExecutablesLaunched=False, aboutPanelDisplayed=False, originalArchivesModified=False), indent=2) + '\n')
 print(report.read_text())
 sys.exit(0 if all(r['passed'] for r in results) else 1)

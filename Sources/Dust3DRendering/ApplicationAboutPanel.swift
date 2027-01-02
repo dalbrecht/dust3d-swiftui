@@ -22,21 +22,25 @@ import Foundation
             licenseURL: resources?.url(forResource: "ApplicationLicense", withExtension: "txt"),
             authorsURL: resources?.url(forResource: "ApplicationAuthors", withExtension: "txt"),
             contributorsURL: resources?.url(forResource: "ApplicationContributors", withExtension: "txt"),
-            supportersURL: resources?.url(forResource: "ApplicationSupporters", withExtension: "txt"))
+            supportersURL: resources?.url(forResource: "ApplicationSupporters", withExtension: "txt"),
+            thirdPartyNoticesURL: resources?.url(forResource: "ApplicationThirdPartyNotices", withExtension: "txt"))
     }
 
     static func options(
         applicationName: String, licenseURL: URL?, authorsURL: URL? = nil, contributorsURL: URL? = nil,
-        supportersURL: URL? = nil
+        supportersURL: URL? = nil, thirdPartyNoticesURL: URL? = nil
     ) -> [NSApplication.AboutPanelOptionKey: Any] {
         let license = resourceText(at: licenseURL, resource: "ApplicationLicense.txt", title: "License")
         let authors = resourceText(at: authorsURL, resource: "ApplicationAuthors.txt", title: "Authors")
         let contributors = resourceText(
             at: contributorsURL, resource: "ApplicationContributors.txt", title: "Contributors")
         let supporters = resourceText(at: supportersURL, resource: "ApplicationSupporters.txt", title: "Supporters")
+        let thirdPartyNotices = resourceText(
+            at: thirdPartyNoticesURL, resource: "ApplicationThirdPartyNotices.txt", title: "Third-party license")
         let credits =
             origin + "\n\n" + license + "\n\nDust3D Authors\n\n" + authors + "\n\nDust3D Contributors\n\n"
-            + contributors + "\n\nDust3D Supporters\n\n" + supporters
+            + contributors + "\n\nDust3D Supporters\n\n" + supporters + "\n\nThird-Party Licenses\n\n"
+            + thirdPartyNotices
         var result: [NSApplication.AboutPanelOptionKey: Any] = [
             .applicationName: applicationName,
             .credits: NSAttributedString(string: credits),
