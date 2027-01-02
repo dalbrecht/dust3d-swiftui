@@ -24,6 +24,7 @@ struct ExperimentalAnimationPlaybackView: View {
     @State private var frameCount = 0
     @State private var sliderFrame = 0
     @State private var scrubID = UUID()
+    @State private var redrawID = UUID()
     @State private var resumeFrame = 0
     @State private var elapsedBeforePlay = 0.0
     @State private var elapsed = 0.0
@@ -118,10 +119,11 @@ struct ExperimentalAnimationPlaybackView: View {
         .onChange(of: display, initial: true) { _, value in
             preview.setDisplay(value)
             // Playback draws the next pose by itself; a paused frame needs to be drawn again.
-            if clock == nil { scrubID = UUID() }
+            if clock == nil { redrawID = UUID() }
         }
         .task(id: retry) { await load() }
         .task(id: scrubID) { await scrub() }
+        .task(id: redrawID) { await redraw() }
         .task(id: clock) {
             if let clock { await play(clock: clock) }
         }
@@ -279,6 +281,8 @@ struct ExperimentalAnimationPlaybackView: View {
             audioOutput = nil
         #endif
         if let lease { preview.setPlaybackPaused(true, lease: lease, currentSource: source) }
+        // Pausing drops a pose in progress, which may be the first one drawn with new switches.
+        if clock != nil, let frame, frame.display != display { redrawID = UUID() }
         clock = nil
     }
 
@@ -291,6 +295,20 @@ struct ExperimentalAnimationPlaybackView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Changing what is drawn must not move the paused animation or its floor.
+    private func redraw() async {
+        guard let lease, let current = currentSource(), clock == nil else { return }
+        guard let frame, frame.lease == lease, frame.position.sampleIndex == sliderFrame else {
+            await scrub()
+            return
+        }
+        guard preview.frame(lease: lease, currentSource: current) == nil else { return }
+        publish(
+            await preview.sample(
+                .redraw(frame.playbackPosition, groundOffset: frame.groundOffset), lease: lease,
+                currentSource: currentSource))
     }
 
     private func play(clock token: UUID) async {

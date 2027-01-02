@@ -83,6 +83,16 @@ enum SuppliedAnimationSample: Sendable {
     case scrub(Double)
     case renderedAudioFrame(UInt64)
     case resumedAudioFrame(UInt64, fromSample: Int)
+    /// Draw an already displayed moment again, including the distance travelled in earlier loops.
+    case redraw(AnimationPCMPlaybackPosition, groundOffset: SIMD2<Double>)
+
+    /// Explicit requests work without a running clock and supersede a pose in progress.
+    fileprivate var isExplicit: Bool {
+        switch self {
+        case .scrub, .redraw: true
+        case .elapsed, .resumedElapsed, .renderedAudioFrame, .resumedAudioFrame: false
+        }
+    }
 }
 
 /// What the animation preview draws. Exact UTF-8 identity keeps canonically equivalent bone names distinct.
@@ -348,11 +358,10 @@ final class SuppliedAnimationPreview {
         currentSource: @MainActor () -> SuppliedAnimationSource?
     ) async -> Result<SuppliedAnimationFrame, Error>? {
         guard !Task.isCancelled, clipLease == lease, let clip, currentSource() == clip.source else { return nil }
-        if playbackClock != (clock ?? lease) {
-            guard case .scrub = sample else { return nil }
-        }
+        if playbackClock != (clock ?? lease), !sample.isExplicit { return nil }
         let playbackPosition: AnimationPCMPlaybackPosition
-        let groundTime: Double
+        var groundTime = 0.0
+        var displayedGroundOffset: SIMD2<Double>?
         do {
             switch sample {
             case .elapsed(let time):
@@ -378,11 +387,14 @@ final class SuppliedAnimationPreview {
                 let resumed = try pcm.resume(fromSample: sample, renderedFrames: frame)
                 playbackPosition = resumed.position
                 groundTime = resumed.groundTime
+            case .redraw(let position, let offset):
+                playbackPosition = position
+                displayedGroundOffset = offset
             }
         } catch {
             return .failure(error)
         }
-        let groundOffset = clip.groundVelocity * groundTime
+        let groundOffset = displayedGroundOffset ?? clip.groundVelocity * groundTime
         guard groundOffset.x.isFinite, groundOffset.y.isFinite else {
             return .failure(SuppliedAnimationClipError.invalidGroundMotion)
         }
@@ -395,7 +407,7 @@ final class SuppliedAnimationPreview {
             }
             // A later clock tick will catch up after this pose completes. An
             // explicit scrub can still supersede an in-flight pose immediately.
-            guard case .scrub = sample else { return nil }
+            guard sample.isExplicit else { return nil }
         }
         if let presentedFrame, presentedFrame.position.sampleIndex == position.sampleIndex {
             cancelPendingSample()

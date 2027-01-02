@@ -629,6 +629,31 @@ final class SuppliedAnimationPreviewTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(result).get().meshRevision, weighted.meshRevision)
     }
 
+    func testRedrawingAPausedFrameKeepsItsTimeAndGroundTravel() async throws {
+        let source = try await source()
+        var moved = Self.identity
+        moved[12] = 4
+        let clip = try SuppliedAnimationClip(
+            source: source, rig: rig(), jointNames: ["é"], sampleTimes: [0, 0.25, 1], duration: 1, loops: true,
+            matrices: Self.identity + moved + Self.identity, groundVelocity: SIMD2(2, 0))
+        let preview = SuppliedAnimationPreview()
+        let lease = preview.install(clip)
+        // Two full loops and part of a third.
+        let played = await preview.sample(.elapsed(2.5), lease: lease, currentSource: { source })
+        let paused = try XCTUnwrap(played).get()
+        XCTAssertEqual(paused.groundOffset, SIMD2(5, 0))
+        preview.setPlaybackPaused(true, lease: lease, currentSource: source)
+        preview.setDisplay(SuppliedAnimationDisplay(showsModel: false))
+        let result = await preview.sample(
+            .redraw(paused.playbackPosition, groundOffset: paused.groundOffset), lease: lease,
+            currentSource: { source })
+        let redrawn = try XCTUnwrap(result).get()
+        XCTAssertEqual(redrawn.groundOffset, paused.groundOffset)
+        XCTAssertEqual(redrawn.position.seconds, paused.position.seconds)
+        XCTAssertEqual(redrawn.mesh.vertices[0].position, paused.mesh.vertices[0].position)
+        XCTAssertEqual(redrawn.drawRange, 0..<0)
+    }
+
     func testChangingTheDisplayRejectsAPoseDrawnWithTheOldSwitches() async throws {
         let source = try await source()
         let gate = SuppliedPoseGate()
