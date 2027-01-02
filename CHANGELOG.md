@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Color the seams between combined parts from the parts they join. Previously, some seams turned gray in previews and exports.
+- Keep the original faces of combined parts. Previously, some models gained many extra faces.
+- Write the file ID and other standard sections in FBX exports, as the original app does.
 - Combine overlapping parts whose faces share a tilted plane. Previously, mesh generation could fail on a coordinate error.
 - Import a GLB file into a part from the part role section. The model follows the part's nodes. Moved, nested and repeated objects keep their place. The preview names anything left out, such as rigs, animation and extra materials (#143).
 - Show a picture of each part and group in the sidebar. Parts without geometry keep their symbol.
