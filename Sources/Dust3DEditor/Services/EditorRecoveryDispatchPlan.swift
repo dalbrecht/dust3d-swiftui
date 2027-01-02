@@ -6,7 +6,7 @@ enum EditorRecoveryDispatchError: Error, Equatable, Sendable {
     var message: String {
         switch self {
         case .invalidCommand:
-            "Usage: Dust3DEditor --cancel-reference-composition PID | --write-recovery-copies PID"
+            "Usage: Mote3D --cancel-reference-composition PID | --write-recovery-copies PID"
         case .unsupportedIdentity:
             "Run recovery using a supported editor app bundle executable."
         }

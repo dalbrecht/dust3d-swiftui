@@ -7,7 +7,7 @@ python3 - "$APP_BUNDLE/Contents/Info.plist" <<'PY'
 import plistlib
 import sys
 with open(sys.argv[1], 'rb') as source:
-    assert plistlib.load(source)['CFBundleIdentifier'] == 'org.dust3d.editor', 'Only the editor owns file preview providers'
+    assert plistlib.load(source)['CFBundleIdentifier'] == 'com.dalbrecht.mote3d', 'Only the editor owns file preview providers'
 PY
 cd "$ROOT_DIR"
 # The entry point builds every product before its final running-app check; packaging never compiles.
@@ -17,7 +17,7 @@ done
 test -d "$BINARY_DIR/Dust3DNative_Dust3DKit.bundle" || { echo "Missing prebuilt rig resources" >&2; exit 1; }
 test -d "$BINARY_DIR/Dust3DNative_Dust3DRendering.bundle" || { echo "Missing prebuilt shader resources" >&2; exit 1; }
 for EXTENSION_NAME in Dust3DQuickLookExtension Dust3DThumbnailExtension; do
-    python3 -B "$ROOT_DIR/script/check_running_app.py" "$APP_BUNDLE/Contents/MacOS/Dust3DEditor"
+    python3 -B "$ROOT_DIR/script/check_running_app.py" "$APP_BUNDLE/Contents/MacOS/Mote3D"
     EXTENSION_BUNDLE="$APP_BUNDLE/Contents/PlugIns/$EXTENSION_NAME.appex"
     mkdir -p "$EXTENSION_BUNDLE/Contents/MacOS" "$EXTENSION_BUNDLE/Contents/Resources"
     cp "$BINARY_DIR/$EXTENSION_NAME" "$EXTENSION_BUNDLE/Contents/MacOS/$EXTENSION_NAME"
@@ -35,10 +35,10 @@ if is_thumbnail:
 else:
     attributes.update(QLIsDataBasedPreview=False, QLSupportsSearchableItems=False)
 metadata = {
-    'CFBundleIdentifier': 'org.dust3d.editor.' + suffix,
+    'CFBundleIdentifier': 'com.dalbrecht.mote3d.' + suffix,
     'CFBundleExecutable': name,
     'CFBundleName': name,
-    'CFBundleDisplayName': 'Dust3D Thumbnails' if is_thumbnail else 'Dust3D Quick Look',
+    'CFBundleDisplayName': 'Mote3D Thumbnails' if is_thumbnail else 'Mote3D Quick Look',
     'CFBundleInfoDictionaryVersion': '6.0',
     'CFBundleVersion': '1', 'CFBundleShortVersionString': '1.0',
     'CFBundlePackageType': 'XPC!', 'LSMinimumSystemVersion': '14.0',

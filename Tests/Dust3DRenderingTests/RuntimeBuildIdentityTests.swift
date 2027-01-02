@@ -89,42 +89,43 @@ final class RuntimeBuildIdentityTests: XCTestCase {
     func testShouldDistinguishQAAndCanonicalApplicationNames() {
         XCTAssertEqual(
             BuildIdentityPresentation.applicationName(
-                bundleIdentifier: "org.dust3d.editor.combine-qa", fallback: "Dust3D Editor"), "Dust3D Editor QA")
+                bundleIdentifier: "com.dalbrecht.mote3d.combine-qa", fallback: "Mote3D"), "Mote3D QA")
         XCTAssertEqual(
-            BuildIdentityPresentation.applicationName(bundleIdentifier: "org.dust3d.editor", fallback: "Dust3D Editor"),
-            "Dust3D Editor")
+            BuildIdentityPresentation.applicationName(bundleIdentifier: "com.dalbrecht.mote3d", fallback: "Mote3D"),
+            "Mote3D")
         XCTAssertEqual(
-            BuildIdentityPresentation.applicationName(bundleIdentifier: "org.dust3d.viewer", fallback: "Dust3D Viewer"),
-            "Dust3D Viewer")
+            BuildIdentityPresentation.applicationName(
+                bundleIdentifier: "com.dalbrecht.mote3d.viewer", fallback: "Mote3D Viewer"),
+            "Mote3D Viewer")
     }
 
     func testShouldRetainCallerNameWhenLaunchIdentityIsUnavailableOrUnknown() {
         for identifier in [nil, "org.example.unknown"] {
             XCTAssertEqual(
-                BuildIdentityPresentation.applicationName(bundleIdentifier: identifier, fallback: "Dust3D Editor"),
-                "Dust3D Editor")
+                BuildIdentityPresentation.applicationName(bundleIdentifier: identifier, fallback: "Mote3D"),
+                "Mote3D")
         }
     }
 
     func testShouldRouteAllQAEventsThroughTheCapturedSubsystem() {
         let qa = RuntimeBuildIdentity(
             metadataData: nil, processIdentifier: 1, capturedAt: Date(),
-            launchBundleIdentifier: "org.dust3d.editor.combine-qa")
+            launchBundleIdentifier: "com.dalbrecht.mote3d.combine-qa")
         let canonical = RuntimeBuildIdentity(
-            metadataData: nil, processIdentifier: 2, capturedAt: Date(), launchBundleIdentifier: "org.dust3d.editor")
-        XCTAssertEqual(qa.loggingSubsystem(fallback: "org.dust3d.editor"), "org.dust3d.editor.combine-qa")
-        XCTAssertEqual(canonical.loggingSubsystem(fallback: "org.dust3d.editor"), "org.dust3d.editor")
+            metadataData: nil, processIdentifier: 2, capturedAt: Date(), launchBundleIdentifier: "com.dalbrecht.mote3d")
+        XCTAssertEqual(qa.loggingSubsystem(fallback: "com.dalbrecht.mote3d"), "com.dalbrecht.mote3d.combine-qa")
+        XCTAssertEqual(canonical.loggingSubsystem(fallback: "com.dalbrecht.mote3d"), "com.dalbrecht.mote3d")
         XCTAssertNotEqual(
-            qa.loggingSubsystem(fallback: "org.dust3d.editor"),
-            canonical.loggingSubsystem(fallback: "org.dust3d.editor"))
+            qa.loggingSubsystem(fallback: "com.dalbrecht.mote3d"),
+            canonical.loggingSubsystem(fallback: "com.dalbrecht.mote3d"))
     }
 
     func testShouldUseExplicitLogFallbackOnlyWhenCapturedBundleIdentityIsMissing() {
         let missing = RuntimeBuildIdentity(metadataData: nil, processIdentifier: 1, capturedAt: Date())
         let custom = RuntimeBuildIdentity(
             metadataData: nil, processIdentifier: 2, capturedAt: Date(), launchBundleIdentifier: "org.example.custom")
-        XCTAssertEqual(missing.loggingSubsystem(fallback: "org.dust3d.viewer"), "org.dust3d.viewer")
-        XCTAssertEqual(custom.loggingSubsystem(fallback: "org.dust3d.editor"), "org.example.custom")
+        XCTAssertEqual(missing.loggingSubsystem(fallback: "com.dalbrecht.mote3d.viewer"), "com.dalbrecht.mote3d.viewer")
+        XCTAssertEqual(custom.loggingSubsystem(fallback: "com.dalbrecht.mote3d"), "org.example.custom")
     }
 
     private func metadata(

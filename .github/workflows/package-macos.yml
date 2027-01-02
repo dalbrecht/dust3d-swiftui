@@ -35,7 +35,7 @@ jobs:
       - name: Upload the DMG
         uses: actions/upload-artifact@v7
         with:
-          name: Dust3D-Editor-dmg
+          name: Mote3D-dmg
           path: dist/release/
           if-no-files-found: error
           retention-days: 14

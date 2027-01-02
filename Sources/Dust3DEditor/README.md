@@ -1,4 +1,4 @@
-# Dust3D Editor
+# Mote3D
 
 Separate macOS 14+ SwiftUI document app. Run from the repository root with
 `./script/build_and_run.sh --editor`, or package with `--editor --build-only`.
@@ -7,13 +7,13 @@ For a headless source save, pass one `.ds3` archive and one or more `.ds3`
 outputs to the editor executable. `-o` and `-output` are interchangeable.
 
 ```sh
-Dust3DEditor input.ds3 -o copy.ds3 -output second-copy.ds3
-Dust3DEditor input.ds3 -paste-xml fragment.xml -o edited.ds3
-Dust3DEditor -paste-xml fragment.xml -o new.ds3
+Mote3D input.ds3 -o copy.ds3 -output second-copy.ds3
+Mote3D input.ds3 -paste-xml fragment.xml -o edited.ds3
+Mote3D -paste-xml fragment.xml -o new.ds3
 ```
 
 The command validates and prepares one archive before opening any windows. It
-preserves exact bytes for a plain copy and applies a single Qt XML fragment to
+preserves exact bytes for a plain copy and applies a single Dust3D XML fragment to
 the source or a new document before saving. When `-paste-xml` is repeated,
 the last fragment is applied, as in Qt. Up to 64 distinct destinations
 are allowed. Destinations must be separate from the inputs and cannot be symbolic
@@ -129,7 +129,7 @@ record. Bundle identity alone does not distinguish two running instances. For ex
 replace `12345` with the verified receiving PID:
 
 ```sh
-/path/to/Dust3DEditor.app/Contents/MacOS/Dust3DEditor --write-recovery-copies 12345
+/path/to/Mote3D.app/Contents/MacOS/Mote3D --write-recovery-copies 12345
 ```
 
 This requests private copies of
@@ -148,7 +148,7 @@ If a composition sheet cannot be controlled through accessibility, run a build s
 using the exact verified receiving PID (replace `12345` below):
 
 ```sh
-/path/to/Dust3DEditor.app/Contents/MacOS/Dust3DEditor --cancel-reference-composition 12345
+/path/to/Mote3D.app/Contents/MacOS/Mote3D --cancel-reference-composition 12345
 ```
 
 This posts only to the version-2 channel; older binaries do not receive it, and
@@ -354,12 +354,12 @@ to embed metadata; direct SwiftPM builds show unavailable identity honestly.
 See [ADR 0071](../../docs/adr/0071-immutable-runtime-build-identity.md).
 
 Use `./script/build_and_run.sh --editor-qa --build-only` for the existing
-`org.dust3d.editor.combine-qa` identity. QA packaging omits system preview providers
+`com.dalbrecht.mote3d.combine-qa` identity. QA packaging omits system preview providers
 and uses separate default app/archive directories. All packaging modes refuse to
 replace the exact target bundle while its executable is running; quit it normally
 first so pending edits can be saved. Output overrides remain available for QA.
 
-QA About titles and diagnostics headers use “Dust3D Editor QA.” Both `--logs` and
+QA About titles and diagnostics headers use “Mote3D QA.” Both `--logs` and
 `--telemetry` capture the selected app’s logging subsystem, keeping canonical and
 QA events separate even though their executables share a basename.
 
@@ -384,10 +384,10 @@ local fixture with isolated restoration:
 ```sh
 ./script/build_and_run.sh --editor-qa --build-only
 # Use the staged bundle path printed above.
-python3 -B script/launch_editor_qa.py --app-bundle /absolute/path/Dust3DEditor.app --document /absolute/path/owned-model.ds3
+python3 -B script/launch_editor_qa.py --app-bundle /absolute/path/Mote3D.app --document /absolute/path/owned-model.ds3
 ```
 
-The launcher requires `org.dust3d.editor.combine-qa`, checks the executable and
+The launcher requires `com.dalbrecht.mote3d.combine-qa`, checks the executable and
 fixture paths, and uses Launch Services with process-local
 `-ApplePersistenceIgnoreState YES`. Apple's documented testing option ignores
 existing restoration data and redirects new restoration state and untitled

@@ -133,7 +133,7 @@ uploads/callbacks and detached views cannot publish a new material frame.
 `maximumSamplingLod` is preserved and bounds the atlas sampler. The editor, viewer
 and file previews ask the engine for up to four levels, counting the base. Mip
 filtering is on when the engine returns more than one. Uploads never generate a
-mixed-chart mip chain. See ADR 0185.
+mixed-chart mip chain. See ADR 0187.
 Mapped colors/factors are already in the baked maps, so the shader applies them
 once. Color/emission textures use sRGB formats; normal/scalar maps use linear data.
 

@@ -56,7 +56,7 @@ import XCTest
                 return true
             }, report: { _ in XCTFail("Valid upstream support link failed") })
         XCTAssertEqual(destinations.map(\.absoluteString), ["https://fund.dust3d.org/"])
-        XCTAssertEqual(ApplicationHelpLink.upstreamSupport.title, "Support Upstream Dust3D")
+        XCTAssertEqual(ApplicationHelpLink.upstreamSupport.title, "Support the Original Dust3D")
     }
 
     func testExplicitIssueCommandOpensNativeTrackerOnce() {

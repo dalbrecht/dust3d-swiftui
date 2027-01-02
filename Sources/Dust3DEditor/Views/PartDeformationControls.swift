@@ -91,7 +91,7 @@ private struct PartDeformationScaleControl: View {
                     .font(.caption).foregroundStyle(.primary)
             }
             if PartDeformationControls.qtDropsPartScale(draft) {
-                Text("Qt treats this part scale as 1. Mote3D preserves the entered value.")
+                Text("Dust3D treats this part scale as 1. Mote3D preserves the entered value.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

@@ -35,11 +35,11 @@ def launch_qa_document(app_bundle, document, *, run=subprocess.run):
             metadata = plistlib.load(source)
     except (OSError, ValueError, plistlib.InvalidFileException) as cause:
         raise QALaunchError(f'Cannot read QA bundle metadata: {cause}') from cause
-    if not isinstance(metadata, dict) or metadata.get('CFBundleIdentifier') != 'org.dust3d.editor.combine-qa':
+    if not isinstance(metadata, dict) or metadata.get('CFBundleIdentifier') != 'com.dalbrecht.mote3d.combine-qa':
         raise QALaunchError('The bundle must use the existing editor QA identity')
-    if metadata.get('CFBundleExecutable') != 'Dust3DEditor':
-        raise QALaunchError('The QA bundle must contain the Dust3DEditor executable')
-    executable = bundle / 'Contents/MacOS/Dust3DEditor'
+    if metadata.get('CFBundleExecutable') != 'Mote3D':
+        raise QALaunchError('The QA bundle must contain the Mote3D executable')
+    executable = bundle / 'Contents/MacOS/Mote3D'
     if not executable.is_file() or not os.access(executable, os.X_OK):
         raise QALaunchError('The QA editor executable is missing or not executable')
     # Apple's AppKit testing default redirects new state to temporary storage.

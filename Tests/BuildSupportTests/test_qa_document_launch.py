@@ -22,10 +22,10 @@ class QADocumentLaunchTests(unittest.TestCase):
         self.bundle = self.root / 'QA Editor.app'
         self.contents = self.bundle / 'Contents'
         (self.contents / 'MacOS').mkdir(parents=True)
-        self.executable = self.contents / 'MacOS/Dust3DEditor'
+        self.executable = self.contents / 'MacOS/Mote3D'
         self.executable.write_bytes(b'fixture executable')
         self.executable.chmod(0o755)
-        self.metadata = {'CFBundleIdentifier': 'org.dust3d.editor.combine-qa', 'CFBundleExecutable': 'Dust3DEditor'}
+        self.metadata = {'CFBundleIdentifier': 'com.dalbrecht.mote3d.combine-qa', 'CFBundleExecutable': 'Mote3D'}
         self.write_metadata()
         self.document = self.root / 'Owned model.DS3'
         self.document.write_bytes(b'owned fixture')
@@ -42,7 +42,7 @@ class QADocumentLaunchTests(unittest.TestCase):
         self.assertEqual(self.document.read_bytes(), b'owned fixture')
 
     def test_should_reject_production_bundle_before_launch(self):
-        self.metadata['CFBundleIdentifier'] = 'org.dust3d.editor'
+        self.metadata['CFBundleIdentifier'] = 'com.dalbrecht.mote3d'
         self.write_metadata()
         self.assert_rejected(self.bundle, self.document)
 
@@ -64,7 +64,7 @@ class QADocumentLaunchTests(unittest.TestCase):
         self.metadata['CFBundleExecutable'] = '../outside'
         self.write_metadata()
         self.assert_rejected(self.bundle, self.document)
-        self.metadata['CFBundleExecutable'] = 'Dust3DEditor'
+        self.metadata['CFBundleExecutable'] = 'Mote3D'
         self.write_metadata()
         self.executable.unlink()
         self.assert_rejected(self.bundle, self.document)

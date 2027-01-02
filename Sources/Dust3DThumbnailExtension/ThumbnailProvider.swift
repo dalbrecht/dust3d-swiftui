@@ -6,7 +6,7 @@ import os
 /// System thumbnail requests consume only copied URL/size inputs and immutable preview output.
 final class ThumbnailProvider: QLThumbnailProvider {
     private let service = FilePreviewDocumentService()
-    private static let logger = Logger(subsystem: "org.dust3d.editor.thumbnail", category: "Rendering")
+    private static let logger = Logger(subsystem: "com.dalbrecht.mote3d.thumbnail", category: "Rendering")
 
     override func provideThumbnail(
         for request: QLFileThumbnailRequest,

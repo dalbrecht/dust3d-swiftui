@@ -15,7 +15,7 @@ enum EditorRigListCommand {
 
         var errorDescription: String? {
             switch self {
-            case .invalidUsage: "Usage: Dust3DEditor -list-rigs"
+            case .invalidUsage: "Usage: Mote3D -list-rigs"
             case .unavailableTemplate(let type): "Rig template \(type) is unavailable."
             case .unreadableTemplate(let type, let cause): "Could not read rig template \(type). \(cause)"
             case .invalidTemplate(let type): "Rig template \(type) does not contain valid UTF-8 XML text."

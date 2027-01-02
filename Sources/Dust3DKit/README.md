@@ -143,7 +143,7 @@ chains without a caller override. Set `SourceMeshBakeOptions(maximumMipLevels: 1
 the pinned isolated mip baker and copy every returned level before owner destruction.
 Zero remains base-only. `MeshBakeOptions(maximumMipLevels:)` does the same for
 documents without imported models. Asking for levels spaces the charts wider, and
-the engine returns as many as the layout allows. See ADR 0185. Each level-zero view must alias the base accessor and each
+the engine returns as many as the layout allows. See ADR 0187. Each level-zero view must alias the base accessor and each
 chain validates the producer LOD; native/Swift byte quotas cover all retained levels.
 This does not enable mixed-material rendering or establish chart ownership parity.
 See ADR 0153 and #288.

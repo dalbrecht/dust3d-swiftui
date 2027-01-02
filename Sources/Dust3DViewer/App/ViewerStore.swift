@@ -59,7 +59,7 @@ final class ViewerStore {
         renderedMaterialRevision = revision
     }
 
-    private(set) var documentName = "Dust3D Viewer"
+    private(set) var documentName = "Mote3D Viewer"
     private(set) var isLoading = false
     var pendingOpenRevision: Int? { isLoading ? revision : nil }
     private(set) var isBakingMaterials = false

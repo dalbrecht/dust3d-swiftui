@@ -72,7 +72,7 @@ import json
 import sys
 root = Path(sys.argv[1])
 manifest = {}
-for name in ('Dust3DEditor', 'Dust3DViewer'):
+for name in ('Mote3D', 'Mote3DViewer'):
     archive = root / (name + '.zip')
     manifest[name] = None if not archive.exists() else [
         archive.stat().st_mtime_ns, hashlib.sha256(archive.read_bytes()).hexdigest()
@@ -82,9 +82,9 @@ PYTHON
 }
 archive_manifest > "$APP_TEST_DIR/default-archives-before.json"
 export DUST3D_ARCHIVE_OUTPUT_DIR="$APP_TEST_DIR/archives"
-for app in Dust3DEditor Dust3DViewer; do
+for app in Mote3D Mote3DViewer; do
     app_arguments=(--build-only)
-    if [ "$app" = "Dust3DEditor" ]; then app_arguments=(--editor --build-only); fi
+    if [ "$app" = "Mote3D" ]; then app_arguments=(--editor --build-only); fi
     DUST3D_APP_OUTPUT_DIR="$APP_TEST_DIR" ./script/build_and_run.sh "${app_arguments[@]}"
     bundle="$APP_TEST_DIR/$app.app"
     touch -t 200001010000 "$bundle"
@@ -110,32 +110,32 @@ done
 python3 -B "$ROOT_DIR/script/check_about_resources.py" "$ROOT_DIR" "$DUST3D_ARCHIVE_OUTPUT_DIR" "$APP_TEST_DIR/about-resources.json"
 # Reusing the QA identity must remove copied provider bundles rather than registering duplicates.
 qa_output="$APP_TEST_DIR/qa"
-mkdir -p "$qa_output/Dust3DEditor.app/Contents/PlugIns/Dust3DQuickLookExtension.appex"
-mkdir -p "$qa_output/Dust3DEditor.app/Contents/PlugIns/Dust3DThumbnailExtension.appex"
+mkdir -p "$qa_output/Mote3D.app/Contents/PlugIns/Dust3DQuickLookExtension.appex"
+mkdir -p "$qa_output/Mote3D.app/Contents/PlugIns/Dust3DThumbnailExtension.appex"
 DUST3D_APP_OUTPUT_DIR="$qa_output" DUST3D_ARCHIVE_OUTPUT_DIR="$APP_TEST_DIR/qa-archives" \
     ./script/build_and_run.sh --editor-qa --build-only
-python3 - "$qa_output/Dust3DEditor.app" <<'PYQA'
+python3 - "$qa_output/Mote3D.app" <<'PYQA'
 from pathlib import Path
 import plistlib
 import sys
 bundle = Path(sys.argv[1])
 with (bundle / 'Contents/Info.plist').open('rb') as source:
     metadata = plistlib.load(source)
-assert metadata['CFBundleIdentifier'] == 'org.dust3d.editor.combine-qa'
-assert metadata['CFBundleName'] == 'Dust3D Editor QA'
+assert metadata['CFBundleIdentifier'] == 'com.dalbrecht.mote3d.combine-qa'
+assert metadata['CFBundleName'] == 'Mote3D QA'
 assert not list((bundle / 'Contents/PlugIns').glob('*.appex')), 'QA apps must not own preview providers'
 print('QA bundle reuses the existing identity and has no preview providers')
 PYQA
-python3 -B "$ROOT_DIR/script/check_rig_resources.py" "$qa_output/Dust3DEditor.app/Contents/Resources/Dust3DNative_Dust3DKit.bundle"
-codesign --verify --deep --strict "$qa_output/Dust3DEditor.app"
-verify_archive "$qa_output/Dust3DEditor.app" "$APP_TEST_DIR/qa-archives/Dust3DEditor.zip"
+python3 -B "$ROOT_DIR/script/check_rig_resources.py" "$qa_output/Mote3D.app/Contents/Resources/Dust3DNative_Dust3DKit.bundle"
+codesign --verify --deep --strict "$qa_output/Mote3D.app"
+verify_archive "$qa_output/Mote3D.app" "$APP_TEST_DIR/qa-archives/Mote3D.zip"
 archive_manifest > "$APP_TEST_DIR/default-archives-after.json"
 cmp "$APP_TEST_DIR/default-archives-before.json" "$APP_TEST_DIR/default-archives-after.json"
-for app in Dust3DEditor Dust3DViewer; do
+for app in Mote3D Mote3DViewer; do
     test -s "$DUST3D_ARCHIVE_OUTPUT_DIR/$app.zip"
 done
 # Exercise the packaged entry point, including its native encoder wiring.
-editor="$APP_TEST_DIR/Dust3DEditor.app/Contents/MacOS/Dust3DEditor"
+editor="$APP_TEST_DIR/Mote3D.app/Contents/MacOS/Mote3D"
 source_archive="$ROOT_DIR/Tests/Dust3DKitTests/Fixtures/Capsule.ds3"
 "$editor" "$source_archive" -o "$APP_TEST_DIR/copy.ds3" -o "$APP_TEST_DIR/capsule.obj" -o "$APP_TEST_DIR/capsule.fbx"
 cmp "$source_archive" "$APP_TEST_DIR/copy.ds3"

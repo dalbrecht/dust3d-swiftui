@@ -39,7 +39,7 @@ protocol EditorRecoveryCopyWriting: Sendable {
 }
 
 enum EditorRecoveryCopyChannel {
-    static let notification = Notification.Name("org.dust3d.editor.write-recovery-copies")
+    static let notification = Notification.Name("com.dalbrecht.mote3d.write-recovery-copies")
 }
 
 /// Weak window handlers capture accepted values on the editing actor, without changing savepoints or selection.

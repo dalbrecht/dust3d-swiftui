@@ -1,4 +1,4 @@
-# ADR 0185: Smaller texture levels
+# ADR 0187: Smaller texture levels
 
 Issue: #180. Engine side: `dalbrecht/dust3d-core` ADRs 0222 and 0223.
 

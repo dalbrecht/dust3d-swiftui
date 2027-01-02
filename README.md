@@ -1,16 +1,39 @@
-# Dust3D
+# Mote3D
 
-## Native macOS apps (SwiftUI, no Qt)
+Mote3D is a 3D modeling app for macOS, written in SwiftUI and Metal. Draw a model as connected nodes, then
+texture, rig and animate it, and export it as GLB, FBX or OBJ. It opens and saves `.ds3` files.
 
-This repository now includes a native SwiftUI/Metal viewer backed by the existing C++17 engine. Build and launch with `./script/build_and_run.sh`; use `make ci` for native verification. See [native/README.md](native/README.md) for document support, architecture, and coding standards. The separate editor runs with `./script/build_and_run.sh --editor` (or `make run-editor`). It opens/saves `.ds3` documents and supports node selection, front/side dragging, coordinate/radius edits, and undo/redo. See [editor usage](Sources/Dust3DEditor/README.md). The Qt application remains available below as the original implementation.
+Mote3D is its own product. It began as a fork of [Dust3D](https://github.com/huxingyi/dust3d) by Jeremy HU and
+contributors, and replaces the Qt interface with a native one. The app contains no Qt. See [Credits](#credits).
 
-For a local optimized archive, set `DUST3D_PACKAGE_CONFIGURATION=release`
-when running `./script/build_and_run.sh --editor --build-only`. The same setting
-applies to the Viewer and to the Editor's Finder preview extensions.
+## Build and run
 
-To make a download for Apple Silicon and Intel Macs, run `./script/package_release.sh 0.1.0`.
-It writes a DMG to `dist/release`. See [ADR 0184](docs/adr/0184-downloadable-editor.md) for
-signing and notarizing.
+You need macOS 14 or later and Xcode with Swift 6.
+
+| Task | Command |
+| --- | --- |
+| Run Mote3D | `./script/build_and_run.sh --editor` |
+| Run the read-only Mote3D Viewer | `./script/build_and_run.sh` |
+| Run every check | `make ci` |
+| Make a DMG for Apple Silicon and Intel | `./script/package_release.sh 0.1.0` |
+
+The DMG goes to `dist/release`. See [ADR 0184](docs/adr/0184-downloadable-editor.md) for signing and notarizing.
+For a local optimized build, set `DUST3D_PACKAGE_CONFIGURATION=release` when running `./script/build_and_run.sh`.
+
+Read the [editor guide](Sources/Dust3DEditor/README.md) for what the app does and its command line, and
+[native/README.md](native/README.md) for the architecture and coding standards. The modeling engine is in
+[dust3d-core](https://github.com/dalbrecht/dust3d-core).
+
+Repository, module and script variable names still start with `Dust3D`. They are internal. See
+[ADR 0185](docs/adr/0185-mote3d-product-identity.md).
+
+## The original Qt source
+
+`application`, `dust3d`, `third_party` and `ci` hold the original Dust3D source. They are a reference for comparing
+behavior, and no Mote3D build uses them. To build or download Dust3D itself, go to
+[huxingyi/dust3d](https://github.com/huxingyi/dust3d).
+
+## Rendering and the Swift modules
 
 The viewer, editor and macOS file-preview providers render supported embedded GLB
 base-color textures, vertex colors, material factors/scalars, sampler wrapping/
@@ -58,74 +81,12 @@ matches triangle-index position, not unique vertex index. Source/index/cache bud
 remain separate. The editor's metadata/picking adoption follows separately. See
 [source hint contract and verification](docs/swift-source-hints-verification.md).
 
-Dust3D is a cross-platform 3D modeling software that makes it easy to create 3D models for video games, 3D printing, and more. It features built-in rigging, procedural animation and UV unwrapping, with export to GLB and FBX formats.
+## Credits
 
-For more information, visit [dust3d.org](https://dust3d.org/).
-
-## Getting Started
-
-These instructions will get you a copy of Dust3D up and running on your local machine for development and testing purposes.
-
-### Prerequisites
-
-- Qt 6 (recommended) or Qt 5, with the following modules: qtbase, qtsvg, qtmultimedia
-- C++ compiler with C++17 support
-
-#### Windows
-
-1. Download and install the `Qt Online Installer`
-2. Run the installer and choose the Qt 6 archives you want to install (required: qtbase, qtsvg, qtmultimedia)
-3. Install Visual Studio 2022
-
-#### macOS
-
-1. Install Qt via Homebrew: `brew install qt`
-2. Install Xcode Command Line Tools: `xcode-select --install`
-
-#### Linux
-
-1. Install Qt 6 using your distribution's package manager:
-   - Ubuntu/Debian: `sudo apt install qt6-base-dev qt6-svg-dev qt6-multimedia-dev libgl-dev`
-   - Fedora: `sudo dnf install qt6-qtbase-devel qt6-qtsvg-devel qt6-qtmultimedia-devel`
-
-### Building
-
-1. Clone the repository
-```
-git clone https://github.com/huxingyi/dust3d.git
-```
-
-2. Build using qmake
-
-#### Windows
-
-1. Open the Qt Creator IDE
-2. Select "Open Project" from the File menu
-3. Navigate to the project directory `dust3d/application` and open the `.pro` file
-4. Select the desired build configuration (e.g. Debug or Release) from the dropdown menu at the bottom left of the window
-5. Click the "Run" button to build and run the project
-
-#### macOS / Linux
-
-1. Change to the project directory `dust3d/application`
-2. Run `qmake` to generate a Makefile
-3. Build the project using `make`
-
-### Releasing
-
-1. Make sure all changes are merged to master branch including CHANGELOGS update
-2. Run `git tag <version>` (e.g. `git tag 1.1.0`)
-3. Run `git push origin <version>`
-4. Wait for Actions/release to finish and download all the Artifacts
-5. Go to `Tags/<version>` and create release from tag
-6. Title the release as `<version>`
-7. Copy description from CHANGELOGS
-8. Drag the Artifacts to binaries: `Dust3D-win32-x86_64.zip`, `Dust3D-x86_64.AppImage`, `Dust3D.dmg`
-9. Publish release
-
-## License
-
-Dust3D is licensed under the MIT License - see the [LICENSE](https://github.com/huxingyi/dust3d/blob/master/LICENSE) file for details.
+Mote3D is built on Dust3D, Copyright (c) 2018 Dust3D Project, and is available under the same [MIT License](LICENSE).
+[AUTHORS](AUTHORS), [CONTRIBUTORS](CONTRIBUTORS), [SUPPORTERS](SUPPORTERS) and
+[ACKNOWLEDGEMENTS.html](ACKNOWLEDGEMENTS.html) list the people behind Dust3D. The app shows them in its About panel
+and Help menu. Mote3D is not affiliated with the Dust3D project.
 
 <!-- Sponsors begin --><!-- Sponsors end -->
 ## Native product roadmap
