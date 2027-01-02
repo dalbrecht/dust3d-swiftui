@@ -47,6 +47,45 @@ final class GeneratedRigSkinningTests: XCTestCase {
         XCTAssertEqual(fixture.mesh.vertices[0].position, SIMD3(3, 0, 0))
     }
 
+    func testAnimationPreviewMovesBonesWithTheirJointAndColorsWeights() throws {
+        let fixture = rig(
+            rest: [Self.identity, translation(2)], inverse: [Self.identity, translation(-2)],
+            weights: SIMD4(0.25, 0.75, 0, 0), indices: SIMD4(0, 1, .max, .max))
+        let skeleton = GeneratedRigSkeleton(
+            vertices: [RigTemplateMeshRole.bone, .selectedBone, .ring].map {
+                RigTemplateMeshVertex(position: SIMD3(3, 0, 0), normal: SIMD3(1, 0, 0), boneIndex: 1, role: $0)
+            }, boneNames: fixture.joints.map(\.name))
+        // Joint 1 sits at x = 2 and turns a quarter around z.
+        let pose = [Self.identity, [0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 1]]
+        let body = try fixture.referenceSkinnedMesh(modelFromJoint: pose)
+        func preview(_ skeleton: GeneratedRigSkeleton?, joint: Int?, alpha: Float = 1) throws -> Mesh {
+            try fixture.animationPreviewMesh(
+                body: body, modelFromJoint: pose, skeleton: skeleton, weightJoint: joint, bodyAlpha: alpha,
+                boneColor: SIMD4(1, 0, 0, 0), selectedBoneColor: SIMD4(0, 1, 0, 0), ringColor: SIMD4(0, 0, 1, 0))
+        }
+        let result = try preview(skeleton, joint: 1, alpha: 0.5)
+        XCTAssertEqual(result.vertices.count, 6)
+        XCTAssertEqual(result.vertices.prefix(3).map(\.position), Array(repeating: SIMD3<Float>(2, 1, 0), count: 3))
+        XCTAssertEqual(result.vertices.prefix(3).map(\.normal), Array(repeating: SIMD3<Float>(0, 1, 0), count: 3))
+        XCTAssertEqual(
+            result.vertices.prefix(3).map(\.color), [SIMD4(1, 0, 0, 1), SIMD4(0, 1, 0, 1), SIMD4(0, 0, 1, 1)])
+        XCTAssertEqual(result.vertices.suffix(3).map(\.position), body.vertices.map(\.position))
+        XCTAssertEqual(result.vertices[3].color, SIMD4(0.75, 0, 0.25, 0.5))
+
+        // A bone without influence keeps the model's own colors.
+        let idle = rig(
+            rest: fixture.joints.map(\.restWorld), inverse: fixture.joints.map(\.inverseBind),
+            weights: SIMD4(1, 0, 0, 0), indices: SIMD4(0, .max, .max, .max))
+        let plain = try idle.animationPreviewMesh(
+            body: body, modelFromJoint: pose, skeleton: nil, weightJoint: 1, bodyAlpha: 1,
+            boneColor: .one, selectedBoneColor: .one, ringColor: .one)
+        XCTAssertEqual(plain.vertices.map(\.color), body.vertices.map(\.color))
+
+        let foreign = GeneratedRigSkeleton(
+            vertices: [RigTemplateMeshVertex(position: .zero, normal: .zero, boneIndex: 2, role: .bone)], boneNames: [])
+        XCTAssertThrowsError(try preview(foreign, joint: nil))
+    }
+
     func testFourJointBlendAndUnboundVertices() throws {
         let fixture = rig(
             rest: Array(repeating: Self.identity, count: 4), inverse: Array(repeating: Self.identity, count: 4),

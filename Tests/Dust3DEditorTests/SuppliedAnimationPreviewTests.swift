@@ -570,6 +570,106 @@ final class SuppliedAnimationPreviewTests: XCTestCase {
         XCTAssertThrowsError(try clip(source, closingTranslation: 1))
     }
 
+    func testDisplaySwitchesRedrawThePausedPoseWithBonesAndWeights() async throws {
+        let source = try await source()
+        let rest = rig()
+        let joint = GeneratedRigJoint(
+            name: "é", parentIndex: nil, head: .zero, tail: SIMD3(0, 0, 1), capsuleRadius: 0.1,
+            closingAngle: 0, restWorld: Self.identity, inverseBind: Self.identity)
+        let boned = GeneratedRig(
+            mesh: rest.mesh, joints: [joint], influences: rest.influences, eyelidsGenerated: false)
+        var moved = Self.identity
+        moved[12] = 4
+        let clip = try SuppliedAnimationClip(
+            source: source, rig: boned, jointNames: ["é"], sampleTimes: [0, 0.25, 1], duration: 1, loops: true,
+            matrices: Self.identity + moved + Self.identity)
+        let preview = SuppliedAnimationPreview()
+        let lease = preview.install(clip)
+        XCTAssertEqual(preview.boneNames(lease: lease, currentSource: source), ["é"])
+        func draw(_ display: SuppliedAnimationDisplay) async throws -> SuppliedAnimationFrame {
+            preview.setDisplay(display)
+            let result = await preview.sample(.scrub(0.25), lease: lease, currentSource: { source })
+            return try XCTUnwrap(result).get()
+        }
+
+        var display = SuppliedAnimationDisplay()
+        let plain = try await draw(display)
+        XCTAssertEqual(plain.mesh.vertices.count, 3)
+        XCTAssertNil(plain.drawRange)
+
+        display.showsBones = true
+        let withBones = try await draw(display)
+        XCTAssertGreaterThan(withBones.boneVertexCount, 0)
+        XCTAssertEqual(withBones.mesh.vertices.count, withBones.boneVertexCount + 3)
+        XCTAssertNotEqual(withBones.meshRevision, plain.meshRevision)
+        XCTAssertNil(withBones.drawRange)
+        let rested = try XCTUnwrap(try boned.skeletonMesh())
+        XCTAssertEqual(
+            withBones.mesh.vertices.prefix(withBones.boneVertexCount).map(\.position),
+            rested.vertices.map { $0.position + SIMD3(4, 0, 0) })
+
+        display.showsModel = false
+        let bonesOnly = try await draw(display)
+        XCTAssertEqual(bonesOnly.drawRange, 0..<withBones.boneVertexCount)
+        display.showsBones = false
+        let hidden = try await draw(display)
+        XCTAssertEqual(hidden.drawRange, 0..<0)
+
+        display.showsModel = true
+        display.showsWeights = true
+        display.boneName = "e\u{301}"
+        let unknown = try await draw(display)
+        XCTAssertEqual(unknown.mesh.vertices[0].color, .one)
+        display.boneName = "é"
+        let weighted = try await draw(display)
+        XCTAssertEqual(weighted.mesh.vertices[0].color, SIMD4(1, 0, 0, 1))
+        XCTAssertEqual(weighted.mesh.vertices[0].position, SIMD3(5, 0, 0))
+        // A later tick for the same pose keeps the switches.
+        let result = await preview.sample(.scrub(0.25), lease: lease, currentSource: { source })
+        XCTAssertEqual(try XCTUnwrap(result).get().meshRevision, weighted.meshRevision)
+    }
+
+    func testRedrawingAPausedFrameKeepsItsTimeAndGroundTravel() async throws {
+        let source = try await source()
+        var moved = Self.identity
+        moved[12] = 4
+        let clip = try SuppliedAnimationClip(
+            source: source, rig: rig(), jointNames: ["é"], sampleTimes: [0, 0.25, 1], duration: 1, loops: true,
+            matrices: Self.identity + moved + Self.identity, groundVelocity: SIMD2(2, 0))
+        let preview = SuppliedAnimationPreview()
+        let lease = preview.install(clip)
+        // Two full loops and part of a third.
+        let played = await preview.sample(.elapsed(2.5), lease: lease, currentSource: { source })
+        let paused = try XCTUnwrap(played).get()
+        XCTAssertEqual(paused.groundOffset, SIMD2(5, 0))
+        preview.setPlaybackPaused(true, lease: lease, currentSource: source)
+        preview.setDisplay(SuppliedAnimationDisplay(showsModel: false))
+        let result = await preview.sample(
+            .redraw(paused.playbackPosition, groundOffset: paused.groundOffset), lease: lease,
+            currentSource: { source })
+        let redrawn = try XCTUnwrap(result).get()
+        XCTAssertEqual(redrawn.groundOffset, paused.groundOffset)
+        XCTAssertEqual(redrawn.position.seconds, paused.position.seconds)
+        XCTAssertEqual(redrawn.mesh.vertices[0].position, paused.mesh.vertices[0].position)
+        XCTAssertEqual(redrawn.drawRange, 0..<0)
+    }
+
+    func testChangingTheDisplayRejectsAPoseDrawnWithTheOldSwitches() async throws {
+        let source = try await source()
+        let gate = SuppliedPoseGate()
+        let preview = SuppliedAnimationPreview { rig, _ in await gate.skin(rig.mesh, holdOnlyFirst: true) }
+        let lease = preview.install(try clip(source))
+        let old = Task { await preview.sample(.elapsed(0), lease: lease, currentSource: { source }) }
+        try await wait(for: 1, at: gate)
+        preview.setDisplay(SuppliedAnimationDisplay(showsModel: false))
+        await gate.finish(1, mesh: rig().mesh)
+        let rejected = await old.value
+        XCTAssertNil(rejected)
+        XCTAssertNil(preview.frame(lease: lease, currentSource: source))
+        await preview.sample(.elapsed(0), lease: lease, currentSource: { source })
+        XCTAssertEqual(preview.frame(lease: lease, currentSource: source)?.display.showsModel, false)
+    }
+
     func testSuppliedPlaybackMountsItsViewportInAnOffscreenInspector() async throws {
         let request = try await source().playbackRequest
         let rest = rig()

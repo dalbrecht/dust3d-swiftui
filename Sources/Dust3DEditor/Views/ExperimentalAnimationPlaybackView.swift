@@ -8,6 +8,7 @@ struct ExperimentalAnimationPlaybackView: View {
     let loader: @Sendable (SuppliedAnimationSource, Bool) async throws -> SuppliedAnimationClip
 
     var wavDestinations: EditorGeometryExportDestinationService? = nil
+    var options = AnimationPlaybackOptions()
     var onPreviewErrorAnnouncement: @MainActor (String) -> Void = {
         AccessibilityNotification.Announcement($0).post()
     }
@@ -23,6 +24,7 @@ struct ExperimentalAnimationPlaybackView: View {
     @State private var frameCount = 0
     @State private var sliderFrame = 0
     @State private var scrubID = UUID()
+    @State private var redrawID = UUID()
     @State private var resumeFrame = 0
     @State private var elapsedBeforePlay = 0.0
     @State private var elapsed = 0.0
@@ -30,6 +32,9 @@ struct ExperimentalAnimationPlaybackView: View {
     @State private var retry = 0
     @State private var sound = false
     @State private var isWireframe = false
+    @State private var boneNames: [String] = []
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
     #if MOTE3D_EXPERIMENTAL_FISH_IDLE && MOTE3D_EXPERIMENTAL_GENERATED_RIG
         @State private var audioOutput: ExperimentalAnimationAudioOutput?
         @State private var audioFrames: UInt64 = 0
@@ -58,7 +63,11 @@ struct ExperimentalAnimationPlaybackView: View {
                 frame.viewport(isWireframe: isWireframe, cameraReset: 0) { errorMessage = $0 }
                     .frame(minHeight: 160)
                     .accessibilityLabel("Animation preview")
-                Toggle("Wireframe", isOn: $isWireframe)
+                #if MOTE3D_EXPERIMENTAL_FISH_IDLE && MOTE3D_EXPERIMENTAL_GENERATED_RIG
+                    displayControls
+                #else
+                    Toggle("Wireframe", isOn: $isWireframe)
+                #endif
             }
             #if MOTE3D_EXPERIMENTAL_FISH_IDLE && MOTE3D_EXPERIMENTAL_GENERATED_RIG
                 Toggle(
@@ -107,8 +116,14 @@ struct ExperimentalAnimationPlaybackView: View {
                 message: errorMessage, isCurrent: isCurrent,
                 isActive: previewAnnouncementIsActive, announce: onPreviewErrorAnnouncement)
         )
+        .onChange(of: display, initial: true) { _, value in
+            preview.setDisplay(value)
+            // Playback draws the next pose by itself; a paused frame needs to be drawn again.
+            if clock == nil { redrawID = UUID() }
+        }
         .task(id: retry) { await load() }
         .task(id: scrubID) { await scrub() }
+        .task(id: redrawID) { await redraw() }
         .task(id: clock) {
             if let clock { await play(clock: clock) }
         }
@@ -121,7 +136,58 @@ struct ExperimentalAnimationPlaybackView: View {
         }
     }
 
+    private var selectedBone: Int? {
+        boneNames.firstIndex { $0.utf8.elementsEqual(options.boneName.utf8) }
+    }
+
+    /// Values that do not affect the picture stay at their defaults, so changing them draws nothing again.
+    private var display: SuppliedAnimationDisplay {
+        var value = SuppliedAnimationDisplay()
+        value.showsModel = options.showsModel
+        #if MOTE3D_EXPERIMENTAL_FISH_IDLE && MOTE3D_EXPERIMENTAL_GENERATED_RIG
+            value.showsBones = options.showsBones
+            value.showsWeights = options.showsWeights && options.showsModel && selectedBone != nil
+            if value.showsBones || value.showsWeights { value.boneName = selectedBone.map { boneNames[$0] } ?? "" }
+            if value.showsBones {
+                value.appearance = RigTemplatePreviewPalette.resolve(colorScheme: colorScheme, contrast: contrast)
+            }
+        #endif
+        return value
+    }
+
     #if MOTE3D_EXPERIMENTAL_FISH_IDLE && MOTE3D_EXPERIMENTAL_GENERATED_RIG
+        private var displayControls: some View {
+            @Bindable var options = options
+            return VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Toggle("Bones", isOn: $options.showsBones)
+                    Toggle("Model", isOn: $options.showsModel)
+                    Toggle("Weights", isOn: $options.showsWeights)
+                        .help("Color the model by the weights of the highlighted bone")
+                }
+                .toggleStyle(.checkbox)
+                Toggle("Wireframe", isOn: $isWireframe)
+                if options.showsBones || options.showsWeights {
+                    Picker(
+                        "Highlighted bone",
+                        selection: Binding<Int?>(
+                            get: { selectedBone },
+                            set: { index in options.boneName = index.map { boneNames[$0] } ?? "" })
+                    ) {
+                        Text("None").tag(Int?.none)
+                        ForEach(boneNames.indices, id: \.self) { Text(boneNames[$0]).tag(Int?.some($0)) }
+                    }
+                }
+                if !options.showsModel && !options.showsBones {
+                    Text("Model and bones hidden").font(.caption).foregroundStyle(.secondary)
+                } else if options.showsWeights && !options.showsModel {
+                    Text("Show the model to see weights.").font(.caption).foregroundStyle(.secondary)
+                } else if options.showsWeights && selectedBone == nil {
+                    Text("Choose a bone to see its weights.").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+
         private var wavCapture: SuppliedAnimationWavCapture? {
             guard let lease, let current = currentSource() else { return nil }
             return preview.captureWav(lease: lease, currentSource: current)
@@ -180,6 +246,7 @@ struct ExperimentalAnimationPlaybackView: View {
                     source: source, currentSource: currentSource, using: { try await loadClip($0, includePCM) })
             else { return }
             lease = loaded
+            boneNames = preview.boneNames(lease: loaded, currentSource: source)
             preview.setPlaybackPaused(true, lease: loaded, currentSource: source)
             frameCount = preview.previewSampleCount(lease: loaded, currentSource: source) ?? 0
             sliderFrame = min(requestedFrame, max(frameCount - 1, 0))
@@ -214,6 +281,8 @@ struct ExperimentalAnimationPlaybackView: View {
             audioOutput = nil
         #endif
         if let lease { preview.setPlaybackPaused(true, lease: lease, currentSource: source) }
+        // Pausing drops a pose in progress, which may be the first one drawn with new switches.
+        if clock != nil, let frame, frame.display != display { redrawID = UUID() }
         clock = nil
     }
 
@@ -226,6 +295,20 @@ struct ExperimentalAnimationPlaybackView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Changing what is drawn must not move the paused animation or its floor.
+    private func redraw() async {
+        guard let lease, let current = currentSource(), clock == nil else { return }
+        guard let frame, frame.lease == lease, frame.position.sampleIndex == sliderFrame else {
+            await scrub()
+            return
+        }
+        guard preview.frame(lease: lease, currentSource: current) == nil else { return }
+        publish(
+            await preview.sample(
+                .redraw(frame.playbackPosition, groundOffset: frame.groundOffset), lease: lease,
+                currentSource: currentSource))
     }
 
     private func play(clock token: UUID) async {

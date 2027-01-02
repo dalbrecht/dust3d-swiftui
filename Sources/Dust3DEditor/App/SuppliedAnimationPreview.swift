@@ -2,6 +2,7 @@ import Dust3DEditorModel
 import Dust3DKit
 import Dust3DRendering
 import Foundation
+import Observation
 
 struct SuppliedAnimationSource: Equatable, Sendable {
     let playbackRequest: EditorStore.AnimationPlaybackRequest
@@ -82,6 +83,54 @@ enum SuppliedAnimationSample: Sendable {
     case scrub(Double)
     case renderedAudioFrame(UInt64)
     case resumedAudioFrame(UInt64, fromSample: Int)
+    /// Draw an already displayed moment again, including the distance travelled in earlier loops.
+    case redraw(AnimationPCMPlaybackPosition, groundOffset: SIMD2<Double>)
+
+    /// Explicit requests work without a running clock and supersede a pose in progress.
+    fileprivate var isExplicit: Bool {
+        switch self {
+        case .scrub, .redraw: true
+        case .elapsed, .resumedElapsed, .renderedAudioFrame, .resumedAudioFrame: false
+        }
+    }
+}
+
+/// What the animation preview draws. Exact UTF-8 identity keeps canonically equivalent bone names distinct.
+struct SuppliedAnimationDisplay: Equatable, Sendable {
+    var showsModel = true
+    var showsBones = false
+    /// Bone to highlight, with its weights when `showsWeights` is set. Empty or unknown names highlight nothing.
+    var boneName = ""
+    var showsWeights = false
+    var appearance = RigTemplatePreviewAppearance(
+        boneColor: SIMD4(0, 1, 0, 1), selectedBoneColor: SIMD4(0, 0, 1, 1), ringColor: SIMD4(0, 1, 0, 1))
+
+    static func == (left: Self, right: Self) -> Bool {
+        left.showsModel == right.showsModel && left.showsBones == right.showsBones
+            && left.showsWeights == right.showsWeights && left.appearance == right.appearance
+            && left.boneName.utf8.elementsEqual(right.boneName.utf8)
+    }
+}
+
+/// Animation preview switches for one document window. They outlive each playback request.
+@MainActor @Observable
+final class AnimationPlaybackOptions {
+    var showsModel = true
+    var showsBones = false
+    var showsWeights = false
+    var boneName = ""
+}
+
+private struct SuppliedAnimationPose: Sendable {
+    let mesh: Mesh
+    let boneVertexCount: Int
+    /// Rest bones built for this pose, kept for the next one.
+    let skeleton: SuppliedAnimationSkeleton?
+}
+
+private struct SuppliedAnimationSkeleton: Sendable {
+    let boneName: Data
+    let geometry: GeneratedRigSkeleton?
 }
 
 struct SuppliedAnimationFrame: Sendable {
@@ -90,14 +139,24 @@ struct SuppliedAnimationFrame: Sendable {
     let mesh: Mesh
     let lease: UUID
     let restBounds: RenderBounds
+    var boneVertexCount = 0
+    var display = SuppliedAnimationDisplay()
+    var displayRevision = 0
 
     var position: AnimationTimelinePosition { playbackPosition.pose }
+
+    /// The mesh always holds the whole body, so hiding it only narrows what is drawn.
+    var drawRange: Range<Int>? { display.showsModel ? nil : 0..<boneVertexCount }
+
+    /// Distinguishes the same pose drawn with other switches. A clip has at most 5,000 samples.
+    var meshRevision: Int { displayRevision * 5001 + position.sampleIndex }
 
     @MainActor
     func viewport(isWireframe: Bool, cameraReset: Int, onError: @escaping (String) -> Void) -> MeshViewport {
         MeshViewport(
             mesh: mesh, isWireframe: isWireframe, cameraReset: cameraReset,
-            meshRevision: position.sampleIndex, onError: onError
+            meshRevision: meshRevision, blendsVertexAlpha: display.showsModel && display.showsBones,
+            drawRange: drawRange, onError: onError
         ).withAnimationGround(lease: lease, restBounds: restBounds, offset: groundOffset)
     }
 }
@@ -106,13 +165,17 @@ struct SuppliedAnimationFrame: Sendable {
 @MainActor
 final class SuppliedAnimationPreview {
     private let skin: @Sendable (GeneratedRig, [[Double]]) async throws -> Mesh
+    private let makeSkeleton: @Sendable (GeneratedRig, String) throws -> GeneratedRigSkeleton?
+    private var display = SuppliedAnimationDisplay()
+    private var displayRevision = 0
+    private var skeleton: SuppliedAnimationSkeleton?
     private var clip: SuppliedAnimationClip?
     private var clipLease: UUID?
     private var loadID: UUID?
     private var loadTask: Task<SuppliedAnimationClip, Error>?
     private var playbackClock: UUID?
     private var sampleEpoch: UUID?
-    private var worker: Task<Mesh, Error>?
+    private var worker: Task<SuppliedAnimationPose, Error>?
     private var pendingPosition: (playback: AnimationPCMPlaybackPosition, groundOffset: SIMD2<Double>)?
     private var failedSampleIndex: Int?
     private var presentedFrame: SuppliedAnimationFrame?
@@ -120,9 +183,57 @@ final class SuppliedAnimationPreview {
     init(
         skin: @escaping @Sendable (GeneratedRig, [[Double]]) async throws -> Mesh = {
             try $0.referenceSkinnedMesh(modelFromJoint: $1)
+        },
+        makeSkeleton: @escaping @Sendable (GeneratedRig, String) throws -> GeneratedRigSkeleton? = { rig, name in
+            #if MOTE3D_EXPERIMENTAL_GENERATED_RIG
+                return try rig.skeletonMesh(selectedBoneName: name)
+            #else
+                return nil
+            #endif
         }
     ) {
         self.skin = skin
+        self.makeSkeleton = makeSkeleton
+    }
+
+    /// Change what the next samples draw. The caller samples again to replace the displayed frame.
+    func setDisplay(_ value: SuppliedAnimationDisplay) {
+        guard display != value else { return }
+        display = value
+        displayRevision += 1
+        cancelPendingSample()
+        presentedFrame = nil
+    }
+
+    /// Bone names of the current clip, in joint order.
+    func boneNames(lease: UUID, currentSource: SuppliedAnimationSource) -> [String] {
+        guard clipLease == lease, let clip, clip.source == currentSource else { return [] }
+        return clip.rig.joints.map(\.name)
+    }
+
+    private nonisolated static func draw(
+        _ body: Mesh, rig: GeneratedRig, pose: [[Double]], display: SuppliedAnimationDisplay,
+        skeleton: SuppliedAnimationSkeleton?,
+        makeSkeleton: @Sendable (GeneratedRig, String) throws -> GeneratedRigSkeleton?
+    ) throws -> SuppliedAnimationPose {
+        let joint = rig.joints.firstIndex { $0.name.utf8.elementsEqual(display.boneName.utf8) }
+        let weightJoint = display.showsWeights ? joint : nil
+        guard display.showsBones || weightJoint != nil else {
+            return SuppliedAnimationPose(mesh: body, boneVertexCount: 0, skeleton: skeleton)
+        }
+        var bones = skeleton
+        if display.showsBones {
+            let name = joint.map { rig.joints[$0].name } ?? ""
+            if bones?.boneName != Data(name.utf8) {
+                bones = SuppliedAnimationSkeleton(boneName: Data(name.utf8), geometry: try makeSkeleton(rig, name))
+            }
+        }
+        let drawn = display.showsBones ? bones?.geometry : nil
+        let mesh = try rig.animationPreviewMesh(
+            body: body, modelFromJoint: pose, skeleton: drawn, weightJoint: weightJoint,
+            bodyAlpha: display.showsBones ? 0.8 : 1, boneColor: display.appearance.boneColor,
+            selectedBoneColor: display.appearance.selectedBoneColor, ringColor: display.appearance.ringColor)
+        return SuppliedAnimationPose(mesh: mesh, boneVertexCount: drawn?.vertices.count ?? 0, skeleton: bones)
     }
 
     /// Install only the result of the current request, even when a cancelled producer returns.
@@ -171,6 +282,7 @@ final class SuppliedAnimationPreview {
         playbackClock = nil
         clip = nil
         presentedFrame = nil
+        skeleton = nil
     }
 
     /// Pause clock-driven work while retaining the last displayed frame for scrubbing.
@@ -246,11 +358,10 @@ final class SuppliedAnimationPreview {
         currentSource: @MainActor () -> SuppliedAnimationSource?
     ) async -> Result<SuppliedAnimationFrame, Error>? {
         guard !Task.isCancelled, clipLease == lease, let clip, currentSource() == clip.source else { return nil }
-        if playbackClock != (clock ?? lease) {
-            guard case .scrub = sample else { return nil }
-        }
+        if playbackClock != (clock ?? lease), !sample.isExplicit { return nil }
         let playbackPosition: AnimationPCMPlaybackPosition
-        let groundTime: Double
+        var groundTime = 0.0
+        var displayedGroundOffset: SIMD2<Double>?
         do {
             switch sample {
             case .elapsed(let time):
@@ -276,11 +387,14 @@ final class SuppliedAnimationPreview {
                 let resumed = try pcm.resume(fromSample: sample, renderedFrames: frame)
                 playbackPosition = resumed.position
                 groundTime = resumed.groundTime
+            case .redraw(let position, let offset):
+                playbackPosition = position
+                displayedGroundOffset = offset
             }
         } catch {
             return .failure(error)
         }
-        let groundOffset = clip.groundVelocity * groundTime
+        let groundOffset = displayedGroundOffset ?? clip.groundVelocity * groundTime
         guard groundOffset.x.isFinite, groundOffset.y.isFinite else {
             return .failure(SuppliedAnimationClipError.invalidGroundMotion)
         }
@@ -293,13 +407,14 @@ final class SuppliedAnimationPreview {
             }
             // A later clock tick will catch up after this pose completes. An
             // explicit scrub can still supersede an in-flight pose immediately.
-            guard case .scrub = sample else { return nil }
+            guard sample.isExplicit else { return nil }
         }
         if let presentedFrame, presentedFrame.position.sampleIndex == position.sampleIndex {
             cancelPendingSample()
             let updated = SuppliedAnimationFrame(
                 playbackPosition: playbackPosition, groundOffset: groundOffset, mesh: presentedFrame.mesh,
-                lease: lease, restBounds: clip.restBounds)
+                lease: lease, restBounds: clip.restBounds, boneVertexCount: presentedFrame.boneVertexCount,
+                display: presentedFrame.display, displayRevision: presentedFrame.displayRevision)
             self.presentedFrame = updated
             return .success(updated)
         }
@@ -311,11 +426,19 @@ final class SuppliedAnimationPreview {
         let epoch = UUID()
         sampleEpoch = epoch
         let skin = skin
+        let makeSkeleton = makeSkeleton
+        let display = display
+        let displayRevision = displayRevision
+        let skeleton = skeleton
         let task = Task.detached(priority: .userInitiated) {
             try Task.checkCancellation()
-            let mesh = try await skin(clip.rig, clip.pose(at: position.sampleIndex))
+            let pose = clip.pose(at: position.sampleIndex)
+            let body = try await skin(clip.rig, pose)
             try Task.checkCancellation()
-            return mesh
+            let drawn = try Self.draw(
+                body, rig: clip.rig, pose: pose, display: display, skeleton: skeleton, makeSkeleton: makeSkeleton)
+            try Task.checkCancellation()
+            return drawn
         }
         worker = task
         let result = await withTaskCancellationHandler {
@@ -329,10 +452,12 @@ final class SuppliedAnimationPreview {
         pendingPosition = nil
         guard !Task.isCancelled, !task.isCancelled, currentSource() == clip.source else { return nil }
         switch result {
-        case .success(let mesh):
+        case .success(let pose):
+            self.skeleton = pose.skeleton
             let frame = SuppliedAnimationFrame(
-                playbackPosition: latestPosition.playback, groundOffset: latestPosition.groundOffset, mesh: mesh,
-                lease: lease, restBounds: clip.restBounds)
+                playbackPosition: latestPosition.playback, groundOffset: latestPosition.groundOffset, mesh: pose.mesh,
+                lease: lease, restBounds: clip.restBounds, boneVertexCount: pose.boneVertexCount, display: display,
+                displayRevision: displayRevision)
             presentedFrame = frame
             return .success(frame)
         case .failure(let error):

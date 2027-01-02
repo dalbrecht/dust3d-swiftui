@@ -15,6 +15,7 @@ final class GeneratedRigPreviewSession {
     let generation: GeneratedRigPreviewState
     let display: GeneratedRigDisplayState
     let hierarchyDisclosure = GeneratedRigHierarchyDisclosure()
+    let playbackOptions = AnimationPlaybackOptions()
     private(set) var request: GeneratedRigPreviewRequest?
     private(set) var presentation = Presentation.model
     private(set) var presentationRevision = UUID()
@@ -78,6 +79,11 @@ final class GeneratedRigPreviewSession {
     var selectedName: String {
         guard let rig = currentRig, let index = selectedIndex else { return "" }
         return rig.joints[index].name
+    }
+    /// The bone last chosen for this window, also while no rest preview is available.
+    var chosenBoneName: String {
+        let name = selectedName
+        return name.isEmpty ? String(decoding: templateName, as: UTF8.self) : name
     }
     var desiredDisplay: GeneratedRigDisplayRequest? {
         guard let revision = currentRevision, let appearance else { return nil }

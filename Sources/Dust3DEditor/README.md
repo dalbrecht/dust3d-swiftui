@@ -55,7 +55,7 @@ eyelid flag. Each change is undoable and is included when you save the document.
 Unsupported templates remain unchanged until you choose a replacement. Direct
 settings changes keep the ordinary mesh/material preview intact. The generated rest
 preview shows bones and weights, and the Animations inspector plays clips on the
-matching rig. Native interaction acceptance remains pending; see
+matching rig. There, Bones, Model and Weights choose what is drawn. Native interaction acceptance remains pending; see
 [ADR 0178](../../docs/adr/0178-default-rig-and-animation.md) and [ADR 0094](../../docs/adr/0094-native-stored-rig-settings.md).
 
 Quit the editor normally before using the run script again; it refuses to kill a
