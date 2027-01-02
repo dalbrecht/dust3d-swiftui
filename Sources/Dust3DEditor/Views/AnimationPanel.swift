@@ -23,6 +23,8 @@ struct AnimationPanel: View {
     @State private var nameAction: AnimationNameAction
     @State private var sourceTitle: String
     @State private var isSubmitting = false
+    @State private var playbackOptions = AnimationPlaybackOptions()
+    @Environment(GeneratedRigPreviewSession.self) private var restSession: GeneratedRigPreviewSession?
 
     init(
         store: EditorStore, nameTarget: AnimationEditTarget? = nil,
@@ -114,7 +116,8 @@ struct AnimationPanel: View {
                                     combinedBytes: 128 * 1024 * 1024)
                                 return try await ExperimentalFishIdleClipService().load(
                                     source: source, includePCM: includePCM, limits: limits)
-                            }, wavDestinations: wavDestinations
+                            }, wavDestinations: wavDestinations,
+                            options: restSession?.playbackOptions ?? playbackOptions
                         ).id(request.queryID)
                     }
                     if nameTarget == nil, !authoring.isActive, let fileIdentity, let wavDestinations {
@@ -135,6 +138,12 @@ struct AnimationPanel: View {
         .task(id: store.snapshot?.documentIdentity) {
             refreshIfNeeded()
             store.authoringCatalog.load()
+        }
+        .onAppear {
+            // The bone chosen in the rig section is also the one highlighted here.
+            if let restSession, !restSession.chosenBoneName.isEmpty {
+                restSession.playbackOptions.boneName = restSession.chosenBoneName
+            }
         }
         .onDisappear { authoring.stop() }
         .onChange(of: store.snapshot?.documentRevision) { _, _ in refreshIfNeeded() }

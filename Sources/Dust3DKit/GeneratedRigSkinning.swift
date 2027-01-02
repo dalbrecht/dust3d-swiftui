@@ -22,12 +22,7 @@ extension GeneratedRig {
         guard influences.count == mesh.vertices.count else {
             throw GeneratedRigSkinningError.influenceCount
         }
-        let skinMatrices = try joints.indices.map { index in
-            guard let pose = rigidSkinningMatrix(modelFromJoint[index]),
-                let inverseBind = rigidSkinningMatrix(joints[index].inverseBind)
-            else { throw GeneratedRigSkinningError.invalidTransform(joint: index) }
-            return pose * inverseBind
-        }
+        let skinMatrices = try skinningMatrices(modelFromJoint)
         let vertices = try mesh.vertices.indices.map { index in
             if index.isMultiple(of: 1024) { try Task.checkCancellation() }
             return try referenceSkinVertex(mesh.vertices[index], influences[index], skinMatrices, index: index)
@@ -36,6 +31,74 @@ extension GeneratedRig {
         return Mesh(
             vertices: vertices, nodeCount: mesh.nodeCount, partCount: mesh.partCount,
             warning: mesh.warning)
+    }
+
+    private func skinningMatrices(_ modelFromJoint: [[Double]]) throws -> [simd_double4x4] {
+        try joints.indices.map { index in
+            guard let pose = rigidSkinningMatrix(modelFromJoint[index]),
+                let inverseBind = rigidSkinningMatrix(joints[index].inverseBind)
+            else { throw GeneratedRigSkinningError.invalidTransform(joint: index) }
+            return pose * inverseBind
+        }
+    }
+
+    /// Put the posed bones in front of a skinned body, and optionally color the body by one bone's weights.
+    /// Each bone is rigid, so its rest geometry moves with its joint. As in Qt's animation preview, weights
+    /// run from blue at zero to red at one. A bone that influences nothing leaves the body colors alone.
+    /// - Parameters:
+    ///   - body: This rig's mesh after `referenceSkinnedMesh` with the same pose.
+    ///   - skeleton: Rest bones to draw, or nil to draw none.
+    ///   - weightJoint: Joint whose weights color the body, or nil for the body's own colors.
+    ///   - bodyAlpha: Below one, bones show through the body.
+    package func animationPreviewMesh(
+        body: Mesh, modelFromJoint: [[Double]], skeleton: GeneratedRigSkeleton?, weightJoint: Int?, bodyAlpha: Float,
+        boneColor: SIMD4<Float>, selectedBoneColor: SIMD4<Float>, ringColor: SIMD4<Float>
+    ) throws -> Mesh {
+        guard modelFromJoint.count == joints.count else { throw GeneratedRigSkinningError.poseJointCount }
+        guard influences.count == body.vertices.count else { throw GeneratedRigSkinningError.influenceCount }
+        var vertices: [MeshVertex] = []
+        vertices.reserveCapacity((skeleton?.vertices.count ?? 0) + body.vertices.count)
+        if let skeleton {
+            let matrices = try skinningMatrices(modelFromJoint)
+            for (index, vertex) in skeleton.vertices.enumerated() {
+                if index.isMultiple(of: 1024) { try Task.checkCancellation() }
+                guard matrices.indices.contains(vertex.boneIndex) else {
+                    throw GeneratedRigSkinningError.invalidVertex(index)
+                }
+                let matrix = matrices[vertex.boneIndex]
+                let position = SIMD3<Float>(xyz(matrix * SIMD4(SIMD3<Double>(vertex.position), 1)))
+                let normal = SIMD3<Float>(xyz(matrix * SIMD4(SIMD3<Double>(vertex.normal), 0)))
+                guard isFinite(position), isFinite(normal) else {
+                    throw GeneratedRigSkinningError.invalidVertex(index)
+                }
+                var color: SIMD4<Float>
+                switch vertex.role {
+                case .bone: color = boneColor
+                case .selectedBone: color = selectedBoneColor
+                case .ring: color = ringColor
+                }
+                color.w = 1
+                vertices.append(MeshVertex(position: position, normal: normal, color: color))
+            }
+        }
+        var weights: [Float]?
+        if let weightJoint {
+            let values = influences.map { influence in
+                (0..<4).reduce(Float.zero) {
+                    influence.joints[$1] == UInt32(weightJoint) ? $0 + influence.weights[$1] : $0
+                }
+            }
+            if values.contains(where: { $0 > 0 }) { weights = values }
+        }
+        for (index, vertex) in body.vertices.enumerated() {
+            if index.isMultiple(of: 1024) { try Task.checkCancellation() }
+            var color = vertex.color
+            if let weight = weights.map({ min(max($0[index], 0), 1) }) { color = SIMD4(weight, 0, 1 - weight, 1) }
+            color.w *= bodyAlpha
+            vertices.append(MeshVertex(position: vertex.position, normal: vertex.normal, color: color))
+        }
+        return Mesh(
+            vertices: vertices, nodeCount: body.nodeCount, partCount: body.partCount, warning: body.warning)
     }
 }
 
