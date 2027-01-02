@@ -1,0 +1,89 @@
+---
+import Cloud from '../street/Cloud.astro';
+import Garland from '../street/Garland.astro';
+import Stage from '../street/Stage.astro';
+import Header from './Header.astro';
+import { cast } from './cast.js';
+import street from '../../../brand/sets/street.json';
+import wideStreet from '../../../brand/sets/street-wide.webp?url';
+import phoneStreet from '../../../brand/sets/street-phone.webp?url';
+import wideCast from '../../../brand/sets/cast-wide.webp?url';
+import phoneCast from '../../../brand/sets/cast-phone.webp?url';
+
+const models = Object.fromEntries(Object.values(cast).map(({ name, model }) => [name, model]));
+const pokes = {
+  alien: { clip: 'cheer', label: 'Make the alien cheer' },
+  camel: { clip: 'walk', label: 'Make the camel walk' },
+  cockatoo: { clip: 'fly', label: 'Make the cockatoo flap' },
+  dragon: { clip: 'dance', label: 'Make the dragon dance' },
+};
+---
+
+<div class="hero">
+  <div class="clouds" data-street>
+    <Cloud shape={2} left="31%" top="3%" width="8rem" slide={4} far />
+    <Cloud shape={1} left="88%" top="17%" width="11rem" slide={5} far />
+    <Cloud shape={1} left="-3%" top="25%" width="13rem" slide={12} />
+    <Cloud shape={2} left="71%" top="11%" width="11rem" slide={9} />
+    <Cloud shape={0} left="calc(var(--edge) - 2.6rem)" top="0" width="clamp(14.5rem, 23.5vw, 17.5rem)" slide={6} />
+  </div>
+  <Header />
+  <div class="string"><Garland /></div>
+  <div class="set">
+    <Stage
+      {street}
+      {models}
+      {pokes}
+      pictures={{ wide: { street: wideStreet, cast: wideCast }, phone: { street: phoneStreet, cast: phoneCast } }}
+      alt="A street of painted paper buildings. Big letters on a shelf spell BUILD A CREATURE. A lime alien with eyes on stalks stands on a violet stage, between friends."
+    />
+  </div>
+  <div class="pitch">
+    <div>
+      <h1><span>Join a few dots.</span> <span>Get a body.</span></h1>
+      <p>Mote3D is a 3D modeling app for your Mac.</p>
+    </div>
+    <div class="go">
+      <a class="button" href="#make">Make your first creature</a>
+      <a class="button is-paper" href="#straight">I already model</a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .hero { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(#52b6fb, var(--sky) 40%, #b4e2ff); }
+  .clouds { position: absolute; inset: 0; }
+  /* The garland hangs behind the letters. */
+  .string { position: relative; margin-top: 0.25rem; pointer-events: none; }
+  .pitch { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem 3rem; padding: 0 var(--edge) 3rem; }
+  h1 { font-size: clamp(2.5rem, 1rem + 2.3vw, 3.5rem); }
+  h1 span { display: inline-block; }
+  .pitch p { margin-top: 0.6rem; font-weight: 500; }
+  .go { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+
+  /* With room beside the cast, the words stand on the street itself and the street fills the window. */
+  @media (min-width: 80rem) {
+    .hero { --tall: clamp(54vw, 100svh, 66vw); display: flex; flex-direction: column; height: var(--tall); }
+    .string { margin-top: -1.4rem; }
+    .set { position: absolute; bottom: 0; left: 50%; width: max(100%, var(--tall) * 1.6); translate: -50%; }
+    .pitch { margin-top: auto; flex-wrap: nowrap; }
+    .go { flex: none; flex-wrap: nowrap; }
+  }
+  @media (min-width: 80rem) and (max-width: 86rem) {
+    h1 { font-size: 2.1rem; white-space: nowrap; }
+    .pitch { padding-bottom: 2.25rem; }
+  }
+  @media (max-width: 79.99rem) {
+    .set { margin-top: -6rem; }
+    .pitch { --lap: 3.5rem; margin-top: calc(-1 * var(--lap)); }
+    .pitch::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--lap) - 1px) 0 0; background: var(--ground); }
+    .clouds > :global(.cloud:nth-child(1)) { display: none; }
+  }
+  @media (max-width: 40rem) {
+    .set { margin-top: -6.75rem; }
+    .pitch { --lap: 1.5rem; }
+    h1 { font-size: clamp(1.6rem, 8.4vw, 2.5rem); }
+    .clouds > :global(.cloud:nth-child(4)) { left: 66% !important; top: 2.5% !important; width: 9rem !important; }
+    .clouds > :global(.cloud:nth-child(5)) { width: 13rem !important; left: -0.7rem !important; top: 0.4rem !important; }
+  }
+</style>

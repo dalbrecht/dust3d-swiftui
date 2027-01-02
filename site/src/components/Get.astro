@@ -1,0 +1,29 @@
+---
+const source = 'https://github.com/dalbrecht/dust3d-swiftui';
+---
+
+<div class="get">
+  <div class="status">
+    <h2>Mote3D isn’t out yet</h2>
+    <p>There is nothing to download today. When there is, it will be here. <a href="/changelog/">See what’s ready so far</a>.</p>
+    <p>Can’t wait? The source is public. With Xcode you can <a href={`${source}#build-and-run`}>build it yourself</a>.</p>
+  </div>
+  <dl>
+    <div><dt>Runs on</dt><dd>Macs with macOS 14 or later, Apple Silicon or Intel</dd></div>
+    <div><dt>Opens and saves</dt><dd>.ds3</dd></div>
+    <div><dt>Exports</dt><dd>GLB, FBX and OBJ</dd></div>
+    <div><dt>Brings in</dt><dd>GLB meshes, and pictures to trace from the front and side</dd></div>
+  </dl>
+</div>
+
+<style>
+  .get { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2.5rem clamp(2.5rem, 8vw, 8rem); max-width: 78rem; margin-inline: auto; align-items: end; }
+  .status { display: grid; gap: 1rem; }
+  a { color: var(--ink); }
+  dl { margin: 0; display: grid; }
+  dl div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 0.25rem 1rem; padding-block: 0.8rem; border-top: 3px solid var(--ink); line-height: 1.4; }
+  dt { font-weight: 800; }
+  dd { margin: 0; }
+  @media (max-width: 56rem) { .get { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 30rem) { dl div { grid-template-columns: minmax(0, 1fr); } }
+</style>

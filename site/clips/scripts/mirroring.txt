@@ -1,0 +1,15 @@
+# The cockatoo's second leg.
+at 1000 430
+press 0.1 Inspector
+press 0.1 Sidebar
+settle
+=== record ===
+wait 0.8
+say One leg won’t do. Pick a dot on it.
+press 0.8 Node 25
+settle
+wait 0.8
+say Press M to mirror it.
+key m
+settle
+wait 2.2

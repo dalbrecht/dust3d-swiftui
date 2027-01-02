@@ -1,0 +1,7 @@
+---
+import dark from '../../../brand/wordmark/wordmark.svg?raw';
+import light from '../../../brand/wordmark/wordmark-light.svg?raw';
+interface Props { light?: boolean }
+---
+
+<Fragment set:html={Astro.props.light ? light : dark} />

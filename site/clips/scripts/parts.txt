@@ -1,0 +1,31 @@
+# The dragon's parts, off and on again.
+at 1000 430
+press 0.1 Inspector
+press 0.1 Sidebar
+settle
+=== record ===
+wait 0.5
+say Each piece is a part. Press J to take one off.
+press 0.7 Node 52
+settle
+key j
+settle
+wait 0.4
+press 0.6 Node 55
+settle
+key j
+settle
+wait 0.4
+press 0.6 Node 43
+settle
+key j
+settle
+wait 0.8
+say Undo puts them back.
+press 0.8 Undo
+settle
+press 0.2 Undo
+settle
+press 0.2 Undo
+settle
+wait 1.6

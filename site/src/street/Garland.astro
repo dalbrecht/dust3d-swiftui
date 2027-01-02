@@ -1,0 +1,35 @@
+---
+/** Balls on a hanging string. Touching one lights the balls joined to it. Decorative. */
+const COLORS = ['#c9e250', '#ffcf33', '#ff6a00', '#ee1f8a'];
+const SIZES = [17, 24, 11, 18, 23, 10, 16, 21];
+const [width, sag, count] = [1600, 92, 23];
+const height = (x: number) => 30 + sag * (1 - ((x - width / 2) / (width / 2)) ** 2);
+const balls = Array.from({ length: count }, (_, i) => {
+  const x = (i / (count - 1)) * width;
+  return { x, y: height(x), r: SIZES[i % SIZES.length], color: COLORS[(i * 3) % COLORS.length] };
+});
+---
+
+<svg class="garland" viewBox={`0 0 ${width} 160`} aria-hidden="true" data-garland>
+  <defs>
+    <radialGradient id="shine" cx="0.34" cy="0.28" r="0.75">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.8" />
+      <stop offset="0.45" stop-color="#fff" stop-opacity="0" />
+      <stop offset="1" stop-color="#15121f" stop-opacity="0.24" />
+    </radialGradient>
+  </defs>
+  <path d={`M0 30Q${width / 2} ${30 + sag * 2} ${width} 30`} fill="none" stroke="#15121f" stroke-width="3.5" />
+  {balls.map(({ x, y, r, color }) => (
+    <g class="ball" style={`transform-origin:${x}px ${y}px`}>
+      <circle cx={x} cy={y} r={r} fill={color} />
+      <circle cx={x} cy={y} r={r} fill="url(#shine)" />
+    </g>
+  ))}
+</svg>
+
+<style>
+  .garland { width: max(100%, 62rem); max-width: none; margin-inline: 50%; translate: -50%; overflow: visible; }
+  .ball { transition: transform 0.5s var(--settle); }
+  .ball.is-lit { transform: scale(1.45); }
+  .ball.is-near { transform: scale(1.2); }
+</style>

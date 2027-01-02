@@ -1,0 +1,35 @@
+# The camel's humps, seen from the side.
+at 1000 430
+press 0.1 Inspector
+press 0.1 Sidebar
+# The side view is chosen by clicking it in Side by Side, which is then closed again.
+press 0.1 Side by Side
+wait 0.6
+move 500 740 0.1
+click
+wait 0.5
+press 0.1 Side by Side
+settle
+# Turns the camel to match.
+move 1100 640 0.1
+drag 950 640 0.5
+settle
+at 560 760
+=== record ===
+wait 0.5
+say Pick a dot and scroll up. It gets bigger.
+press 0.7 Node 29
+settle
+wheel 30 0.016
+settle
+wheel 30 0.016
+settle
+wait 0.8
+say Scroll down, and it shrinks.
+press 0.7 Node 32
+settle
+wheel -25 0.02
+settle
+wheel -20 0.02
+settle
+wait 1.5

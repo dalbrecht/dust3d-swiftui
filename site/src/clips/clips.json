@@ -1,0 +1,98 @@
+{
+  "alien": {
+    "width": 1600,
+    "height": 946,
+    "seconds": 28.6,
+    "about": "One dot in Mote3D grows into the green alien, as dots are added for its body, eye stalks, arms and legs.",
+    "captions": [
+      {
+        "at": 0.6,
+        "text": "Pick a dot."
+      },
+      {
+        "at": 1.5,
+        "text": "Press A, then click to add dots."
+      },
+      {
+        "at": 8.1,
+        "text": "Draw one eye stalk. The other side copies it."
+      },
+      {
+        "at": 13.3,
+        "text": "Arms work the same way."
+      },
+      {
+        "at": 18.7,
+        "text": "Two legs, and it stands."
+      },
+      {
+        "at": 23.1,
+        "text": "Drag to look around."
+      }
+    ]
+  },
+  "sizes": {
+    "width": 1200,
+    "height": 708,
+    "seconds": 16.2,
+    "about": "Dots in the camel’s two humps get bigger and smaller, and the humps follow.",
+    "captions": [
+      {
+        "at": 0.6,
+        "text": "Pick a dot and scroll up. It gets bigger."
+      },
+      {
+        "at": 8.6,
+        "text": "Scroll down, and it shrinks."
+      }
+    ]
+  },
+  "mirroring": {
+    "width": 1200,
+    "height": 708,
+    "seconds": 5.5,
+    "about": "The cockatoo stands on one leg. Mirroring is turned on, and the other leg appears.",
+    "captions": [
+      {
+        "at": 0.8,
+        "text": "One leg won’t do. Pick a dot on it."
+      },
+      {
+        "at": 2.5,
+        "text": "Press M to mirror it."
+      }
+    ]
+  },
+  "parts": {
+    "width": 1200,
+    "height": 708,
+    "seconds": 16.3,
+    "about": "The dragon’s horns, ears and tail heart come off one at a time, and then go back on.",
+    "captions": [
+      {
+        "at": 0.6,
+        "text": "Each piece is a part. Press J to take one off."
+      },
+      {
+        "at": 9,
+        "text": "Undo puts them back."
+      }
+    ]
+  },
+  "animation": {
+    "width": 1200,
+    "height": 1032,
+    "seconds": 13.2,
+    "about": "The cheer animation is picked from a list and played, and the alien throws its arms up.",
+    "captions": [
+      {
+        "at": 0.5,
+        "text": "Pick an animation."
+      },
+      {
+        "at": 5.5,
+        "text": "Press play."
+      }
+    ]
+  }
+}

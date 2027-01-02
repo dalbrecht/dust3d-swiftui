@@ -1,0 +1,147 @@
+---
+import Street from '../street/Street.astro';
+import StreetStrip from '../street/StreetStrip.astro';
+import Cloud from '../street/Cloud.astro';
+import Garland from '../street/Garland.astro';
+import Character from '../street/Character.astro';
+import Wordmark from '../components/Wordmark.astro';
+import { cast } from '../components/cast.js';
+import icon from '../../../brand/icon/mark.svg?url';
+
+const apps = ['violet', 'blue', 'yellow', 'teal'];
+---
+
+<Street title="Street parts" description="Every shared part, on one page." app="violet" icon={icon}>
+  <header class="top">
+    <div class="clouds" data-street>
+      <Cloud shape={2} left="36%" top="3%" width="9rem" slide={4} far />
+      <Cloud shape={1} left="86%" top="31%" width="12rem" slide={5} far />
+      <Cloud shape={1} left="62%" top="24%" width="17rem" slide={12} />
+      <Cloud shape={2} left="76%" top="44%" width="14rem" slide={9} />
+      <Cloud shape={0} left="calc(var(--edge) - 2.6rem)" top="0" width="clamp(14.5rem, 23.5vw, 17.5rem)" slide={6} />
+    </div>
+    <div class="bar">
+      <a class="home" href="#main" aria-label="Mote3D home"><Wordmark /></a>
+      <nav aria-label="Main">
+        <a href="#cast">The cast</a>
+        <a href="#steps">Start from a speck</a>
+        <a href="#colors">Straight to it</a>
+      </nav>
+    </div>
+    <div class="string"><Garland /></div>
+    <div class="pitch">
+      <h1><span>Join a few dots.</span> <span>Get a body.</span></h1>
+      <div class="go">
+        <a class="button" href="#steps">Make your first creature</a>
+        <a class="button is-paper" href="#colors">I already model</a>
+      </div>
+    </div>
+    <StreetStrip seed={11} avoid="#7b57f0" />
+  </header>
+
+  <main id="main">
+    <section class="paper" id="cast" style="--sheet: var(--violet)">
+      <h2>Turn one around</h2>
+      <ul class="cast">
+        {Object.values(cast).map((character) => (
+          <li><Character {...character} autoplay="idle" /></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="paper" id="steps" style="--sheet: var(--ground)">
+      <h2>Your first dots</h2>
+      <ol class="steps">
+        <li><h3>Put down a dot</h3><p>It becomes a small ball. That ball is the whole model so far.</p></li>
+        <li><h3>Pull out a second one</h3><p>A line joins the two dots, and the body stretches along it.</p></li>
+        <li><h3>Make one bigger</h3><p>The body swells around the big dot and narrows toward the small one.</p></li>
+        <li><h3>Turn it around</h3><p>Look at it from the side. If it’s flat, move a dot toward you.</p></li>
+      </ol>
+    </section>
+
+    <section class="paper" id="colors">
+      <h2>One color per shop</h2>
+      <ul class="shops">
+        {apps.map((app) => (
+          <li data-app={app}>
+            <span class="front"></span>
+            <p><a href="#colors">A link in {app}</a></p>
+            <button class="button" type="button" aria-pressed="true">Selected</button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="end"><StreetStrip seed={29} short air="#fffdf7" /></div>
+    <div class="paper foot" style="--sheet: var(--ink)"><a href="#main" aria-label="Back to the top"><Wordmark light /></a></div>
+  </footer>
+
+  <script>
+    if (import.meta.env.DEV && location.search === '?save-stills') {
+      const { createScene } = await import('../street/character-scene.js');
+      const { cast } = await import('../components/cast.js');
+      const view = document.createElement('div');
+      view.style.cssText = 'width:640px;height:640px';
+      document.body.append(view);
+      const pictures = [];
+      for (const { name, model, turn } of Object.values(cast)) {
+        const scene = await createScene(view, model);
+        scene.turn(turn);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        pictures.push([name, await scene.picture(640)]);
+        scene.dispose();
+      }
+      const { createStage } = await import('../street/stage-scene.js');
+      const { default: street } = await import('../../../brand/sets/street.json');
+      const models = Object.fromEntries(Object.values(cast).map(({ name, model }) => [name, model]));
+      for (const [shape, width] of [['wide', 2000], ['phone', 1000]] as const) {
+        const scene = await createStage(view, street[shape], street.light, models);
+        pictures.push([`cast-${shape}`, await scene.picture(width)]);
+        scene.dispose();
+      }
+      // Saving reloads the page, so the address must no longer ask for stills.
+      history.replaceState(null, '', location.pathname);
+      await Promise.all(pictures.map(([name, body]) => fetch(`/save-still/${name}`, { method: 'PUT', body })));
+    }
+  </script>
+</Street>
+
+<style>
+  .clouds { position: absolute; inset: 0; }
+  .top { position: relative; background: linear-gradient(#52b6fb, var(--sky) 35%, #b4e2ff); overflow: hidden; }
+  .bar { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; padding: 2.25rem var(--edge) 0; }
+  .home { display: block; width: clamp(8.5rem, 15vw, 11.5rem); }
+  nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; }
+  nav a { color: var(--ink); font-weight: 700; text-decoration: none; padding-block: 0.35rem; }
+  nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+  .string { position: relative; margin: 0.25rem 0 -3.5rem; }
+  .pitch { display: grid; gap: 2rem; justify-items: start; position: relative; z-index: 1; padding: 3.5rem var(--edge) 0; }
+  .top :global(.street) { margin-top: -0.5rem; }
+  .pitch h1 span { display: block; }
+  .go { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+  #cast h2 { color: #fff; }
+  #cast :global(.button[aria-pressed='true']) { background: var(--sun); border-color: var(--ink); color: var(--ink); }
+  /* The glow keeps the dragon's violet wings clear of the violet paper. */
+  #cast :global(.view) { background: radial-gradient(closest-side, rgb(205 190 255 / 0.9), rgb(205 190 255 / 0.68) 30%, rgb(205 190 255 / 0.32) 60%, rgb(205 190 255 / 0.1) 82%, transparent); }
+  #cast :global(:focus-visible) { outline-color: #fff; }
+  .cast { list-style: none; padding: 0; margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 1.5rem; }
+  #steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 3rem; }
+  .shops { list-style: none; padding: 0; margin-top: 2.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 2rem; }
+  .shops li { display: grid; gap: 0.9rem; justify-items: start; }
+  .front { width: 100%; height: 7rem; background: var(--app); clip-path: polygon(0 24%, 50% 0, 100% 24%, 100% 100%, 0 100%); }
+  .end { background: var(--paper); }
+  .foot { padding-block: 2.5rem; }
+  .foot a { display: block; width: 9rem; }
+  .foot a:focus-visible { outline-color: var(--sun); }
+  @media (max-width: 48rem) {
+    #steps { grid-template-columns: 1fr; }
+    .clouds > :global(.cloud:nth-child(1)) { display: none; }
+    .clouds > :global(.cloud:nth-child(5)) { width: 13rem !important; left: -0.7rem !important; top: 0.4rem !important; }
+    nav { margin-top: 1.6rem; }
+    .string { margin-top: -2rem; }
+    .clouds > :global(.cloud:nth-child(3)) { top: 17% !important; left: 66% !important; width: 11rem !important; }
+    .clouds > :global(.cloud:nth-child(4)) { top: 56% !important; left: 70% !important; width: 9rem !important; }
+  }
+</style>

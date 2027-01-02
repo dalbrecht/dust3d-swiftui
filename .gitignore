@@ -53,3 +53,5 @@ build/
 
 # Python build-support test caches
 __pycache__/
+
+.impeccable/mocks/

@@ -1,0 +1,49 @@
+---
+import { cast } from './cast.js';
+const ways = [
+  {
+    id: 'speck', title: 'Start from a speck', who: cast.alien,
+    lead: 'Never made a 3D model? Start here. You begin with one dot and add one idea at a time.',
+    guides: ['Alien: your first dots', 'Camel: big dots, small dots', 'Cockatoo: mirror a wing, add color', 'Dragon: put parts together', 'Make the dragon move'],
+  },
+  {
+    id: 'straight', title: 'Straight to it', who: cast.cockatoo,
+    lead: 'You already model. See how this one works, take a finished file apart, and get going.',
+    guides: ['Ten-minute tour: canvas, preview, shortcuts', 'Camel: model from front and side pictures', 'Cockatoo: cut faces, parts and textures', 'Dragon: rig, animate, export GLB or FBX', 'Import a GLB, and the command line'],
+  },
+];
+---
+
+<div class="ways">
+  <div class="intro">
+    <h2>Two ways in</h2>
+    <p>Both sets of guides are being written. This is what they will cover.</p>
+  </div>
+  {ways.map(({ id, title, lead, guides, who }) => (
+    <section {id} aria-labelledby={`${id}-title`}>
+      <img src={who.still} alt="" width="640" height="640" loading="lazy" decoding="async" />
+      <h3 id={`${id}-title`}>{title}</h3>
+      <p>{lead}</p>
+      <ol>{guides.map((guide) => <li>{guide}</li>)}</ol>
+    </section>
+  ))}
+</div>
+
+<style>
+  .ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(3rem, 5vw, 4.5rem) clamp(2.5rem, 8vw, 8rem); max-width: 78rem; margin-inline: auto; }
+  .intro { grid-column: 1 / -1; display: grid; gap: 1rem; }
+  section { display: grid; gap: 1rem; align-content: start; scroll-margin-top: 2rem; }
+  img { width: 10rem; padding: 0.75rem; border-radius: 50%; background: var(--disc); }
+  h3 { font-size: clamp(1.9rem, 1.3rem + 2vw, 2.75rem); }
+  ol { list-style: none; padding: 0; margin-top: 0.75rem; counter-reset: guide; }
+  li { position: relative; counter-increment: guide; padding: 0.55rem 0 0.55rem 3rem; font-weight: 600; line-height: 1.35; }
+  li::before {
+    content: counter(guide); position: absolute; z-index: 1; left: 0; top: 0.4rem; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0) 42%), var(--ball);
+    box-shadow: inset -2px -3px 5px rgb(21 18 31 / 0.16), 1px 3px 6px rgb(21 18 31 / 0.2); font-size: 1rem; font-weight: 900;
+  }
+  li:not(:last-child)::after { content: ''; position: absolute; left: 0.78rem; top: 1.5rem; bottom: -1rem; width: 0.3rem; background: linear-gradient(90deg, #f0bd7d, #d99a55); }
+  #speck { --ball: var(--lime); --disc: var(--violet); }
+  #straight { --ball: var(--sun); --disc: var(--sky); }
+  @media (max-width: 48rem) { .ways { grid-template-columns: minmax(0, 1fr); } }
+</style>

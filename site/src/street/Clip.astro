@@ -1,0 +1,55 @@
+---
+/**
+ * A silent recording of the app. It plays while it is on screen, unless the visitor paused it or prefers reduced motion.
+ * The line below it says what is happening. Without scripts it is a plain video with the browser's own controls.
+ */
+interface Props {
+  video: string;
+  /** The picture shown before it plays. */
+  poster: string;
+  width: number;
+  height: number;
+  /** What happens in it, for people who can't see it. Also shown until it plays. */
+  about: string;
+  /** The line to show from each moment on, in seconds. */
+  captions: { at: number; text: string }[];
+}
+const { video, poster, width, height, about, captions } = Astro.props;
+---
+
+<street-clip data-captions={JSON.stringify(captions)}>
+  <figure>
+    <div class="screen" style={`aspect-ratio:${width}/${height}`}>
+      <img src={poster} alt="" {width} {height} loading="lazy" decoding="async" />
+      <video src={video} {width} {height} aria-label={`Recording. ${about}`} muted loop playsinline controls preload="none"></video>
+    </div>
+    <figcaption>
+      <p class="line">{about}</p>
+      <div class="set" hidden>
+        <button class="button is-paper" type="button" data-play>Play</button>
+        <button class="button is-paper" type="button" data-larger>Larger</button>
+      </div>
+    </figcaption>
+  </figure>
+</street-clip>
+
+<style is:global>
+  street-clip { display: block; }
+  street-clip figure { margin: 0; display: grid; gap: 1rem; }
+  /* The lower corners hide the black behind the round corners of a Mac window. */
+  street-clip .screen { position: relative; overflow: hidden; border-radius: 12px 12px 2.4% 2.4% / 12px 12px 4% 4%; background: #fff; box-shadow: var(--shadow), 0 24px 48px -12px rgb(21 18 31 / 0.3); }
+  street-clip .screen > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  street-clip video:fullscreen { object-fit: contain; background: #fff; }
+  street-clip figcaption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: start; }
+  street-clip .line { min-height: 2lh; font-weight: 600; line-height: 1.4; }
+  street-clip .set { display: flex; gap: 0.5rem; }
+  street-clip .set[hidden] { display: none; }
+  street-clip .button { min-height: 2.75rem; min-width: 5.5rem; padding: 0.4rem 1rem; font-size: 1rem; }
+  @media (max-width: 40rem) {
+    street-clip figcaption { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  }
+</style>
+
+<script>
+  import './clip.js';
+</script>

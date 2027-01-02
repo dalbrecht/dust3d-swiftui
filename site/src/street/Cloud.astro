@@ -1,0 +1,38 @@
+---
+/**
+ * A cloud of two sheets of cut paper. Decorative.
+ * Place it with `left`, `top` and `width`. `slide` is how far it moves with the pointer: less is farther away.
+ */
+interface Props { shape?: 0 | 1 | 2; left: string; top: string; width: string; slide?: number; far?: boolean }
+const { shape = 0, left, top, width, slide = 8, far = false } = Astro.props;
+
+// Each puff is a circle: x, y, radius.
+const SHAPES = [
+  { puffs: [[56, 86, 30], [104, 64, 38], [160, 57, 44], [214, 70, 37], [250, 88, 25]], base: [28, 72, 248] },
+  { puffs: [[72, 84, 32], [126, 54, 46], [186, 74, 36], [226, 91, 24]], base: [42, 74, 208] },
+  { puffs: [[60, 92, 24], [102, 74, 34], [152, 82, 28], [204, 62, 42], [246, 88, 27]], base: [38, 74, 234] },
+];
+const { puffs, base: [x, y, length] } = SHAPES[shape];
+const sheets = [
+  { name: 'back', color: far ? '#bfe3fd' : '#cfeaff', shift: 'translate(13 -9)' },
+  { name: 'front', color: far ? '#dcf1ff' : '#ffffff', shift: 'translate(0 6)' },
+];
+---
+
+<svg class="cloud" viewBox="0 0 300 130" style={`left:${left};top:${top};width:${width};--slide:${slide}`} aria-hidden="true">
+  {sheets.map(({ name, color, shift }) => (
+    <g class={name} fill={color} transform={shift}>
+      {puffs.map(([cx, cy, r]) => <circle cx={cx} cy={cy} r={r} />)}
+      <rect x={x} y={y} width={length} height="42" rx="21" />
+    </g>
+  ))}
+</svg>
+
+<style>
+  .cloud {
+    position: absolute; max-width: none; overflow: visible; pointer-events: none;
+    translate: calc(var(--look, 0) * var(--slide) * -1px) calc(var(--rise, 0) * var(--slide) * 2px);
+  }
+  .front { filter: drop-shadow(4px 6px 5px rgb(20 74 128 / 0.24)); }
+  .back { filter: drop-shadow(3px 4px 4px rgb(20 74 128 / 0.16)); }
+</style>

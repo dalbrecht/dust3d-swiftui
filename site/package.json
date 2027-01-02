@@ -1,0 +1,24 @@
+{
+  "name": "mote3d-site",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:samples": "SAMPLES=1 astro build --outDir dist-samples",
+    "preview": "astro preview",
+    "test": "node --test",
+    "clips": "node clips/record.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.18",
+    "@fontsource-variable/rubik": "6.0.1",
+    "@sagegrouse/astro": "^0.7.0",
+    "@sagegrouse/core": "^0.7.0",
+    "astro": "^7.5.8",
+    "three": "0.188.0"
+  },
+  "devDependencies": { "@sagegrouse/cli": "^0.7.1" }
+}
