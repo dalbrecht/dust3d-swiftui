@@ -1,0 +1,52 @@
+# One platform, macOS. Rulings name the existing XCTest that holds each one.
+version: 1
+content: docs/design
+platforms:
+  macos:
+    label: macOS
+    tests: ["Tests/**/*.swift"]
+appearances: [light, dark]
+ids:
+  defect:
+    prefix: "D-"
+    width: 4
+  pass:
+    width: 3
+rulings:
+  owners: [os, system, split]
+  required: [noun, owner, cells, assertion]
+defects:
+  severities: [blocking, polish, future]
+  classes:
+    unruled:
+      owes:
+        anyOf: [amendment]
+    unread:
+      owes:
+        anyOf: [assertion]
+    mistranslated:
+      owes:
+        anyOf: [primer]
+    contested:
+      owes:
+        anyOf: [amendment]
+    unwired:
+      owes:
+        anyOf: [assertion]
+    unseen:
+      owes:
+        anyOf: [gate, assertion]
+        assertionKinds: [ui-test, unit-test]
+    residue:
+      owes:
+        anyOf: [gate]
+    motion:
+      owes:
+        anyOf: [gate, amendment]
+    interaction:
+      owes:
+        anyOf: [assertion]
+        assertionKinds: [ui-test, unit-test]
+evidence:
+  store:
+    backend: lfs
