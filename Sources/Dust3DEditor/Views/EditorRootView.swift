@@ -379,20 +379,9 @@ struct EditorRootView: View {
                     preview.frame(minWidth: 240, idealWidth: 320)
                 }
                 Divider()
-                HStack {
-                    Text("\(store.snapshot?.nodes.count ?? 0) nodes")
-                    Spacer()
-                    if store.isWorking {
-                        ProgressView().controlSize(.small)
-                        Text("Applying edit…")
-                    } else {
-                        Text(
-                            store.isMovingOrigin
-                                ? "Drag the origin marker · Escape cancels · Axis locks apply"
-                                : "Drag empty canvas to select · Shift-drag to add · Drag nodes to move")
-                    }
-                }
-                .font(.caption).foregroundStyle(.secondary).padding(10)
+                EditorStatusRow(
+                    nodeCount: store.snapshot?.nodes.count ?? 0, isWorking: store.isWorking,
+                    isMovingOrigin: store.isMovingOrigin)
             }
         }
     }
