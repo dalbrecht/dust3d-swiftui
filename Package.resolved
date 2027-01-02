@@ -1,12 +1,12 @@
 {
-  "originHash" : "19b221d6e3a47c4e9359ccbf4f662b1a8add1c961db6631ced20936f6a00449a",
+  "originHash" : "2d39362cff47e755500f148494592f42e9936f7bd72b8c8505702b01d91d431c",
   "pins" : [
     {
       "identity" : "dust3d-core",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/dalbrecht/dust3d-core.git",
       "state" : {
-        "revision" : "82534c8a032954b2838b2176598376652c5a26df"
+        "revision" : "b85048d8f4a50be1393464ed74e776fe719c3cfe"
       }
     }
   ],
