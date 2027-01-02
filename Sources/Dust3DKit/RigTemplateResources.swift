@@ -23,7 +23,7 @@ public enum RigTemplateResourceError: Error, Equatable, LocalizedError {
 /// Exact MIT template bytes from pinned core; this API never evaluates a skeleton.
 public enum RigTemplateResources {
     public static let maximumBytes = 16384
-    public static let sourceRevision = "a40d0d61ae704889f57b364531c6cfd331bda3fc"
+    public static let sourceRevision = "5769b4e0802be5dbee20591a7e24f2f30a3fe80c"
     private struct Entry {
         let name: String
         let bytes: Int

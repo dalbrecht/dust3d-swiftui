@@ -158,9 +158,15 @@
 
         func testRiggedDocumentKeepsItsImportedModelInBothFormats() async throws {
             let part = identity(300)
-            let node = "<node id='\(identity(301))' partId='\(part)' x='1' y='0' z='0' radius='.2'/>"
+            // Two nodes give the model a length. One node would flatten it.
+            let nodes = [(301, "0"), (303, ".6")].map { id, y in
+                "<node id='\(identity(id))' partId='\(part)' x='1' y='\(y)' z='0' radius='.2'/>"
+            }.joined()
+            let edge =
+                "<edge id='\(identity(304))' partId='\(part)' from='\(identity(301))' to='\(identity(303))'/>"
             let component = "<component id='\(identity(302))' linkDataType='partId' linkData='\(part)'/>"
-            let xml = fishXML.replacingOccurrences(of: "</nodes>", with: node + "</nodes>")
+            let xml = fishXML.replacingOccurrences(of: "</nodes>", with: nodes + "</nodes>")
+                .replacingOccurrences(of: "</edges>", with: edge + "</edges>")
                 .replacingOccurrences(of: "</parts>", with: "<part id='\(part)' target='Model'/></parts>")
                 .replacingOccurrences(of: "</components>", with: component + "</components>")
             let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
