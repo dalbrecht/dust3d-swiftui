@@ -27,11 +27,10 @@ Read the [editor guide](Sources/Dust3DEditor/README.md) for what the app does an
 Repository, module and script variable names still start with `Dust3D`. They are internal. See
 [ADR 0185](docs/adr/0185-mote3d-product-identity.md).
 
-## The original Qt source
+## The original Dust3D app
 
-`application`, `dust3d`, `third_party` and `ci` hold the original Dust3D source. They are a reference for comparing
-behavior, and no Mote3D build uses them. To build or download Dust3D itself, go to
-[huxingyi/dust3d](https://github.com/huxingyi/dust3d).
+This repository no longer contains the Qt app or its engine source. To build or download Dust3D, go to
+[huxingyi/dust3d](https://github.com/huxingyi/dust3d). See [ADR 0186](docs/adr/0186-remove-qt-application.md).
 
 ## Rendering and the Swift modules
 
