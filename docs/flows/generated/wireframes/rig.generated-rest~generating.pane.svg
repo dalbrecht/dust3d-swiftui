@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="608" height="808" viewBox="0 0 608 808" role="img" aria-label="Generated rest preview (generating) — pane">
+<title>Generated rest preview (generating) — pane</title>
+<rect class="card" x="0" y="0" width="608" height="808" fill="#FFFFFF"/>
+<defs><clipPath id="sb-clip"><rect x="32" y="32" width="544" height="744"/></clipPath></defs>
+<g clip-path="url(#sb-clip)">
+<rect class="region" x="32" y="32" width="544" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="56" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Generated rest preview</text>
+<text class="name" x="570" y="42" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">title</text>
+<rect class="region" x="32" y="80" width="544" height="48" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="93" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">layers</text>
+<text class="name" x="570" y="90" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">layers</text>
+<rect class="region" x="36" y="96" width="139.5" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="114" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Model</text>
+<text class="name" x="169.5" y="106" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">model</text>
+<rect class="region" x="183.5" y="96" width="139.5" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="191.5" y="114" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Bones</text>
+<text class="name" x="317.5" y="106" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">bones</text>
+<rect class="region" x="331.5" y="96" width="139.5" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="339.5" y="114" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Weights</text>
+<text class="name" x="465" y="106" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">weights</text>
+<rect class="region" x="479" y="96" width="93" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="487" y="114" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">view ▾</text>
+<text class="name" x="566" y="106" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">view</text>
+<rect class="region" x="32" y="136" width="544" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="152" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Generating rest preview…</text>
+<text class="name" x="570" y="146" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">generating</text>
+</g>
+<rect class="frame" x="24" y="24" width="560" height="760" rx="8" fill="none" stroke="#9A9A92" stroke-width="2"/>
+</svg>

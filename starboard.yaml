@@ -1,0 +1,81 @@
+version: 1
+# Every window, pane, sheet and dialog of Mote3D, Mote3D Viewer and the Quick
+# Look preview. Panes that change with the selection are screens of their own,
+# drawn at the pane's size.
+platforms:
+  macos:
+    formFactors:
+      - editor-window
+      - menu-bar
+      - sidebar
+      - inspector
+      - inspector-scroll
+      - pane
+      - sheet
+      - tool-window
+      - panel
+      - viewer-window
+    roots:
+      - Sources/Dust3DEditor
+      - Sources/Dust3DViewer
+      - Sources/Dust3DRendering
+      - Sources/Dust3DQuickLookExtension
+      - Sources/Dust3DThumbnailExtension
+    screenFiles:
+      - "Views/*.swift"
+      - "Commands/*.swift"
+      - "App/*App.swift"
+      - "*View.swift"
+      - "MeshViewport.swift"
+      - "Application{AboutPanel,HelpLink}.swift"
+      - "*ViewController.swift"
+      - "*Provider.swift"
+# Panes that scroll are drawn at their full scroll height, so every control shows.
+formFactors:
+  editor-window:
+    width: 1300
+    height: 960
+  menu-bar:
+    width: 2400
+    height: 1480
+  sidebar:
+    width: 260
+    height: 1900
+  inspector:
+    width: 400
+    height: 760
+  inspector-scroll:
+    width: 400
+    height: 2300
+  pane:
+    width: 560
+    height: 760
+  sheet:
+    width: 920
+    height: 980
+  tool-window:
+    width: 740
+    height: 620
+  panel:
+    width: 460
+    height: 400
+  viewer-window:
+    width: 1000
+    height: 720
+areas: [editor, inspector, reference, rig, animation, files, replay, support, viewer, quicklook]
+design:
+  path: .
+  tokens:
+    surface: surface
+    text: ink
+    border: border
+    accent: accent
+    spacing: gap
+    radius: radius-control
+    font: font-ui
+    text-size: text-body
+lint:
+  rules:
+    # Errors, finished exports, missing meshes and stored animations are
+    # states the app enters by itself, which no gesture on a screen can set.
+    state-unreachable: off

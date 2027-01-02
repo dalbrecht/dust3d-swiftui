@@ -1,0 +1,8 @@
+version: 1
+content: design-system
+# The apps read macOS system colors and text styles directly. These tokens
+# record those choices; no generated Swift is compiled into either app.
+modes:
+  appearance: {values: [light, dark], base: light, binding: runtime}
+platforms:
+  macos: {emit: [json]}

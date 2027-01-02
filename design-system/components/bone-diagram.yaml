@@ -1,0 +1,12 @@
+id: bone-diagram
+noun: Bone diagram
+description: "The template skeleton, flat in Front or Side and solid in Orbit."
+ruling: "@ruling:bone-diagram"
+tokens: [bone-diagram-rest, bone-diagram-chosen, bone-diagram-rest-width, bone-diagram-chosen-width, bone-diagram-solid]
+owners:
+  - Sources/Dust3DEditor/Views/RigTemplateDiagram.swift
+  - Sources/Dust3DEditor/Views/RigTemplatePreview.swift
+  - Sources/Dust3DEditor/Views/RigTemplatePreviewPalette.swift
+  - Sources/Dust3DEditor/Views/GeneratedRigPreview.swift
+implementations:
+  macos: Sources/Dust3DEditor/Views/RigTemplateDiagram.swift

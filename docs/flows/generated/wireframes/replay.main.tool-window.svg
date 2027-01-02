@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="788" height="668" viewBox="0 0 788 668" role="img" aria-label="Replay Steps (ready) — tool-window">
+<title>Replay Steps (ready) — tool-window</title>
+<rect class="card" x="0" y="0" width="788" height="668" fill="#FFFFFF"/>
+<path class="titlebar" d="M24 32 A8 8 0 0 1 32 24 H756 A8 8 0 0 1 764 32 V52 H24 Z" fill="#ECECE6"/>
+<line x1="24" y1="52" x2="764" y2="52" stroke="#9A9A92" stroke-width="1"/>
+<circle cx="38" cy="38" r="5" fill="#C9C9C1" stroke="#9A9A92" stroke-width="1"/>
+<circle cx="54" cy="38" r="5" fill="#C9C9C1" stroke="#9A9A92" stroke-width="1"/>
+<circle cx="70" cy="38" r="5" fill="#C9C9C1" stroke="#9A9A92" stroke-width="1"/>
+<defs><clipPath id="sb-clip"><rect x="32" y="60" width="724" height="576"/></clipPath></defs>
+<g clip-path="url(#sb-clip)">
+<rect class="region" x="32" y="60" width="724" height="56" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="73" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">view</text>
+<text class="name" x="750" y="70" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">view</text>
+<rect class="item" x="36" y="76" width="233.5" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="98" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Front</text>
+<rect class="item" x="277.5" y="76" width="233.5" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="285.5" y="98" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Side</text>
+<rect class="item" x="518.5" y="76" width="233.5" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="526.5" y="98" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">3D</text>
+<rect class="region" x="32" y="124" width="724" height="160" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<path class="placeholder" d="M32 124 L756 284 M756 124 L32 284" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="208" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">The model at this step</text>
+<text class="name" x="750" y="134" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">stage</text>
+<rect class="region" x="32" y="292" width="724" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="308" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Step number · what it did</text>
+<text class="name" x="750" y="302" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">step</text>
+<rect class="region" x="32" y="324" width="724" height="48" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="337" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">transport</text>
+<text class="name" x="750" y="334" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">transport</text>
+<rect class="region" x="36" y="340" width="233.5" height="28" rx="4" fill="#C9C9C1" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="358" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Play</text>
+<text class="name" x="263.5" y="350" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">play</text>
+<rect class="region" x="277.5" y="340" width="233.5" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="285.5" y="358" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Previous Step · ⌥←</text>
+<text class="name" x="504.5" y="350" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">previous</text>
+<rect class="region" x="518.5" y="340" width="233.5" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="526.5" y="358" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Next Step · ⌥→</text>
+<text class="name" x="746" y="350" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">next</text>
+<rect class="region" x="32" y="380" width="724" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="404" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Open Step as New Document</text>
+<text class="name" x="750" y="390" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">open-step</text>
+<rect class="region" x="32" y="428" width="724" height="44" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="454" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Playback Speed</text>
+<text class="name" x="750" y="438" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">speed</text>
+</g>
+<rect class="frame" x="24" y="24" width="740" height="620" rx="8" fill="none" stroke="#9A9A92" stroke-width="2"/>
+</svg>

@@ -1,0 +1,9 @@
+id: get-started-card
+noun: Get Started card
+description: "The card over an empty canvas with the three ways to begin."
+ruling: "@ruling:get-started-card"
+tokens: [get-started-card-radius, get-started-card-pad, get-started-card-gap]
+owners:
+  - Sources/Dust3DEditor/Views/EditorGetStartedCard.swift
+implementations:
+  macos: Sources/Dust3DEditor/Views/EditorGetStartedCard.swift

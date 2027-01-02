@@ -1,0 +1,1916 @@
+screens:
+  editor.component-properties:
+    title: Component Properties
+    area: editor
+    purpose: Edit the mesh settings, texture and colors of the components that own the canvas selection.
+    presentation: sheet
+    formFactors: [panel]
+    states: [editing, changed]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/CanvasComponentPropertiesSheet.swift
+        - Sources/Dust3DEditor/Views/ComponentMeshSelectionControls.swift
+    layout:
+      - {region: title, kind: header, label: Component Properties}
+      - region: properties
+        kind: scroll
+        in: [editing]
+        children:
+          - {region: combine, kind: field, label: Change Combine Mode…}
+          - {region: smoothing, kind: field, label: Cutoff (°)}
+          - {region: reset-smoothing, kind: action, label: Reset Draft}
+          - {region: apply-smoothing, kind: action, label: Apply Cutoff}
+          - {region: sharp, kind: action, label: Set Sharp (0°)}
+          - {region: colors, kind: field, label: Hex color}
+      - {region: components-changed, kind: text, label: Components Changed, in: [changed]}
+      - {region: done, kind: primary-action, label: Done, to: editor.main}
+  editor.main:
+    title: Editor window
+    area: editor
+    purpose: Draw a model as connected nodes and see its mesh beside the canvas. One window per document.
+    presentation: root
+    formFactors: [editor-window]
+    states: [get-started, editing, side-by-side, exporting, exported, error]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/EditorRootView.swift
+        - Sources/Dust3DEditor/App/Dust3DEditorApp.swift
+        - Sources/Dust3DEditor/Views/EditorGetStartedCard.swift
+        - Sources/Dust3DEditor/Views/CanvasProfileControls.swift
+        - Sources/Dust3DEditor/Views/CanvasProfileCompanion.swift
+        - Sources/Dust3DEditor/Views/NodeCanvas.swift
+        - Sources/Dust3DEditor/Views/OriginHandle.swift
+        - Sources/Dust3DEditor/Views/EditorDocumentDropControl.swift
+        - Sources/Dust3DEditor/Views/EditorInspectorVisibilityControl.swift
+        - Sources/Dust3DEditor/Views/EditorGeometryExportMenu.swift
+        - Sources/Dust3DEditor/Views/EditorGeometryExportStatusView.swift
+        - Sources/Dust3DEditor/Views/MeshPreviewPlaceholder.swift
+        - Sources/Dust3DEditor/Views/PreviewDiagnosticNotice.swift
+        - Sources/Dust3DRendering/MeshViewport.swift
+    layout:
+      - region: toolbar
+        kind: bar
+        children:
+          - {region: sidebar-toggle, kind: action, label: Sidebar}
+          - {region: open, kind: action, label: Open, to: files.open}
+          - {region: save, kind: action, label: Save, to: files.save}
+          - region: export
+            kind: menu
+            items:
+              - {label: OBJ Geometry…, to: files.export, params: {format: obj}}
+              - {label: FBX Geometry…, to: files.export, params: {format: fbx}}
+              - {label: Textured FBX…, to: files.export, params: {format: textured-fbx}}
+              - {label: GLB Model…, to: files.export, params: {format: glb}}
+          - {region: undo, kind: action, label: Undo}
+          - {region: redo, kind: action, label: Redo}
+          - {region: fit, kind: action, label: Fit}
+          - {region: inspector-toggle, kind: action, label: Inspector}
+          - {region: animations, kind: action, label: Animations, to: animation.list}
+          - {region: wireframe, kind: action, label: Wireframe}
+      - region: error-strip
+        kind: bar
+        in: [error]
+        children:
+          - {region: error-message, kind: text, label: Error message}
+          - {region: dismiss-error, kind: action, label: Dismiss}
+      - region: export-strip
+        kind: bar
+        in: [exporting, exported]
+        children:
+          - {region: export-progress, kind: text, label: Exporting…, in: [exporting]}
+          - region: cancel-export
+            kind: action
+            label: Cancel
+            in: [exporting]
+            on:
+              - {trigger: tap, action: set-state, state: editing}
+          - {region: export-receipt, kind: text, label: Exported file name, in: [exported]}
+          - {region: show-in-finder, kind: action, label: Show in Finder, in: [exported]}
+          - {region: dismiss-receipt, kind: action, label: Dismiss, in: [exported]}
+      - region: workspace
+        kind: row
+        children:
+          - region: sidebar
+            kind: column
+            width: 180
+            children:
+              - region: create
+                kind: menu
+                items:
+                  - {label: Add Node}
+                  - {label: New Part}
+              - region: lists
+                kind: nav
+                items:
+                  - {label: Nodes, to: editor.sidebar, params: {list: nodes}}
+                  - {label: Components, to: editor.sidebar, params: {list: components}}
+                  - {label: Parts, to: editor.sidebar, params: {list: parts}}
+                  - {label: Edges, to: editor.sidebar, params: {list: edges}}
+          - region: canvas-pane
+            kind: column
+            children:
+              - {region: canvas-title, kind: header, label: Node canvas}
+              - region: canvas-tools
+                kind: wrap
+                children:
+                  - {region: focus-canvas, kind: action, label: Focus Canvas}
+                  - region: side-by-side
+                    kind: action
+                    label: Side by Side
+                    on:
+                      - {trigger: tap, action: set-state, state: side-by-side}
+                  - {region: editing-profile, kind: field, label: Editing Profile · Front or Side}
+                  - region: bone-edges
+                    kind: action
+                    label: Select Edges for Bone Assignment
+                    to: rig.settings
+                  - region: drag-selection
+                    kind: field
+                    label: Drag Selection · Rectangle or Lasso
+                  - {region: locks, kind: field, label: "Locks · X, Y, Z, Radius"}
+                  - {region: move-origin, kind: action, label: Move Origin}
+                  - region: reference
+                    kind: action
+                    label: Reference Image
+                    to: reference.controls
+              - {region: document-drop, kind: banner, label: Drop a .ds3 document to open}
+              - region: get-started
+                kind: card
+                in: [get-started]
+                children:
+                  - {region: get-started-title, kind: header, label: Get Started}
+                  - region: draw-first-node
+                    kind: action
+                    label: Draw First Node
+                    on:
+                      - {trigger: tap, action: set-state, state: editing}
+                  - region: compose
+                    kind: action
+                    label: Compose Reference Image…
+                    to: reference.compose
+                  - {region: open-document, kind: action, label: Open Document…, to: files.open}
+                  - region: drop-hint
+                    kind: text
+                    label: Drop one or two reference images on the canvas.
+              - region: canvas
+                kind: media
+                label: Front · Editing
+                in: [editing, side-by-side, exporting, exported, error]
+                on:
+                  - {trigger: "key:space", action: open, to: editor.component-properties}
+              - {region: companion-profile, kind: media, label: Edit Side, in: [side-by-side]}
+          - region: preview-pane
+            kind: column
+            children:
+              - region: preview-mode
+                kind: tabs
+                items:
+                  - {label: Model}
+                  - {label: Generated Rest, to: rig.generated-rest}
+              - {region: preview-title, kind: header, label: Mesh preview}
+              - {region: viewport, kind: media, label: 3D mesh preview}
+              - region: preview-notice
+                kind: section
+                children:
+                  - {region: preview-status, kind: text, label: Showing last valid mesh}
+                  - {region: retry-preview, kind: action, label: Retry Preview}
+                  - {region: retry-materials, kind: action, label: Retry Materials}
+              - {region: mesh-stats, kind: text, label: Triangle count · Drag to orbit}
+          - region: inspector
+            kind: column
+            width: 300
+            children:
+              - region: inspector-section
+                kind: tabs
+                items:
+                  - {label: Selection, to: inspector.empty}
+                  - {label: Animations, to: animation.list}
+              - region: selected
+                kind: nav
+                items:
+                  - {label: One node, to: inspector.node}
+                  - {label: Several nodes, to: inspector.nodes}
+                  - {label: One edge, to: inspector.edge}
+                  - {label: Nodes and edges, to: inspector.graph}
+                  - {label: Part, to: inspector.part}
+                  - {label: Component, to: inspector.component}
+                  - {label: Several components, to: inspector.components}
+      - region: status
+        kind: footer
+        children:
+          - {region: node-count, kind: text, label: Node count}
+          - {region: hint, kind: text, label: Current tool hint or Applying edit…}
+  editor.menu-bar:
+    title: Mote3D menu bar
+    area: editor
+    purpose: Every editor command and its shortcut, one menu per column. Commands act on the focused document.
+    presentation: root
+    formFactors: [menu-bar]
+    files:
+      macos:
+        - Sources/Dust3DEditor/App/Dust3DEditorApp.swift
+        - Sources/Dust3DEditor/Commands/EditorClipboardCommands.swift
+        - Sources/Dust3DEditor/Commands/EditorGeometryExportCommands.swift
+        - Sources/Dust3DEditor/Commands/EditorReferenceImageCommands.swift
+        - Sources/Dust3DEditor/Commands/NodeClipboardPasteButton.swift
+        - Sources/Dust3DEditor/Views/PreviewCameraMenu.swift
+        - Sources/Dust3DEditor/Views/CanvasPartStateMenu.swift
+        - Sources/Dust3DEditor/Views/CanvasPartIsolationControls.swift
+        - Sources/Dust3DEditor/Views/GraphSelectionMenu.swift
+        - Sources/Dust3DEditor/Views/CanvasRotationMenuButtons.swift
+        - Sources/Dust3DRendering/ApplicationHelpLink.swift
+    layout:
+      - region: menus
+        kind: row
+        children:
+          - region: app
+            kind: section
+            label: Mote3D
+            children:
+              - region: app-items
+                kind: nav
+                items:
+                  - {label: About Mote3D, to: support.about}
+          - region: file
+            kind: section
+            label: File
+            children:
+              - region: file-items
+                kind: nav
+                items:
+                  - {label: New, to: editor.main}
+                  - {label: Open…, to: files.open}
+                  - {label: Save, to: files.save}
+                  - {label: Save All, to: files.save, params: {scope: all}}
+                  - {label: Cancel Geometry Export · esc}
+                  - {label: Export OBJ Geometry… · ⇧⌘E, to: files.export, params: {format: obj}}
+                  - {label: Export FBX Geometry…, to: files.export, params: {format: fbx}}
+                  - {label: Export Textured FBX…, to: files.export, params: {format: textured-fbx}}
+                  - {label: Export GLB Model…, to: files.export, params: {format: glb}}
+          - region: edit
+            kind: section
+            label: Edit
+            children:
+              - region: edit-items
+                kind: nav
+                items:
+                  - {label: Undo · ⌘Z}
+                  - {label: Redo · ⇧⌘Z}
+                  - {label: Cut · ⌘X}
+                  - {label: Copy · ⌘C}
+                  - {label: Paste · ⌘V}
+                  - {label: Copy Nodes as Dust3D XML}
+                  - {label: Paste Nodes from Dust3D XML File…, to: files.paste-xml}
+                  - {label: Select All · ⌘A}
+          - region: view
+            kind: section
+            label: View
+            children:
+              - region: view-items
+                kind: nav
+                items:
+                  - {label: Browse Selected Component Group · ⌘↓, to: editor.sidebar}
+                  - {label: Go to Enclosing Component Group · ⌘↑}
+                  - {label: Show Sidebar · ⌃⌘S}
+                  - {label: Show Inspector · ⌃⌘I}
+                  - {label: Retry Preview}
+                  - {label: Retry Materials}
+                  - {label: Preview Mode · Model}
+                  - {label: Preview Mode · Generated Rest, to: rig.generated-rest}
+                  - {label: Generated Rest · Show Model}
+                  - {label: Generated Rest · Show Bones}
+                  - {label: Generated Rest · Show Weights}
+                  - {label: Reveal Selected Joint}
+                  - {label: Wireframe · W}
+                  - {label: Model Colors}
+                  - {label: Rotate Preview Automatically · R}
+                  - {label: Focus 3D Preview}
+                  - {label: Preview Camera · Orbit}
+                  - {label: Preview Camera · Pan}
+                  - {label: Preview Camera · Zoom}
+                  - {label: Fit Mesh · F}
+                  - {label: Scroll Blank Canvas to Zoom}
+          - region: reference-image
+            kind: section
+            label: Reference Image
+            children:
+              - region: reference-items
+                kind: nav
+                items:
+                  - {label: Compose Reference Image…, to: reference.compose}
+                  - {label: Import Reference Image…, to: reference.import}
+                  - {label: Clear Reference Artwork}
+                  - {label: Remove Reference Image}
+          - region: canvas
+            kind: section
+            label: Canvas
+            children:
+              - region: canvas-items
+                kind: nav
+                items:
+                  - {label: Focus Canvas}
+                  - {label: Edit Owning Component Properties…, to: editor.component-properties}
+                  - {label: Switch Editing Profile · E}
+                  - {label: Add Nodes with Pointer · A}
+                  - {label: Move Origin}
+                  - {label: Center Origin on Model}
+                  - {label: Cancel Canvas Input · esc}
+                  - {label: Select All Nodes · ⇧⌘A}
+                  - {label: Select Editable Geometry}
+                  - {label: Select Owning Component}
+                  - {label: Select Whole Part}
+                  - {label: Show Selection Properties, to: inspector.graph}
+                  - {label: Clear Selection}
+                  - {label: Owning Part State}
+                  - {label: Part Visibility · H}
+                  - {label: Transform Selection}
+                  - {label: Decrease Radius · -}
+                  - {label: Increase Radius · =}
+                  - {label: "Rotate −1° / +1° · , / ."}
+                  - {label: Nudge and Spacing}
+                  - {label: Colorize Selection}
+                  - {label: Connect Selected Nodes}
+                  - {label: Reduce Selected Nodes}
+                  - {label: Insert Midpoints on Selected Edges}
+                  - {label: Reverse Edges Between Selected Nodes}
+                  - {label: Delete Graph Selection · Delete}
+                  - {label: Lock X · ⌥⌘X}
+                  - {label: Lock Y · ⌥⌘Y}
+                  - {label: Lock Z · ⌥⌘Z}
+                  - {label: Lock Radius · ⌥⌘R}
+          - region: rig
+            kind: section
+            label: Rig
+            children:
+              - region: rig-items
+                kind: nav
+                items:
+                  - {label: Assign Selected Edges to Bone · ⌘↩}
+          - region: window
+            kind: section
+            label: Window
+            children:
+              - region: window-items
+                kind: nav
+                items:
+                  - {label: Show Rig Settings, to: rig.settings}
+                  - {label: Show Animations Inspector · ⌥⌘A, to: animation.list}
+                  - {label: Session Log, to: support.session-log}
+                  - {label: Replay Steps…, to: replay.main}
+          - region: help
+            kind: section
+            label: Help
+            children:
+              - region: help-items
+                kind: nav
+                items:
+                  - {label: Build Diagnostics, to: support.build-diagnostics}
+                  - {label: Keyboard Shortcuts, to: support.shortcuts}
+                  - {label: Project on GitHub}
+                  - {label: Report an Issue}
+                  - {label: Original Dust3D Website}
+                  - {label: Original Dust3D Acknowledgements}
+                  - {label: Support the Original Dust3D}
+  editor.sidebar:
+    title: Sidebar lists
+    area: editor
+    purpose: Find, select and organize the nodes, components, parts and edges of the document.
+    presentation: tab
+    formFactors: [sidebar]
+    states: [tree, browsing, confirming-move]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/EditorRootView.swift
+        - Sources/Dust3DEditor/Views/CanvasNodeSidebar.swift
+        - Sources/Dust3DEditor/Views/ComponentSidebar.swift
+        - Sources/Dust3DEditor/Views/ComponentRowDrag.swift
+        - Sources/Dust3DEditor/Views/ComponentGroupDropConfirmation.swift
+        - Sources/Dust3DEditor/Views/ComponentPictureIcon.swift
+        - Sources/Dust3DEditor/Views/ComponentOrderMenu.swift
+        - Sources/Dust3DEditor/Views/ComponentDeletionButton.swift
+        - Sources/Dust3DEditor/Views/ComponentUngroupButton.swift
+        - Sources/Dust3DEditor/Views/PartSidebar.swift
+        - Sources/Dust3DEditor/Views/EdgeSidebar.swift
+    layout:
+      - region: nodes-bar
+        kind: bar
+        children:
+          - {region: nodes-title, kind: header, label: Nodes}
+          - region: create
+            kind: menu
+            items:
+              - {label: Add Node}
+              - {label: New Part}
+      - {region: search-nodes, kind: field, label: Search Nodes}
+      - region: nodes
+        kind: list
+        item: {kind: text, label: Node name, to: inspector.node}
+      - {region: components-title, kind: header, label: Components}
+      - region: component-actions
+        kind: nav
+        items:
+          - {label: Select Only…}
+          - {label: Delete Components}
+          - {label: Clear Component Selection}
+          - {label: Select in Canvas}
+          - label: Browse Group
+            on:
+              - {trigger: tap, action: set-state, state: browsing}
+          - {label: Reorder Among Siblings}
+          - {label: Part Role}
+          - {label: Selected Part State}
+          - {label: Set Working Group}
+          - {label: Use Document Root}
+          - {label: Use Automatic Placement}
+          - {label: Group Selected Components}
+          - {label: Ungroup Components}
+          - {label: Collapse Selected Group}
+          - {label: Expand Selected Group}
+      - {region: add-destination, kind: text, label: Add destination}
+      - region: browse-path
+        kind: bar
+        in: [browsing]
+        children:
+          - region: full-tree
+            kind: action
+            label: Full Component Tree
+            on:
+              - {trigger: tap, action: set-state, state: tree}
+          - region: ancestor
+            kind: menu
+            items:
+              - {label: Go to Ancestor Group}
+      - region: components
+        kind: list
+        item:
+          kind: text
+          label: Picture · component name
+          to: inspector.component
+          on:
+            - {trigger: drag, action: set-state, state: confirming-move}
+        empty:
+          label: No components in this group.
+      - region: move-confirmation
+        kind: card
+        in: [confirming-move]
+        children:
+          - {region: move-question, kind: text, label: "Move “component” into “group”?"}
+          - region: cancel-move
+            kind: action
+            label: Cancel
+            on:
+              - {trigger: tap, action: set-state, state: tree}
+          - {region: move, kind: primary-action, label: Move}
+      - {region: parts-title, kind: header, label: Parts}
+      - region: parts
+        kind: list
+        item: {kind: text, label: Part name, to: inspector.part}
+      - {region: edges-title, kind: header, label: Edges}
+      - {region: search-edges, kind: field, label: Search Edges}
+      - region: edges
+        kind: list
+        item: {kind: text, label: From node → to node, to: inspector.edge}
+        empty:
+          label: No matching edges
+  inspector.clear-wrapping:
+    title: Clear Wrapping Settings?
+    area: inspector
+    purpose: Confirm turning wrapping off and clearing its saved settings. The change can be undone.
+    presentation: dialog
+    formFactors: [panel]
+    files:
+      macos: [Sources/Dust3DEditor/Views/ComponentWrappingControls.swift]
+    layout:
+      - {region: title, kind: header, label: "Clear Wrapping Settings?"}
+      - region: message
+        kind: text
+        label: This turns wrapping off and clears saved wrapping settings for the selected groups. You can undo this change.
+      - {region: clear, kind: primary-action, label: Clear Settings, to: inspector.component}
+      - region: cancel
+        kind: action
+        label: Cancel
+        on:
+          - {trigger: tap, action: dismiss}
+  inspector.component:
+    title: Component inspector
+    area: inspector
+    purpose: Name one component, choose how it combines, and set its color, texture, stitching and wrapping.
+    presentation: tab
+    formFactors: [inspector-scroll]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/ComponentInspector.swift
+        - Sources/Dust3DEditor/Views/ComponentColorControls.swift
+        - Sources/Dust3DEditor/Views/ComponentColorImageControls.swift
+        - Sources/Dust3DEditor/Views/ComponentEquipmentSlotControls.swift
+        - Sources/Dust3DEditor/Views/ComponentSmoothingControls.swift
+        - Sources/Dust3DEditor/Views/ComponentWrappingControls.swift
+        - Sources/Dust3DEditor/Views/ComponentWrapBindingControls.swift
+        - Sources/Dust3DEditor/Views/ComponentSurfaceControls.swift
+        - Sources/Dust3DEditor/Views/ComponentStitchingControls.swift
+        - Sources/Dust3DEditor/Views/ComponentOrderMenu.swift
+        - Sources/Dust3DEditor/Views/ComponentReparentControls.swift
+        - Sources/Dust3DEditor/Views/ComponentPartRoleControls.swift
+    layout:
+      - {region: common, widget: inspector-common}
+      - {region: delete, kind: action, label: Delete Component}
+      - {region: ungroup, kind: action, label: Ungroup Component}
+      - {region: move-to-parent, kind: action, label: Move to Parent…}
+      - region: parent-chooser
+        kind: section
+        label: Move to Parent
+        children:
+          - {region: search-parents, kind: field, label: Search parent groups}
+          - region: parents
+            kind: list
+            item: {kind: text, label: Parent group}
+            empty:
+              label: No matching eligible parents.
+          - {region: move, kind: primary-action, label: Move}
+      - {region: title, kind: header, label: Component inspector}
+      - region: name
+        widget: draft-field
+        set:
+          value: {label: Component name}
+      - {region: equipment, kind: field, label: Equipment Slot}
+      - {region: combine, kind: field, label: Combine mode}
+      - region: color
+        kind: section
+        label: Component color
+        children:
+          - region: color-value
+            widget: draft-field
+            set:
+              value: {label: "Hex color · #RRGGBB or #AARRGGBB"}
+          - {region: preview-color, kind: action, label: Preview Color Draft}
+          - {region: default-color, kind: action, label: Use Default Color}
+      - region: color-image
+        kind: section
+        label: Color image
+        children:
+          - {region: import-image, kind: action, label: Import Image…, to: files.import-texture}
+          - region: retained
+            kind: list
+            item: {kind: text, label: Retained image · Preview}
+            empty:
+              label: No retained images.
+          - {region: clear-image, kind: action, label: Clear Image Override}
+      - region: smoothing
+        widget: draft-field
+        set:
+          value: {label: Smoothing cutoff (°)}
+      - region: wrapping
+        kind: section
+        label: Wrapping
+        children:
+          - {region: wrap-mode, kind: field, label: "Wrapping mode · None, Skin, Cloth"}
+          - region: target-faces
+            widget: draft-field
+            set:
+              value: {label: Target Faces}
+          - {region: keep-children, kind: field, label: Keep children}
+          - {region: weights-from, kind: field, label: Weights From}
+          - {region: surface, kind: field, label: Surface finish · pattern and ink}
+          - region: clear-wrapping
+            kind: action
+            label: Turn Off and Clear Settings…
+            to: inspector.clear-wrapping
+      - region: stitching
+        kind: section
+        label: Stitching
+        children:
+          - {region: closed, kind: field, label: "Front, Back and Side closed"}
+          - region: segments
+            widget: draft-field
+            set:
+              value: {label: Target segments (0–100)}
+      - region: reorder
+        kind: menu
+        items:
+          - {label: Move Up}
+          - {label: Move Down}
+          - {label: Move to Top}
+          - {label: Move to Bottom}
+      - {region: linked-part, kind: action, label: Inspect Linked Part, to: inspector.part}
+  inspector.components:
+    title: Several components selected
+    area: inspector
+    purpose: Change shared settings of several components at once, as one undo step per change.
+    presentation: tab
+    formFactors: [inspector-scroll]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/NodeInspector.swift
+        - Sources/Dust3DEditor/Views/ComponentMeshSelectionControls.swift
+        - Sources/Dust3DEditor/Views/ComponentWrappingSelectionControls.swift
+        - Sources/Dust3DEditor/Views/ComponentWrappingMultiBindingControls.swift
+        - Sources/Dust3DEditor/Views/ComponentStitchingControls.swift
+        - Sources/Dust3DEditor/Views/ComponentPartRoleControls.swift
+        - Sources/Dust3DEditor/Views/ComponentColorControls.swift
+    layout:
+      - {region: common, widget: inspector-common}
+      - {region: delete, kind: action, label: Delete Components}
+      - {region: ungroup, kind: action, label: Ungroup Components}
+      - {region: move-to-parent, kind: action, label: Move to Parent…}
+      - region: place
+        kind: disclosure
+        label: Place Among Siblings
+        children:
+          - {region: sibling, kind: field, label: Sibling}
+      - region: stitching
+        kind: disclosure
+        label: Selected Group Stitching
+        children:
+          - {region: closed, kind: field, label: "Front, Back and Side closed"}
+          - region: segments
+            widget: draft-field
+            set:
+              value: {label: Target segments (0–100)}
+      - region: part-state
+        kind: menu
+        items:
+          - {label: Selected Part State}
+      - region: colors
+        kind: section
+        label: Selected Component Colors
+        children:
+          - {region: color, kind: field, label: "#RRGGBB or #AARRGGBB"}
+          - {region: apply-color, kind: primary-action, label: Apply Color}
+          - {region: clear-colors, kind: action, label: Clear Colors}
+      - region: mesh
+        kind: section
+        label: Selected component mesh settings
+        children:
+          - {region: combine, kind: field, label: Change Combine Mode…}
+          - region: cutoff
+            widget: draft-field
+            set:
+              value: {label: Cutoff (°)}
+          - {region: sharp, kind: action, label: Set Sharp (0°)}
+      - {region: roles, kind: field, label: Selected component part roles}
+      - region: wrapping
+        kind: section
+        label: Selected group wrapping
+        children:
+          - {region: wrap-mode, kind: field, label: Mode}
+          - {region: keep-children, kind: field, label: Keep children}
+          - {region: weights-from, kind: field, label: Weights From}
+          - {region: surface, kind: field, label: Surface finish · pattern and ink}
+          - region: clear-wrapping
+            kind: action
+            label: Turn Off and Clear Settings…
+            to: inspector.clear-wrapping
+  inspector.edge:
+    title: Edge inspector
+    area: inspector
+    purpose: Split, reverse, repair or delete one edge, and name the bone it belongs to.
+    presentation: tab
+    formFactors: [inspector-scroll]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/EdgeInspector.swift
+        - Sources/Dust3DEditor/Views/EdgeBoneBindingControls.swift
+        - Sources/Dust3DEditor/Views/ExactBoneNameField.swift
+    layout:
+      - {region: common, widget: inspector-common}
+      - {region: owner, widget: owning-part}
+      - {region: title, kind: header, label: Edge inspector}
+      - {region: direction, kind: text, label: Direction · from → to}
+      - {region: select-part, kind: action, label: Select Whole Part}
+      - {region: select-endpoints, kind: action, label: Select Endpoints}
+      - {region: select-bone-edges, kind: action, label: Select Bone Edges}
+      - {region: bone, kind: field, label: Bone name}
+      - region: bone-actions
+        kind: bar
+        children:
+          - {region: reset-bone, kind: action, label: Reset Draft}
+          - {region: apply-bone, kind: primary-action, label: Apply}
+      - {region: midpoint, kind: action, label: Insert Midpoint}
+      - {region: reverse, kind: action, label: Reverse Edge}
+      - {region: repair, kind: action, label: Repair Edge Directions}
+      - {region: delete, kind: action, label: Delete Edge}
+  inspector.empty:
+    title: Selection inspector, nothing selected
+    area: inspector
+    purpose: Tools that need no selection - placing nodes, the document origin, rig settings and pasting.
+    presentation: tab
+    formFactors: [inspector-scroll]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/NodeInspector.swift
+        - Sources/Dust3DEditor/Views/AddModeControls.swift
+        - Sources/Dust3DEditor/Views/OriginControls.swift
+        - Sources/Dust3DEditor/Commands/EditorClipboardCommands.swift
+    layout:
+      - {region: title, kind: header, label: Selection inspector}
+      - region: placement
+        kind: section
+        label: Place nodes
+        children:
+          - {region: add-mode, kind: action, label: Add Nodes with Pointer}
+          - {region: opposite-depth, kind: action, label: Opposite-Profile Depth}
+          - {region: preview-at-center, kind: action, label: Preview at Canvas Center}
+          - region: move-preview
+            kind: bar
+            children:
+              - {region: preview-left, kind: action, label: Left}
+              - {region: preview-right, kind: action, label: Right}
+              - {region: preview-up, kind: action, label: Up}
+              - {region: preview-down, kind: action, label: Down}
+          - region: size-preview
+            kind: bar
+            children:
+              - {region: smaller, kind: action, label: Smaller Preview}
+              - {region: larger, kind: action, label: Larger Preview}
+          - {region: place, kind: primary-action, label: Place Preview Node}
+          - {region: cancel-add, kind: action, label: Cancel Add Mode}
+      - region: origin
+        kind: disclosure
+        label: Document Origin
+        children:
+          - {region: origin-x, kind: field, label: Origin X}
+          - {region: origin-y, kind: field, label: Origin Y}
+          - {region: origin-z, kind: field, label: Origin Z}
+          - {region: reset-origin, kind: action, label: Reset Draft}
+          - {region: apply-origin, kind: action, label: Apply Origin}
+          - {region: center-origin, kind: action, label: Center Origin on Model}
+      - {region: rig, kind: action, label: Rig settings, to: rig.settings}
+      - region: clipboard
+        kind: menu
+        items:
+          - {label: Copy Nodes}
+          - {label: Cut Editable Nodes}
+          - {label: Paste Nodes}
+      - {region: guidance, kind: text, label: "Select a node, edge, part or component."}
+  inspector.graph:
+    title: Nodes and edges selected
+    area: inspector
+    purpose: Act on a mixed selection, where edge commands use the edges and transforms include their endpoints.
+    presentation: tab
+    formFactors: [inspector-scroll]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/GraphSelectionInspector.swift
+        - Sources/Dust3DEditor/Views/EdgeBoneBindingControls.swift
+        - Sources/Dust3DEditor/Views/GraphSelectionMenu.swift
+    layout:
+      - {region: common, widget: inspector-common}
+      - {region: owner, widget: owning-part}
+      - {region: title, kind: header, label: Graph selection}
+      - {region: count, kind: text, label: Node count · edge count}
+      - {region: bones, kind: field, label: Bone name for every selected edge}
+      - {region: midpoints, kind: action, label: Insert Midpoints on Selected Edges}
+      - {region: reverse, kind: action, label: Reverse Selected Edges}
+      - {region: transform, widget: transform-selection}
+      - {region: tools, widget: canvas-tools}
+      - {region: delete, kind: action, label: Delete Graph Selection}
+  inspector.node:
+    title: Node inspector
+    area: inspector
+    purpose: Move, size, connect or delete one node, and edit the part that owns it without leaving the canvas.
+    presentation: tab
+    formFactors: [inspector-scroll]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/NodeInspector.swift
+        - Sources/Dust3DEditor/Views/NodePropertyEditor.swift
+        - Sources/Dust3DEditor/Views/NodeDeformationControls.swift
+        - Sources/Dust3DEditor/Views/SelectableNodeIdentifier.swift
+        - Sources/Dust3DEditor/Views/NodeRadiusAdjustmentControls.swift
+        - Sources/Dust3DEditor/Views/CanvasRotationControls.swift
+        - Sources/Dust3DEditor/Views/EndpointBendControls.swift
+        - Sources/Dust3DEditor/Views/CanvasPrecisionControls.swift
+        - Sources/Dust3DEditor/Views/GraphColorizeControls.swift
+        - Sources/Dust3DEditor/Views/NodeReductionControls.swift
+        - Sources/Dust3DEditor/Views/DescendantRotationMenu.swift
+    layout:
+      - {region: common, widget: inspector-common}
+      - {region: owner, widget: owning-part}
+      - {region: node-title, kind: header, label: Node name}
+      - {region: select-part, kind: action, label: Select Whole Part}
+      - {region: geometry, kind: form, label: "X, Y, Z and Radius"}
+      - region: geometry-actions
+        kind: bar
+        children:
+          - {region: reset, kind: action, label: Reset}
+          - {region: apply, kind: primary-action, label: Apply}
+      - region: taper
+        kind: disclosure
+        label: Node taper
+        children:
+          - {region: taper-scales, kind: field, label: Cross-section scales at this node}
+      - {region: tools, widget: canvas-tools}
+      - region: bend
+        kind: disclosure
+        label: Bend Endpoint
+        children:
+          - {region: bend-target, kind: field, label: Target X or Z · Target Y}
+          - {region: apply-bend, kind: action, label: Apply Bend}
+      - {region: reduce, kind: action, label: Reduce Selected Nodes}
+      - region: descendants
+        kind: menu
+        items:
+          - {label: Rotate Around Selected Node}
+      - region: connect
+        kind: menu
+        items:
+          - {label: Connect to…}
+      - region: connections
+        kind: list
+        item:
+          kind: menu
+          items:
+            - {label: Reverse Direction}
+            - {label: Disconnect}
+      - {region: delete, kind: action, label: Delete Node}
+  inspector.nodes:
+    title: Several nodes selected
+    area: inspector
+    purpose: Move, scale, rotate, connect, reduce or color a group of nodes together.
+    presentation: tab
+    formFactors: [inspector-scroll]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/NodeInspector.swift
+        - Sources/Dust3DEditor/Views/SelectionTransformControls.swift
+        - Sources/Dust3DEditor/Views/NodeConnectionControls.swift
+        - Sources/Dust3DEditor/Views/NodeReductionControls.swift
+        - Sources/Dust3DEditor/Views/CanvasRotationMenuButtons.swift
+    layout:
+      - {region: common, widget: inspector-common}
+      - {region: owner, widget: owning-part}
+      - {region: transform, widget: transform-selection}
+      - {region: tools, widget: canvas-tools}
+      - {region: connect, kind: action, label: Connect Selected Nodes}
+      - {region: reduce, kind: action, label: Reduce Selected Nodes}
+  inspector.part:
+    title: Part inspector
+    area: inspector
+    purpose: Name a part, set what it does in the mesh, and shape its cross-section and material.
+    presentation: tab
+    formFactors: [inspector-scroll]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/PartInspector.swift
+        - Sources/Dust3DEditor/Views/PartTargetControls.swift
+        - Sources/Dust3DEditor/Views/PartLoopInteriorControls.swift
+        - Sources/Dust3DEditor/Views/CanvasPartIsolationControls.swift
+        - Sources/Dust3DEditor/Views/PartModifierControls.swift
+        - Sources/Dust3DEditor/Views/PartMirrorControls.swift
+        - Sources/Dust3DEditor/Views/PartDeformationControls.swift
+        - Sources/Dust3DEditor/Views/PartHollowControls.swift
+        - Sources/Dust3DEditor/Views/PartCutFaceControls.swift
+        - Sources/Dust3DEditor/Views/CutFacePresetIcon.swift
+        - Sources/Dust3DEditor/Views/PartProfileChooser.swift
+        - Sources/Dust3DEditor/Views/LinkedCutFacePreviewView.swift
+        - Sources/Dust3DEditor/Views/PartMaterialControls.swift
+    layout:
+      - {region: common, widget: inspector-common}
+      - {region: title, kind: header, label: Part inspector}
+      - {region: name, kind: field, label: Part name}
+      - region: name-actions
+        kind: bar
+        children:
+          - {region: reset-name, kind: action, label: Reset Name}
+          - {region: apply-name, kind: primary-action, label: Apply Name}
+      - {region: role, kind: field, label: Part role}
+      - {region: import-model, kind: action, label: Import GLB File…, to: files.import-model}
+      - {region: loop-interior, kind: action, label: Fill isolated loop interior}
+      - {region: visible, kind: action, label: Visible in canvas}
+      - {region: show-all, kind: action, label: Show All Parts in Canvas}
+      - {region: locked, kind: action, label: Locked}
+      - {region: disabled, kind: action, label: Disabled in mesh}
+      - {region: select-part, kind: action, label: Select Whole Part}
+      - {region: select-nodes, kind: action, label: Select Part Nodes}
+      - region: shape
+        kind: section
+        label: Shape modifiers
+        children:
+          - {region: subdivided, kind: action, label: Subdivided cross-section}
+          - {region: chamfered, kind: action, label: Chamfered cross-section}
+          - {region: rounded, kind: action, label: Rounded ends}
+          - {region: extra-rings, kind: action, label: Extra rings}
+          - {region: hard-joins, kind: action, label: Hard joins}
+      - {region: mirrored, kind: action, label: Mirrored}
+      - region: deformation
+        kind: section
+        label: Cross-section deformation
+        children:
+          - {region: unified, kind: field, label: Unified deformation}
+          - region: width-scale
+            widget: draft-field
+            set:
+              value: {label: Width scale}
+          - region: thickness-scale
+            widget: draft-field
+            set:
+              value: {label: Thickness scale}
+      - region: hollow
+        widget: draft-field
+        set:
+          value: {label: Hollow thickness}
+      - region: profile
+        kind: section
+        label: Cross-section profile
+        children:
+          - {region: preset, kind: field, label: Cut-face preset}
+          - {region: quick-rotation, kind: field, label: Quick rotation}
+          - region: rotation
+            widget: draft-field
+            set:
+              value: {label: Rotation (half-turns)}
+          - region: link-profile
+            kind: disclosure
+            label: Link profile…
+            children:
+              - {region: search-profiles, kind: field, label: Search profile parts}
+              - region: profiles
+                kind: list
+                item: {kind: text, label: Profile name · Preview · Choose}
+                empty:
+                  label: No matching profiles.
+      - region: material
+        kind: section
+        label: Material
+        children:
+          - region: metallic
+            widget: draft-field
+            set:
+              value: {label: Metallic}
+          - region: roughness
+            widget: draft-field
+            set:
+              value: {label: Roughness}
+          - region: glow
+            widget: draft-field
+            set:
+              value: {label: Glow}
+  reference.compose:
+    title: Compose Reference Image
+    area: reference
+    purpose: Crop a Front and a Side picture into one turnaround image for the canvas.
+    presentation: sheet
+    formFactors: [sheet]
+    states: [empty, composing, applying, error]
+    files:
+      macos: [Sources/Dust3DEditor/Views/ReferenceCompositionSheet.swift]
+    layout:
+      - {region: title, kind: header, label: Compose Reference Image}
+      - region: guidance
+        kind: text
+        label: Crop Front and Side sources into one turnaround image.
+      - region: source-actions
+        kind: bar
+        children:
+          - {region: swap, kind: action, label: Swap Front and Side}
+          - {region: use-existing, kind: action, label: Use Existing Image as Front}
+      - region: sources
+        kind: row
+        children:
+          - region: front
+            kind: card
+            children:
+              - region: import-front
+                kind: action
+                label: Import Front…
+                to: reference.import-source
+                params:
+                  side: front
+              - region: remove-front
+                kind: action
+                label: Remove
+                in:
+                  - composing
+                  - applying
+                  - error
+              - region: front-tool
+                kind: tabs
+                in: [composing, applying, error]
+                items:
+                  - {label: Draw}
+                  - {label: Adjust}
+              - {region: front-crop, kind: media, label: Front crop preview}
+              - region: front-full
+                kind: action
+                label: Use Full Image
+                in:
+                  - composing
+                  - applying
+                  - error
+          - region: side
+            kind: card
+            children:
+              - region: import-side
+                kind: action
+                label: Import Side…
+                to: reference.import-source
+                params:
+                  side: side
+              - {region: remove-side, kind: action, label: Remove, in: [composing, applying, error]}
+              - region: side-tool
+                kind: tabs
+                in: [composing, applying, error]
+                items:
+                  - {label: Draw}
+                  - {label: Adjust}
+              - {region: side-crop, kind: media, label: Side crop preview}
+              - region: side-full
+                kind: action
+                label: Use Full Image
+                in:
+                  - composing
+                  - applying
+                  - error
+          - region: composed
+            kind: card
+            children:
+              - {region: composed-title, kind: header, label: Composed preview}
+              - {region: composed-image, kind: media, label: Composed turnaround image}
+      - {region: error-message, kind: banner, label: Error message, in: [error]}
+      - {region: set-origin, kind: action, label: Set document origin to profile centers}
+      - region: actions
+        kind: footer
+        children:
+          - {region: undo-note, kind: text, label: Apply replaces canvas.png in one undo step.}
+          - region: cancel
+            kind: action
+            label: Cancel
+            on:
+              - {trigger: tap, action: dismiss}
+          - {region: apply, kind: primary-action, label: Apply, to: editor.main}
+  reference.controls:
+    title: Reference image controls
+    area: reference
+    purpose: Show, fade, import or drop the turnaround image that sits behind the canvas.
+    presentation: tab
+    formFactors: [pane]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/ReferenceImageControls.swift
+        - Sources/Dust3DEditor/Commands/EditorReferenceImageCommands.swift
+    layout:
+      - region: menu
+        kind: menu
+        items:
+          - {label: Compose Reference Image…, to: reference.compose}
+          - {label: Import Reference Image…, to: reference.import}
+          - {label: Clear Reference Artwork}
+          - {label: Remove Reference Image}
+      - {region: show, kind: action, label: Show}
+      - {region: opacity, kind: field, label: Opacity}
+      - region: drop
+        kind: banner
+        label: Drop Front or Front + Side images
+        to: reference.compose
+      - {region: loading, kind: text, label: Loading reference image…}
+  reference.import:
+    title: Choose a reference image
+    area: reference
+    purpose: Pick a PNG, JPEG, BMP, GIF or TIFF with the macOS open panel.
+    presentation: dialog
+    formFactors: [panel]
+    files:
+      macos: [Sources/Dust3DEditor/Views/ReferenceImageControls.swift]
+    layout:
+      - region: files
+        kind: list
+        item: {kind: text, label: Image file}
+      - region: cancel
+        kind: action
+        label: Cancel
+        on:
+          - {trigger: tap, action: dismiss}
+      - {region: open, kind: primary-action, label: Open, to: editor.main}
+  reference.import-source:
+    title: Choose a Front or Side picture
+    area: reference
+    purpose: Pick the picture for one side of the composed reference with the macOS open panel.
+    presentation: dialog
+    formFactors: [panel]
+    files:
+      macos: [Sources/Dust3DEditor/Views/ReferenceCompositionSheet.swift]
+    layout:
+      - region: files
+        kind: list
+        item: {kind: text, label: Image file}
+      - region: cancel
+        kind: action
+        label: Cancel
+        on:
+          - {trigger: tap, action: dismiss}
+      - region: open
+        kind: primary-action
+        label: Open
+        on:
+          - {trigger: tap, action: navigate, to: reference.compose, state: composing}
+  rig.generated-rest:
+    title: Generated rest preview
+    area: rig
+    purpose: See the skeleton and weights generated from the assigned bones. Nothing here edits the document.
+    presentation: tab
+    formFactors: [pane]
+    states: [ready, generating, failed]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/GeneratedRigPreview.swift
+        - Sources/Dust3DEditor/Views/GeneratedRigHierarchyView.swift
+    layout:
+      - {region: title, kind: header, label: Generated rest preview}
+      - region: layers
+        kind: bar
+        children:
+          - {region: model, kind: action, label: Model}
+          - {region: bones, kind: action, label: Bones}
+          - {region: weights, kind: action, label: Weights}
+          - region: view
+            kind: menu
+            items:
+              - {label: Rotate}
+              - {label: Pan}
+              - {label: Zoom}
+              - {label: Fit Model}
+      - {region: generating, kind: text, label: Generating rest preview…, in: [generating]}
+      - {region: failure, kind: banner, label: Generation failure, in: [failed]}
+      - region: retry
+        kind: action
+        label: Retry Generation
+        in: [failed]
+        on:
+          - {trigger: tap, action: set-state, state: generating}
+      - {region: joint, kind: field, label: Weight highlight, in: [ready]}
+      - region: hierarchy
+        kind: disclosure
+        label: Generated joint hierarchy
+        in: [ready]
+        children:
+          - region: joints
+            kind: list
+            item: {kind: text, label: Joint name}
+          - {region: reveal, kind: action, label: Reveal Selected Joint}
+      - {region: viewport, kind: media, label: Generated rest preview, in: [ready]}
+      - region: joint-properties
+        kind: text
+        label: "Parent, head, tail, length and weight range"
+        in:
+          - ready
+  rig.settings:
+    title: Rig settings
+    area: rig
+    purpose: Choose a rig template and say which edges drive which of its bones.
+    presentation: tab
+    formFactors: [inspector-scroll]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/RigSettingsControls.swift
+        - Sources/Dust3DEditor/Views/RigTemplateBoneBrowser.swift
+        - Sources/Dust3DEditor/Views/RigTemplateDiagram.swift
+        - Sources/Dust3DEditor/Views/RigTemplatePreview.swift
+        - Sources/Dust3DEditor/Views/RigTemplatePreviewPalette.swift
+        - Sources/Dust3DEditor/Views/BoneAssignmentProgressControls.swift
+    layout:
+      - {region: title, kind: header, label: Rig settings}
+      - {region: template, kind: field, label: Rig template}
+      - region: progress
+        kind: section
+        children:
+          - {region: assigned, kind: text, label: Assigned edges of total edges}
+          - {region: select-unassigned, kind: action, label: Select Unassigned Edges}
+      - {region: bones-title, kind: header, label: Template bones}
+      - region: bones
+        kind: list
+        item: {kind: text, label: Bone name · assigned edges}
+      - region: diagram-view
+        kind: tabs
+        items:
+          - {label: Front}
+          - {label: Side}
+          - {label: Orbit}
+      - {region: diagram, kind: media, label: Rig template diagram}
+      - region: rotate-template
+        kind: menu
+        items:
+          - {label: Rotate Left}
+          - {label: Rotate Right}
+          - {label: Rotate Up}
+          - {label: Rotate Down}
+          - {label: Reset Orbit}
+      - {region: assign, kind: primary-action, label: Assign bone to Selected Edges}
+      - {region: select-bone-edges, kind: action, label: Select Bone Edges}
+      - {region: clear-bone, kind: action, label: Clear Bone Assignments}
+      - {region: clear-chain, kind: action, label: Clear Bone Chain Assignments}
+      - region: template-preview
+        kind: section
+        label: Template preview
+        children:
+          - {region: template-viewport, kind: media, label: Template preview}
+          - region: template-view
+            kind: menu
+            items:
+              - {label: Rotate}
+              - {label: Pan}
+              - {label: Zoom}
+              - {label: Fit Template}
+      - {region: eyelids, kind: action, label: Head bone has eyelids}
+      - {region: generated, kind: action, label: Generated rest preview, to: rig.generated-rest}
+  animation.edit:
+    title: Animation draft
+    area: animation
+    purpose: Set the type and parameters of a new or stored animation before anything is saved.
+    presentation: tab
+    formFactors: [inspector]
+    states: [new, type, parameters]
+    files:
+      macos: [Sources/Dust3DEditor/Views/AnimationAuthoringControls.swift]
+    layout:
+      - {region: new-title, kind: header, label: New animation, in: [new]}
+      - {region: type-title, kind: header, label: Type for animation, in: [type]}
+      - {region: parameters-title, kind: header, label: Parameters for animation, in: [parameters]}
+      - {region: name, kind: field, label: Animation name, in: [new]}
+      - {region: stored-type, kind: field, label: Stored type, in: [new, type]}
+      - {region: duration, kind: text, label: Declared duration, in: [new, type]}
+      - {region: timing, kind: field, label: Parameter value, in: [parameters]}
+      - {region: use-default, kind: action, label: Default, in: [parameters]}
+      - {region: surface, kind: field, label: Surface material, in: [parameters]}
+      - {region: retry, kind: action, label: Retry Definitions}
+      - region: actions
+        kind: bar
+        children:
+          - region: cancel
+            kind: action
+            label: Cancel
+            on:
+              - {trigger: tap, action: back}
+          - region: commit
+            kind: primary-action
+            label: Create or Apply
+            on:
+              - {trigger: tap, action: navigate, to: animation.list, state: selected}
+  animation.list:
+    title: Animations inspector
+    area: animation
+    purpose: Keep the document's animations, play one on the generated rig, and export it.
+    presentation: tab
+    formFactors: [inspector-scroll]
+    states: [empty, selected, renaming, unavailable]
+    files:
+      macos:
+        - Sources/Dust3DEditor/Views/AnimationPanel.swift
+        - Sources/Dust3DEditor/Views/AnimationNameField.swift
+        - Sources/Dust3DEditor/Views/ExperimentalAnimationPlaybackView.swift
+        - Sources/Dust3DEditor/Views/CombinedFishIdleExportControls.swift
+    layout:
+      - region: heading
+        kind: bar
+        children:
+          - {region: title, kind: header, label: Animations}
+          - {region: refresh, kind: action, label: Refresh}
+      - {region: unavailable, kind: banner, label: Animation details unavailable, in: [unavailable]}
+      - {region: no-animations, kind: text, label: No stored animations, in: [empty]}
+      - region: animations
+        kind: list
+        in: [selected, renaming]
+        item: {kind: text, label: Animation name · type}
+      - region: manage
+        kind: bar
+        in: [selected]
+        children:
+          - region: rename
+            kind: action
+            label: Rename
+            on:
+              - {trigger: tap, action: set-state, state: renaming}
+          - region: duplicate
+            kind: action
+            label: Duplicate
+            on:
+              - {trigger: tap, action: set-state, state: renaming}
+          - {region: delete, kind: action, label: Delete Animation}
+      - {region: details, kind: text, label: Stored type and parameters, in: [selected]}
+      - region: name-editor
+        kind: section
+        in: [renaming]
+        children:
+          - {region: name, kind: field, label: Animation name}
+          - {region: cancel-name, kind: action, label: Cancel}
+          - {region: apply-name, kind: primary-action, label: Apply Name}
+      - region: new
+        kind: action
+        label: New Animation
+        in: [empty, selected]
+        on:
+          - {trigger: tap, action: navigate, to: animation.edit, state: new}
+      - region: change-type
+        kind: action
+        label: Change Type
+        in: [selected]
+        on:
+          - {trigger: tap, action: navigate, to: animation.edit, state: type}
+      - region: parameters
+        kind: action
+        label: Parameters
+        in: [selected]
+        on:
+          - {trigger: tap, action: navigate, to: animation.edit, state: parameters}
+      - region: playback
+        kind: section
+        label: Animation Preview
+        in: [selected]
+        children:
+          - {region: animation-viewport, kind: media, label: Animation preview}
+          - region: layers
+            kind: wrap
+            children:
+              - {region: show-model, kind: action, label: Model}
+              - {region: show-bones, kind: action, label: Bones}
+              - {region: show-weights, kind: action, label: Weights}
+              - {region: show-wireframe, kind: action, label: Wireframe}
+          - {region: highlighted-bone, kind: field, label: Highlighted bone}
+          - {region: sound, kind: action, label: Play Sound}
+          - {region: export-wav, kind: action, label: Export WAV…, to: files.export}
+          - {region: play, kind: primary-action, label: Play}
+          - {region: frame, kind: field, label: Animation frame}
+      - region: combined-export
+        kind: section
+        children:
+          - region: export-glb
+            kind: action
+            label: Export Animated GLB and WAVs…
+            to: files.export
+            params:
+              format: glb
+          - region: export-fbx
+            kind: action
+            label: Export Animated FBX and WAVs…
+            to: files.export
+            params:
+              format: fbx
+          - region: saved-files
+            kind: disclosure
+            label: Saved Files
+            children:
+              - {region: saved-names, kind: text, label: File names}
+  files.export:
+    title: Choose an export destination
+    area: files
+    purpose: Name the exported model, sound or animation files. The document itself does not change.
+    presentation: sheet
+    formFactors: [panel]
+    files:
+      macos: [Sources/Dust3DEditor/Views/EditorExportWindowAnchor.swift]
+    layout:
+      - {region: name, kind: field, label: Export As}
+      - {region: where, kind: field, label: Where}
+      - region: cancel
+        kind: action
+        label: Cancel
+        on:
+          - {trigger: tap, action: dismiss}
+      - region: export
+        kind: primary-action
+        label: Export
+        on:
+          - {trigger: tap, action: navigate, to: editor.main, state: exporting}
+  files.import-model:
+    title: Choose a GLB model
+    area: files
+    purpose: Pick a GLB file to show in place of a part's tube.
+    presentation: dialog
+    formFactors: [panel]
+    files:
+      macos: [Sources/Dust3DEditor/Views/PartModelPicker.swift]
+    layout:
+      - region: files
+        kind: list
+        item: {kind: text, label: GLB file}
+      - region: cancel
+        kind: action
+        label: Cancel
+        on:
+          - {trigger: tap, action: dismiss}
+      - {region: open, kind: primary-action, label: Open, to: inspector.part}
+  files.import-texture:
+    title: Choose a component color image
+    area: files
+    purpose: Pick the image that colors a component's surface.
+    presentation: dialog
+    formFactors: [panel]
+    files:
+      macos: [Sources/Dust3DEditor/Views/ComponentColorImagePicker.swift]
+    layout:
+      - region: files
+        kind: list
+        item: {kind: text, label: Image file}
+      - region: cancel
+        kind: action
+        label: Cancel
+        on:
+          - {trigger: tap, action: dismiss}
+      - {region: open, kind: primary-action, label: Open, to: inspector.component}
+  files.open:
+    title: Open a document
+    area: files
+    purpose: Choose a .ds3 document with the macOS open panel. Each opens in its own editor window.
+    presentation: dialog
+    formFactors: [panel]
+    files:
+      macos: [Sources/Dust3DEditor/App/Dust3DEditorApp.swift]
+    layout:
+      - region: documents
+        kind: list
+        item: {kind: text, label: Dust3D document (.ds3)}
+      - region: cancel
+        kind: action
+        label: Cancel
+        on:
+          - {trigger: tap, action: dismiss}
+      - {region: open, kind: primary-action, label: Open, to: editor.main}
+  files.paste-xml:
+    title: Choose a Dust3D XML file
+    area: files
+    purpose: Pick node data exported by the original Dust3D and paste it into the document.
+    presentation: dialog
+    formFactors: [panel]
+    files:
+      macos: [Sources/Dust3DEditor/Views/QtXMLFilePicker.swift]
+    layout:
+      - region: files
+        kind: list
+        item: {kind: text, label: XML file}
+      - region: cancel
+        kind: action
+        label: Cancel
+        on:
+          - {trigger: tap, action: dismiss}
+      - {region: open, kind: primary-action, label: Open, to: editor.main}
+  files.save:
+    title: Save a document
+    area: files
+    purpose: Name a new .ds3 document and choose its folder. Later saves write without asking.
+    presentation: sheet
+    formFactors: [panel]
+    files:
+      macos: [Sources/Dust3DEditor/App/Dust3DEditorApp.swift]
+    layout:
+      - {region: name, kind: field, label: Save As}
+      - {region: where, kind: field, label: Where}
+      - region: cancel
+        kind: action
+        label: Cancel
+        on:
+          - {trigger: tap, action: dismiss}
+      - {region: save, kind: primary-action, label: Save, to: editor.main}
+  replay.main:
+    title: Replay Steps
+    area: replay
+    purpose: Watch the document rebuilt one step at a time, and open any step as a new document.
+    presentation: window
+    formFactors: [tool-window]
+    states: [ready, playing, complete, empty, unavailable]
+    files:
+      macos: [Sources/Dust3DEditor/Views/WorkflowReplayView.swift]
+    layout:
+      - region: view
+        kind: tabs
+        in: [ready, playing, complete]
+        items:
+          - {label: Front}
+          - {label: Side}
+          - {label: 3D}
+      - {region: stage, kind: media, label: The model at this step, in: [ready, playing, complete]}
+      - {region: step, kind: text, label: Step number · what it did, in: [ready, playing, complete]}
+      - region: transport
+        kind: bar
+        in: [ready, playing, complete]
+        children:
+          - region: reset
+            kind: action
+            label: Reset
+            in: [playing, complete]
+            on:
+              - {trigger: tap, action: set-state, state: ready}
+          - region: play
+            kind: primary-action
+            label: Play
+            on:
+              - {trigger: tap, action: set-state, state: playing}
+          - {region: previous, kind: action, label: Previous Step · ⌥←}
+          - {region: next, kind: action, label: Next Step · ⌥→}
+      - region: open-step
+        kind: action
+        label: Open Step as New Document
+        to: editor.main
+        in:
+          - ready
+          - playing
+          - complete
+      - {region: speed, kind: field, label: Playback Speed, in: [ready, playing, complete]}
+      - {region: no-steps, kind: text, label: No Replay Steps, in: [empty]}
+      - {region: replay-failure, kind: text, label: Replay Unavailable, in: [unavailable]}
+  support.about:
+    title: About
+    area: support
+    purpose: Show the version, license and credits, including the original Dust3D project, in the macOS panel.
+    presentation: window
+    formFactors: [panel]
+    files:
+      macos: [Sources/Dust3DRendering/ApplicationAboutPanel.swift]
+    layout:
+      - {region: icon, kind: media, label: App icon}
+      - {region: name, kind: header, label: App name · version}
+      - region: credits
+        kind: scroll
+        children:
+          - region: credit-text
+            kind: text
+            label: "License, authors, contributors, supporters and third-party notices"
+      - {region: copyright, kind: text, label: Copyright}
+  support.build-diagnostics:
+    title: Build Diagnostics
+    area: support
+    purpose: Read which source and engine revisions the running app was built from.
+    presentation: window
+    formFactors: [tool-window]
+    files:
+      macos: [Sources/Dust3DRendering/BuildDiagnosticsView.swift]
+    layout:
+      - {region: app-name, kind: header, label: App name}
+      - {region: status, kind: text, label: Identity status}
+      - region: identity
+        kind: list
+        item: {kind: text, label: Label · value}
+      - {region: note, kind: text, label: Identity is retained from the loaded executable.}
+  support.save-log:
+    title: Save the session log
+    area: support
+    purpose: Choose where the plain-text log goes. A failed save says why.
+    presentation: sheet
+    formFactors: [panel]
+    states: [choosing, failed]
+    files:
+      macos: [Sources/Dust3DEditor/Views/EditorSessionDiagnosticsView.swift]
+    layout:
+      - {region: name, kind: field, label: Mote3D Session Log, in: [choosing]}
+      - region: cancel
+        kind: action
+        label: Cancel
+        in: [choosing]
+        on:
+          - {trigger: tap, action: dismiss}
+      - {region: save, kind: primary-action, label: Save, to: support.session-log, in: [choosing]}
+      - {region: failure-title, kind: header, label: Could Not Save Session Log, in: [failed]}
+      - {region: failure-cause, kind: text, label: The cause macOS reported, in: [failed]}
+      - region: ok
+        kind: action
+        label: OK
+        in: [failed]
+        on:
+          - {trigger: tap, action: dismiss}
+  support.session-log:
+    title: Session Log
+    area: support
+    purpose: Review recent editor outcomes and save them for a bug report, without document contents or paths.
+    presentation: window
+    formFactors: [tool-window]
+    files:
+      macos: [Sources/Dust3DEditor/Views/EditorSessionDiagnosticsView.swift]
+    layout:
+      - region: events
+        kind: list
+        item: {kind: text, label: Event · date and time}
+        empty:
+          label: No Session Events
+      - region: privacy
+        kind: text
+        label: Only recent editor outcomes are included. Document contents and paths are excluded.
+      - region: actions
+        kind: footer
+        children:
+          - {region: clear, kind: action, label: Clear Log}
+          - {region: save, kind: action, label: Save Log…, to: support.save-log}
+  support.shortcuts:
+    title: Keyboard Shortcuts
+    area: support
+    purpose: Find a shortcut by action, key or the place it works.
+    presentation: window
+    formFactors: [tool-window]
+    files:
+      macos: [Sources/Dust3DEditor/Views/KeyboardShortcutHelpView.swift]
+    layout:
+      - {region: search, kind: field, label: Search shortcuts}
+      - region: shortcuts
+        kind: list
+        item: {kind: text, label: Action · keys · where it works}
+  viewer.main:
+    title: Viewer window
+    area: viewer
+    purpose: Open a .ds3 model to look at it. Mote3D Viewer never changes the file.
+    presentation: root
+    formFactors: [viewer-window]
+    states: [empty, opening, loaded, updating-materials, error]
+    files:
+      macos:
+        - Sources/Dust3DViewer/Views/ContentView.swift
+        - Sources/Dust3DViewer/App/Dust3DViewerApp.swift
+        - Sources/Dust3DRendering/MeshViewport.swift
+    layout:
+      - region: toolbar
+        kind: bar
+        children:
+          - {region: open, kind: action, label: Open, to: viewer.open}
+          - {region: model-colors, kind: action, label: Model Colors}
+          - {region: wireframe, kind: action, label: Wireframe}
+          - {region: fit, kind: action, label: Fit Model}
+      - region: error-strip
+        kind: bar
+        in: [error]
+        children:
+          - {region: error-message, kind: text, label: Error message}
+          - {region: try-again, kind: action, label: Try Again}
+          - {region: retry-preview, kind: action, label: Retry Preview}
+          - {region: dismiss, kind: action, label: Dismiss}
+      - region: welcome
+        kind: section
+        in: [empty]
+        children:
+          - {region: welcome-title, kind: header, label: Open a .ds3 model}
+          - region: welcome-text
+            kind: text
+            label: Choose or drop a .ds3 document to generate and inspect its mesh.
+          - {region: open-document, kind: primary-action, label: Open .ds3…, to: viewer.open}
+      - region: loading
+        kind: card
+        in: [opening]
+        children:
+          - {region: generating, kind: text, label: Generating mesh…}
+          - region: cancel-opening
+            kind: action
+            label: Cancel Opening
+            on:
+              - {trigger: tap, action: set-state, state: empty}
+      - region: viewport
+        kind: media
+        label: 3D mesh preview
+        in:
+          - loaded
+          - updating-materials
+          - error
+      - region: material-strip
+        kind: bar
+        in: [updating-materials]
+        children:
+          - {region: updating, kind: text, label: Updating materials…}
+          - {region: cancel-materials, kind: action, label: Cancel Material Update}
+      - region: footer
+        kind: footer
+        children:
+          - region: stats
+            kind: text
+            label: Part · node · triangle counts
+            in:
+              - loaded
+              - updating-materials
+              - error
+          - {region: hints, kind: text, label: Drag to orbit · Shift-drag to pan · Scroll to zoom}
+  viewer.menu-bar:
+    title: Mote3D Viewer menu bar
+    area: viewer
+    purpose: Every viewer command, with keyboard control of the camera.
+    presentation: root
+    formFactors: [menu-bar]
+    files:
+      macos:
+        - Sources/Dust3DViewer/App/Dust3DViewerApp.swift
+        - Sources/Dust3DRendering/ApplicationHelpLink.swift
+    layout:
+      - region: menus
+        kind: row
+        children:
+          - region: app
+            kind: section
+            label: Mote3D Viewer
+            children:
+              - region: app-items
+                kind: nav
+                items:
+                  - {label: About Mote3D Viewer, to: support.about}
+          - region: file
+            kind: section
+            label: File
+            children:
+              - region: file-items
+                kind: nav
+                items:
+                  - {label: Open…, to: viewer.open}
+                  - {label: Cancel Current Operation}
+          - region: view
+            kind: section
+            label: View
+            children:
+              - region: view-items
+                kind: nav
+                items:
+                  - {label: Retry Preview}
+                  - {label: Retry Materials}
+                  - {label: Wireframe}
+                  - {label: Model Colors}
+                  - {label: Automatic Rotation}
+                  - {label: Fit Model}
+                  - {label: Orbit}
+                  - {label: Pan}
+                  - {label: Focus 3D Preview, to: viewer.main}
+          - region: help
+            kind: section
+            label: Help
+            children:
+              - region: help-items
+                kind: nav
+                items:
+                  - {label: Build Diagnostics, to: support.build-diagnostics}
+                  - {label: Project on GitHub}
+                  - {label: Report an Issue}
+                  - {label: Original Dust3D Website}
+                  - {label: Original Dust3D Acknowledgements}
+                  - {label: Support the Original Dust3D}
+  viewer.open:
+    title: Open a model to view
+    area: viewer
+    purpose: Choose a .ds3 document with the macOS open panel.
+    presentation: dialog
+    formFactors: [panel]
+    files:
+      macos: [Sources/Dust3DViewer/Views/ContentView.swift]
+    layout:
+      - region: documents
+        kind: list
+        item: {kind: text, label: Dust3D document (.ds3)}
+      - region: cancel
+        kind: action
+        label: Cancel
+        on:
+          - {trigger: tap, action: dismiss}
+      - region: open
+        kind: primary-action
+        label: Open
+        on:
+          - {trigger: tap, action: navigate, to: viewer.main, state: opening}
+  quicklook.preview:
+    title: Quick Look preview
+    area: quicklook
+    purpose: Inspect a .ds3 file from Finder without opening an app.
+    presentation: root
+    formFactors: [tool-window]
+    states: [loaded, no-mesh, unavailable]
+    files:
+      macos:
+        - Sources/Dust3DRendering/FilePreviewView.swift
+        - Sources/Dust3DQuickLookExtension/PreviewViewController.swift
+    layout:
+      - {region: viewport, kind: media, label: Read-only 3D object preview, in: [loaded]}
+      - {region: no-mesh, kind: text, label: No visible mesh, in: [no-mesh]}
+      - {region: unavailable, kind: text, label: Preview unavailable, in: [unavailable]}
+      - {region: diagnostics, kind: text, label: Material notices, in: [loaded]}
+      - region: controls
+        kind: footer
+        children:
+          - {region: wireframe, kind: action, label: Wireframe}
+          - {region: focus, kind: action, label: Focus Object}
+          - {region: zoom-out, kind: action, label: Zoom Out}
+          - {region: zoom-in, kind: action, label: Zoom In}
+          - {region: fit, kind: action, label: Fit}
+          - {region: triangles, kind: text, label: Triangle count, in: [loaded]}
+widgets:
+  inspector-common:
+    title: Inspector tools
+    purpose: The sections above every selection - placing nodes, the document origin, rig settings and the clipboard.
+    layout:
+      - region: common
+        kind: section
+        children:
+          - {region: add-mode, kind: action, label: Add Nodes with Pointer}
+          - {region: origin, kind: action, label: Document Origin}
+          - {region: rig, kind: action, label: Rig settings, to: rig.settings}
+          - region: clipboard
+            kind: menu
+            items:
+              - {label: Copy Nodes}
+              - {label: Cut Editable Nodes}
+              - {label: Paste Nodes}
+  owning-part:
+    title: Owning part settings
+    purpose: Collapsed sections that edit the part and component owning a canvas selection.
+    layout:
+      - region: owner
+        kind: accordion
+        children:
+          - {region: role, kind: text, label: Owning Part Role}
+          - {region: shape, kind: text, label: Owning Part Shape}
+          - {region: loop, kind: text, label: Owning Stitching Loop}
+          - {region: equipment, kind: text, label: Owning Component Equipment}
+          - {region: cross-section, kind: text, label: Owning Part Cross-section}
+          - {region: mirror, kind: text, label: Owning Part Mirror}
+          - {region: material, kind: text, label: Owning Part Material}
+          - {region: mesh, kind: text, label: Owning Component Mesh Settings}
+          - {region: texture, kind: text, label: Owning Component Texture Image}
+          - {region: colors, kind: text, label: Owning Component Colors}
+  canvas-tools:
+    title: Canvas selection tools
+    purpose: Radius, rotation, nudging and color for whatever is selected on the canvas.
+    layout:
+      - region: tools
+        kind: section
+        children:
+          - {region: smaller, kind: action, label: Decrease Radius}
+          - {region: larger, kind: action, label: Increase Radius}
+          - {region: rotate-back, kind: action, label: Rotate −1°}
+          - {region: rotate-forward, kind: action, label: Rotate +1°}
+          - {region: angle, kind: field, label: Angle (°)}
+          - {region: nudge, kind: text, label: Nudge and Spacing}
+          - {region: auto-color, kind: action, label: Auto Color}
+          - {region: clear-colors, kind: action, label: Clear Part Colors}
+  transform-selection:
+    title: Transform selection
+    purpose: Move by exact distances or scale around the selection center.
+    layout:
+      - region: transform
+        kind: section
+        children:
+          - {region: deltas, kind: field, label: "Δ X, Δ Y and Δ Z"}
+          - {region: move, kind: action, label: Move Selection}
+          - {region: factors, kind: field, label: Positions × and Radii ×}
+          - {region: scale, kind: action, label: Scale Selection}
+          - region: turn
+            kind: menu
+            items:
+              - {label: Rotate +90°}
+              - {label: Rotate −90°}
+  draft-field:
+    title: Draft field
+    purpose: A value typed as a draft. Apply or Return saves it as one undo step; Reset Draft discards it.
+    layout:
+      - region: draft
+        kind: bar
+        children:
+          - {region: value, kind: field, label: Value}
+          - {region: reset, kind: action, label: Reset Draft}
+          - {region: apply, kind: action, label: Apply}
+unmapped:
+  - path: Sources/Dust3DEditor/Commands/EditorInspectorNavigation.swift
+    reason: "Routes menu commands to the inspector sections of editor.main; draws nothing."
+  - path: Sources/Dust3DEditor/Commands/EditorPreviewCameraActions.swift
+    reason: "Camera actions behind the Preview Camera items in editor.menu-bar; draws nothing."
+  - path: Sources/Dust3DEditor/Commands/EditorPreviewDisplayActions.swift
+    reason: "Wireframe and Model Colors actions behind editor.menu-bar and editor.main; draws nothing."
+  - path: Sources/Dust3DEditor/Commands/EditorRestPreviewActions.swift
+    reason: "Generated Rest actions behind editor.menu-bar and rig.generated-rest; draws nothing."
+  - path: Sources/Dust3DEditor/Commands/RigAssignmentCommand.swift
+    reason: "The Assign Selected Edges to Bone action in editor.menu-bar and rig.settings; draws nothing."
+  - path: Sources/Dust3DEditor/Views/CanvasAddModeKey.swift
+    reason: "Add and Select key handling for the canvas in editor.main; draws nothing."
+  - path: Sources/Dust3DEditor/Views/CanvasCameraPointerView.swift
+    reason: "Sends camera gestures on the canvas in editor.main to the preview; draws nothing."
+  - path: Sources/Dust3DEditor/Views/CanvasContextClick.swift
+    reason: "Tells a context click from a primary click on the canvas in editor.main; draws nothing."
+  - path: Sources/Dust3DEditor/Views/CanvasLassoFeedback.swift
+    reason: "Works out what the lasso on the canvas in editor.main would select; NodeCanvas draws it."
+  - path: Sources/Dust3DEditor/Views/CanvasPointerActivity.swift
+    reason: "Pointer state for the canvas in editor.main; draws nothing."
+  - path: Sources/Dust3DEditor/Views/CanvasPointerSurface.swift
+    reason: "AppKit pointer and key input for the canvas in editor.main; draws only its focus ring."
+  - path: Sources/Dust3DEditor/Views/CanvasPrecisionInput.swift
+    reason: "Nudge, rotate and delete keys for the canvas in editor.main; draws nothing."
+  - path: Sources/Dust3DEditor/Views/CanvasPreviewDrag.swift
+    reason: "Keeps a camera drag on the canvas in editor.main from editing nodes; draws nothing."
+  - path: Sources/Dust3DEditor/Views/CanvasProfileActivationSurface.swift
+    reason: "The click that activates the other profile in editor.main side by side; draws nothing."
+  - path: Sources/Dust3DEditor/Views/CanvasProfileSwitchKey.swift
+    reason: "The E key for the canvas in editor.main; draws nothing."
+  - path: Sources/Dust3DEditor/Views/CanvasRadiusKey.swift
+    reason: "The - and = keys for the canvas in editor.main; draws nothing."
+  - path: Sources/Dust3DEditor/Views/ComponentGroupBrowse.swift
+    reason: "The rows and path of a browsed group in editor.sidebar; draws nothing."
+  - path: Sources/Dust3DEditor/Views/ComponentSidebarDisclosure.swift
+    reason: "Which groups are collapsed in editor.sidebar; draws nothing."
+  - path: Sources/Dust3DEditor/Views/ComponentStitchingOrder.swift
+    reason: "Stitching line numbers shown in editor.sidebar; draws nothing."
+  - path: Sources/Dust3DEditor/Views/CurrentSubmit.swift
+    reason: "Return key handling for the draft fields in the inspectors; draws nothing."
+  - path: Sources/Dust3DEditor/Views/DocumentColorPresentation.swift
+    reason: "Converts stored colors for the color fields in inspector.component; draws nothing."
+  - path: Sources/Dust3DEditor/Views/GraphColorizeActions.swift
+    reason: "Color actions behind the canvas tools of the inspectors; draws nothing."
+  - path: Sources/Dust3DEditor/Views/InspectorDraftIdentity.swift
+    reason: "Decides when inspector drafts reset; draws nothing."
+  - path: Sources/Dust3DEditor/Views/InspectorNodeDraft.swift
+    reason: "Draft values for the fields in inspector.node; draws nothing."
+  - path: Sources/Dust3DEditor/Views/NodePointerSurface.swift
+    reason: "AppKit pointer input for nodes on the canvas in editor.main; draws nothing."
+  - path: Sources/Dust3DEditor/Views/ReferenceColorCanvasIdentity.swift
+    reason: "Matches sampled reference colors to the canvas that asked for them; draws nothing."
+  - path: Sources/Dust3DEditor/Views/ReferenceCompositionErrorAnnouncement.swift
+    reason: "Speaks errors from reference.compose to VoiceOver; draws nothing."
+  - path: Sources/Dust3DEditor/Views/SurfaceInkDraft.swift
+    reason: "Draft pattern ink for inspector.component; draws nothing."
+  - path: Sources/Dust3DThumbnailExtension/ThumbnailProvider.swift
+    reason: "Gives Finder a picture of a .ds3 file as its icon; Finder owns the surrounding screen."
+  - path: Sources/Dust3DViewer/Views/ViewerErrorAnnouncement.swift
+    reason: "Speaks errors from viewer.main to VoiceOver; draws nothing."

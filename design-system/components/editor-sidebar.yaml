@@ -1,0 +1,13 @@
+id: editor-sidebar
+noun: Sidebar
+description: "The left pane listing nodes, components, parts and edges."
+ruling: "@ruling:editor-sidebar"
+tokens: [editor-sidebar-width, editor-sidebar-pad]
+owners:
+  - Sources/Dust3DEditor/Views/EditorRootView.swift
+  - Sources/Dust3DEditor/Views/CanvasNodeSidebar.swift
+  - Sources/Dust3DEditor/Views/ComponentSidebar.swift
+  - Sources/Dust3DEditor/Views/PartSidebar.swift
+  - Sources/Dust3DEditor/Views/EdgeSidebar.swift
+implementations:
+  macos: Sources/Dust3DEditor/Views/EditorRootView.swift

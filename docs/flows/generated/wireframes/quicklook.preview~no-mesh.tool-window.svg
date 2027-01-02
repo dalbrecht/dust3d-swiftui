@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="788" height="668" viewBox="0 0 788 668" role="img" aria-label="Quick Look preview (no-mesh) — tool-window">
+<title>Quick Look preview (no-mesh) — tool-window</title>
+<rect class="card" x="0" y="0" width="788" height="668" fill="#FFFFFF"/>
+<defs><clipPath id="sb-clip"><rect x="32" y="32" width="724" height="548"/></clipPath></defs>
+<g clip-path="url(#sb-clip)">
+<rect class="region" x="32" y="32" width="724" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="48" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">No visible mesh</text>
+<text class="name" x="750" y="42" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">no-mesh</text>
+</g>
+<rect class="region" x="32" y="588" width="724" height="48" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="601" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">controls</text>
+<text class="name" x="750" y="598" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">controls</text>
+<rect class="region" x="36" y="604" width="137" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="622" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Wireframe</text>
+<text class="name" x="167" y="614" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">wireframe</text>
+<rect class="region" x="181" y="604" width="137" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="189" y="622" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Focus Object</text>
+<text class="name" x="311.5" y="614" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">focus</text>
+<rect class="region" x="325.5" y="604" width="137" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="333.5" y="622" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Zoom Out</text>
+<text class="name" x="456.5" y="614" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">zoom-out</text>
+<rect class="region" x="470.5" y="604" width="137" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="478.5" y="622" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Zoom In</text>
+<text class="name" x="601" y="614" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">zoom-in</text>
+<rect class="region" x="615" y="604" width="137" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="623" y="622" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Fit</text>
+<text class="name" x="746" y="614" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">fit</text>
+<rect class="frame" x="24" y="24" width="740" height="620" rx="8" fill="none" stroke="#9A9A92" stroke-width="2"/>
+</svg>

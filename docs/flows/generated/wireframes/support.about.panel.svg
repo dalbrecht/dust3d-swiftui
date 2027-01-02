@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="508" height="448" viewBox="0 0 508 448" role="img" aria-label="About — panel">
+<title>About — panel</title>
+<rect class="card" x="0" y="0" width="508" height="448" fill="#FFFFFF"/>
+<path class="titlebar" d="M24 32 A8 8 0 0 1 32 24 H476 A8 8 0 0 1 484 32 V52 H24 Z" fill="#ECECE6"/>
+<line x1="24" y1="52" x2="484" y2="52" stroke="#9A9A92" stroke-width="1"/>
+<circle cx="38" cy="38" r="5" fill="#C9C9C1" stroke="#9A9A92" stroke-width="1"/>
+<circle cx="54" cy="38" r="5" fill="#C9C9C1" stroke="#9A9A92" stroke-width="1"/>
+<circle cx="70" cy="38" r="5" fill="#C9C9C1" stroke="#9A9A92" stroke-width="1"/>
+<defs><clipPath id="sb-clip"><rect x="32" y="60" width="444" height="356"/></clipPath></defs>
+<g clip-path="url(#sb-clip)">
+<rect class="region" x="32" y="60" width="444" height="160" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<path class="placeholder" d="M32 60 L476 220 M476 60 L32 220" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="144" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">App icon</text>
+<text class="name" x="470" y="70" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">icon</text>
+<rect class="region" x="32" y="228" width="444" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="252" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">App name · version</text>
+<text class="name" x="470" y="238" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">name</text>
+<rect class="region" x="32" y="276" width="444" height="108" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="289" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">credits</text>
+<text class="name" x="470" y="286" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">credits</text>
+<defs><clipPath id="sb-clip-1"><rect x="36" y="292" width="436" height="88"/></clipPath></defs>
+<g clip-path="url(#sb-clip-1)">
+<rect class="region" x="36" y="292" width="436" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="308" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">License, authors, contributors, supporters and t…</text>
+<text class="name" x="466" y="302" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">credit-text</text>
+</g>
+<rect class="scrollbar" x="468" y="292" width="3" height="88" rx="1.5" fill="#ECECE6" stroke="none"/>
+<rect class="thumb" x="468" y="292" width="3" height="88" rx="1.5" fill="#9A9A92" stroke="none"/>
+<rect class="region" x="32" y="392" width="444" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="408" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Copyright</text>
+<text class="name" x="470" y="402" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">copyright</text>
+</g>
+<rect class="frame" x="24" y="24" width="460" height="400" rx="8" fill="none" stroke="#9A9A92" stroke-width="2"/>
+</svg>

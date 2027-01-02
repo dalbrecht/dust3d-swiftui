@@ -1,0 +1,10 @@
+id: edge-line
+noun: Edge line
+description: "The line between two connected nodes on the canvas."
+ruling: "@ruling:edge-line"
+tokens: [edge-line-idle, edge-line-selected, edge-line-hovered, edge-line-bone-halo, edge-line-active, edge-line-rest]
+owners:
+  - Sources/Dust3DEditor/Views/NodeCanvas.swift
+  - Sources/Dust3DEditor/Views/CanvasProfileCompanion.swift
+implementations:
+  macos: Sources/Dust3DEditor/Views/NodeCanvas.swift

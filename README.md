@@ -27,6 +27,12 @@ Read the [editor guide](Sources/Dust3DEditor/README.md) for what the app does an
 Repository, module and script variable names still start with `Dust3D`. They are internal. See
 [ADR 0185](docs/adr/0185-mote3d-product-identity.md).
 
+## Interface reference
+
+Every screen, menu and sheet is documented with [UI Jig](https://uijig.com): [screens and flows](docs/flows/generated),
+[components and colors](design-system) and [how each part must behave](docs/design/generated/ledger.md). See
+[ADR 0189](docs/adr/0189-ui-jig-documentation.md) for how to update them.
+
 ## The original Dust3D app
 
 This repository no longer contains the Qt app or its engine source. To build or download Dust3D, go to

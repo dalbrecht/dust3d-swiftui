@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="808" viewBox="0 0 448 808" role="img" aria-label="Animation draft (type) — inspector">
+<title>Animation draft (type) — inspector</title>
+<rect class="card" x="0" y="0" width="448" height="808" fill="#FFFFFF"/>
+<defs><clipPath id="sb-clip"><rect x="32" y="32" width="384" height="744"/></clipPath></defs>
+<g clip-path="url(#sb-clip)">
+<rect class="region" x="32" y="32" width="384" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="56" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Type for animation</text>
+<text class="name" x="410" y="42" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">type-title</text>
+<rect class="region" x="32" y="80" width="384" height="44" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="106" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Stored type</text>
+<text class="name" x="410" y="90" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">stored-type</text>
+<rect class="region" x="32" y="132" width="384" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="148" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Declared duration</text>
+<text class="name" x="410" y="142" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">duration</text>
+<rect class="region" x="32" y="164" width="384" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="188" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Retry Definitions</text>
+<text class="name" x="410" y="174" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">retry</text>
+<rect class="region" x="32" y="212" width="384" height="48" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="225" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">actions</text>
+<text class="name" x="410" y="222" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">actions</text>
+<rect class="region" x="36" y="228" width="184" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="246" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Cancel</text>
+<text class="name" x="214" y="238" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">cancel</text>
+<rect class="region" x="228" y="228" width="184" height="28" rx="4" fill="#C9C9C1" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="236" y="246" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Create or Apply</text>
+<text class="name" x="406" y="238" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">commit</text>
+</g>
+<rect class="frame" x="24" y="24" width="400" height="760" rx="8" fill="none" stroke="#9A9A92" stroke-width="2"/>
+</svg>

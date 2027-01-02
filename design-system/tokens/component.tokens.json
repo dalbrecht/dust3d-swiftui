@@ -1,0 +1,553 @@
+{
+  "node-marker": {
+    "selected": {
+      "$type": "color",
+      "$value": "{accent}",
+      "$description": "Fill and ring of a selected or hovered node.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "node-marker"
+        }
+      }
+    },
+    "idle": {
+      "$type": "color",
+      "$value": "{ink}",
+      "$description": "Center of an editable node that is not selected.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "node-marker"
+        }
+      }
+    },
+    "locked": {
+      "$type": "color",
+      "$value": "{ink-muted}",
+      "$description": "Center of a node that cannot be edited.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "node-marker"
+        }
+      }
+    },
+    "center": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "Diameter of the solid center.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "node-marker"
+        }
+      }
+    },
+    "hit": {
+      "$type": "dimension",
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      },
+      "$description": "Pointer area around the center.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "node-marker"
+        }
+      }
+    },
+    "ring": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      },
+      "$description": "Ring width at rest.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "node-marker"
+        }
+      }
+    },
+    "ring-selected": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Ring width when selected.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "node-marker"
+        }
+      }
+    },
+    "ring-hovered": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      },
+      "$description": "Ring width under the pointer.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "node-marker"
+        }
+      }
+    }
+  },
+  "edge-line": {
+    "idle": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Width of an edge.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "edge-line"
+        }
+      }
+    },
+    "selected": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "Width of a selected edge.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "edge-line"
+        }
+      }
+    },
+    "hovered": {
+      "$type": "dimension",
+      "$value": {
+        "value": 5,
+        "unit": "px"
+      },
+      "$description": "Width of a hovered edge.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "edge-line"
+        }
+      }
+    },
+    "bone-halo": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Width of the halo behind edges assigned to the chosen bone.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "edge-line"
+        }
+      }
+    },
+    "active": {
+      "$type": "color",
+      "$value": "{accent}",
+      "$description": "Color of a selected, hovered or bone-highlighted edge.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "edge-line"
+        }
+      }
+    },
+    "rest": {
+      "$type": "color",
+      "$value": "{ink-muted}",
+      "$description": "Color of an edge at rest, drawn at half opacity.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "edge-line"
+        }
+      }
+    }
+  },
+  "selection-marquee": {
+    "line": {
+      "$type": "color",
+      "$value": "{accent}",
+      "$description": "Dashed outline; the same color fills it at 12%.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "selection-marquee"
+        }
+      }
+    },
+    "width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      },
+      "$description": "Outline width.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "selection-marquee"
+        }
+      }
+    }
+  },
+  "drop-target": {
+    "line": {
+      "$type": "color",
+      "$value": "{accent}",
+      "$description": "Outline while a file or row is over the target; fills it at 15%.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "drop-target"
+        }
+      }
+    },
+    "width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Outline width.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "drop-target"
+        }
+      }
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius-control}",
+      "$description": "Corner radius of a canvas drop target.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "drop-target"
+        }
+      }
+    },
+    "window-radius": {
+      "$type": "dimension",
+      "$value": "{radius-card}",
+      "$description": "Corner radius of the viewer's whole-window target.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "drop-target"
+        }
+      }
+    }
+  },
+  "get-started-card": {
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius-card}",
+      "$description": "Corner radius.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "get-started-card"
+        }
+      }
+    },
+    "pad": {
+      "$type": "dimension",
+      "$value": "{pad-pane}",
+      "$description": "Inner padding.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "get-started-card"
+        }
+      }
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap}",
+      "$description": "Space between actions.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "get-started-card"
+        }
+      }
+    }
+  },
+  "status-strip": {
+    "pad": {
+      "$type": "dimension",
+      "$value": "{pad-strip}",
+      "$description": "Inner padding.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "status-strip"
+        }
+      }
+    },
+    "warning": {
+      "$type": "color",
+      "$value": "{warning}",
+      "$description": "Warning icon in the viewer.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "status-strip"
+        }
+      }
+    }
+  },
+  "draft-field": {
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap}",
+      "$description": "Space between the field and its Reset and Apply buttons.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "draft-field"
+        }
+      }
+    },
+    "hint": {
+      "$type": "color",
+      "$value": "{ink-muted}",
+      "$description": "Help text and range below the field.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "draft-field"
+        }
+      }
+    }
+  },
+  "inspector-pane": {
+    "min": {
+      "$type": "dimension",
+      "$value": {
+        "value": 250,
+        "unit": "px"
+      },
+      "$description": "Minimum width.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "inspector-pane"
+        }
+      }
+    },
+    "max": {
+      "$type": "dimension",
+      "$value": {
+        "value": 400,
+        "unit": "px"
+      },
+      "$description": "Maximum width.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "inspector-pane"
+        }
+      }
+    },
+    "pad": {
+      "$type": "dimension",
+      "$value": "{pad-inspector}",
+      "$description": "Inner padding.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "inspector-pane"
+        }
+      }
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap-section}",
+      "$description": "Space between sections.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "inspector-pane"
+        }
+      }
+    }
+  },
+  "editor-sidebar": {
+    "width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 180,
+        "unit": "px"
+      },
+      "$description": "Fixed width.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "editor-sidebar"
+        }
+      }
+    },
+    "pad": {
+      "$type": "dimension",
+      "$value": "{pad-pane}",
+      "$description": "Padding of each list header.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "editor-sidebar"
+        }
+      }
+    }
+  },
+  "mesh-viewport": {
+    "bg": {
+      "$type": "color",
+      "$value": "{surface-control}",
+      "$description": "Clear color behind the mesh.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "mesh-viewport"
+        }
+      }
+    }
+  },
+  "crop-frame": {
+    "line": {
+      "$type": "color",
+      "$value": "{accent}",
+      "$description": "Crop outline and handles.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "crop-frame"
+        }
+      }
+    },
+    "width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Outline width.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "crop-frame"
+        }
+      }
+    },
+    "handle-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.5,
+        "unit": "px"
+      },
+      "$description": "Handle outline width.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "crop-frame"
+        }
+      }
+    },
+    "handle-radius": {
+      "$type": "dimension",
+      "$value": "{radius-fine}",
+      "$description": "Handle corner radius.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "crop-frame"
+        }
+      }
+    }
+  },
+  "bone-diagram": {
+    "rest": {
+      "$type": "color",
+      "$value": "{ink-muted}",
+      "$description": "A template bone.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "bone-diagram"
+        }
+      }
+    },
+    "chosen": {
+      "$type": "color",
+      "$value": "{accent}",
+      "$description": "The chosen bone.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "bone-diagram"
+        }
+      }
+    },
+    "rest-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.5,
+        "unit": "px"
+      },
+      "$description": "Width of a template bone.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "bone-diagram"
+        }
+      }
+    },
+    "chosen-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3.5,
+        "unit": "px"
+      },
+      "$description": "Width of the chosen bone.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "bone-diagram"
+        }
+      }
+    },
+    "solid": {
+      "$type": "color",
+      "$value": "{bone}",
+      "$description": "Bones and rings in the 3D template and rest previews.",
+      "$extensions": {
+        "com.c65llc.airframe": {
+          "tier": "component",
+          "component": "bone-diagram"
+        }
+      }
+    }
+  }
+}

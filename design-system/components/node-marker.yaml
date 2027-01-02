@@ -1,0 +1,11 @@
+id: node-marker
+noun: Node marker
+description: "One document node on the canvas: a solid center and a ring sized by its radius."
+ruling: "@ruling:node-marker"
+tokens: [node-marker-selected, node-marker-idle, node-marker-locked, node-marker-center, node-marker-hit, node-marker-ring, node-marker-ring-selected, node-marker-ring-hovered]
+owners:
+  - Sources/Dust3DEditor/Views/NodeCanvas.swift
+  - Sources/Dust3DEditor/Views/CanvasProfileCompanion.swift
+  - Sources/Dust3DEditorModel/CanvasNodeMarkerGeometry.swift
+implementations:
+  macos: Sources/Dust3DEditor/Views/NodeCanvas.swift

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="216" viewBox="0 0 540 216" role="img" aria-label="Rig a model">
+<title>Rig a model</title>
+<rect width="540" height="216" fill="#FFFFFF"/>
+<path class="move" d="M232 84H252V48H285" fill="none" stroke="#5B5F66" stroke-width="1.25" stroke-linejoin="round"/>
+<path class="arrow" d="M292 48l-7 -4v8z" fill="#5B5F66"/>
+<path class="move" d="M232 108H262V148H285" fill="none" stroke="#5B5F66" stroke-width="1.25" stroke-linejoin="round"/>
+<path class="arrow" d="M292 148l-7 -4v8z" fill="#5B5F66"/>
+<path class="move" d="M500 84H520V192H272V148H285" fill="none" stroke="#5B5F66" stroke-width="1.25" stroke-linejoin="round"/>
+<path class="arrow" d="M292 148l-7 -4v8z" fill="#5B5F66"/>
+<rect class="place" x="24" y="24" width="208" height="96" rx="8" fill="#FFFFFF" stroke="#9A9A92" stroke-width="1.5"/>
+<text class="start" x="220" y="44" text-anchor="end" font-size="10" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#5B5F66">Start</text>
+<text class="title" x="36" y="44" font-size="13" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Editor window</text>
+<text class="ref" x="36" y="60" font-size="10" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">@editor.main</text>
+<path d="M24 72h208" stroke="#9A9A92" stroke-width="0.5"/>
+<text class="exit" x="36" y="88" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Select Edges for Bone As…</text>
+<circle cx="232" cy="84" r="3.5" fill="#FFFFFF" stroke="#5B5F66" stroke-width="1.25"/>
+<path d="M24 96h208" stroke="#9A9A92" stroke-width="0.5"/>
+<text class="exit" x="36" y="112" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">preview-mode</text>
+<circle cx="232" cy="108" r="3.5" fill="#FFFFFF" stroke="#5B5F66" stroke-width="1.25"/>
+<rect class="place" x="292" y="24" width="208" height="72" rx="8" fill="#FFFFFF" stroke="#9A9A92" stroke-width="1.5"/>
+<text class="title" x="304" y="44" font-size="13" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Rig settings</text>
+<text class="ref" x="304" y="60" font-size="10" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">@rig.settings</text>
+<path d="M292 72h208" stroke="#9A9A92" stroke-width="0.5"/>
+<text class="exit" x="304" y="88" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Generated rest preview</text>
+<circle cx="500" cy="84" r="3.5" fill="#FFFFFF" stroke="#5B5F66" stroke-width="1.25"/>
+<rect class="place" x="292" y="124" width="208" height="48" rx="8" fill="#FFFFFF" stroke="#9A9A92" stroke-width="1.5"/>
+<text class="title" x="304" y="144" font-size="13" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Generated rest preview</text>
+<text class="ref" x="304" y="160" font-size="10" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">@rig.generated-rest</text>
+</svg>

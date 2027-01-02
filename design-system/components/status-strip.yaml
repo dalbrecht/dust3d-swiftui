@@ -1,0 +1,12 @@
+id: status-strip
+noun: Status strip
+description: "A full-width row for an error, an export or a preview notice, with its recovery action."
+ruling: "@ruling:status-strip"
+tokens: [status-strip-pad, status-strip-warning]
+owners:
+  - Sources/Dust3DEditor/Views/EditorRootView.swift
+  - Sources/Dust3DEditor/Views/EditorGeometryExportStatusView.swift
+  - Sources/Dust3DEditor/Views/PreviewDiagnosticNotice.swift
+  - Sources/Dust3DViewer/Views/ContentView.swift
+implementations:
+  macos: Sources/Dust3DEditor/Views/EditorRootView.swift

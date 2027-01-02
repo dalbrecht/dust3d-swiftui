@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2448" height="1528" viewBox="0 0 2448 1528" role="img" aria-label="Mote3D Viewer menu bar — menu-bar">
+<title>Mote3D Viewer menu bar — menu-bar</title>
+<rect class="card" x="0" y="0" width="2448" height="1528" fill="#FFFFFF"/>
+<defs><clipPath id="sb-clip"><rect x="32" y="32" width="2384" height="1464"/></clipPath></defs>
+<g clip-path="url(#sb-clip)">
+<rect class="region" x="32" y="32" width="2384" height="1464" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="45" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">menus</text>
+<text class="name" x="2410" y="42" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">menus</text>
+<rect class="region" x="36" y="48" width="588" height="1444" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="61" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Mote3D Viewer</text>
+<text class="name" x="618" y="58" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">app</text>
+<rect class="region" x="40" y="64" width="580" height="56" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="48" y="77" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">app-items</text>
+<text class="name" x="614" y="74" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">app-items</text>
+<rect class="item" x="44" y="80" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="52" y="102" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">About Mote3D Viewer</text>
+<rect class="region" x="632" y="48" width="588" height="1444" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="640" y="61" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">File</text>
+<text class="name" x="1214" y="58" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">file</text>
+<rect class="region" x="636" y="64" width="580" height="100" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="644" y="77" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">file-items</text>
+<text class="name" x="1210" y="74" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">file-items</text>
+<rect class="item" x="640" y="80" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="648" y="102" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Open…</text>
+<rect class="item" x="640" y="124" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="648" y="146" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Cancel Current Operation</text>
+<rect class="region" x="1228" y="48" width="588" height="1444" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1236" y="61" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">View</text>
+<text class="name" x="1810" y="58" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">view</text>
+<rect class="region" x="1232" y="64" width="580" height="408" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1240" y="77" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">view-items</text>
+<text class="name" x="1806" y="74" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">view-items</text>
+<rect class="item" x="1236" y="80" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1244" y="102" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Retry Preview</text>
+<rect class="item" x="1236" y="124" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1244" y="146" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Retry Materials</text>
+<rect class="item" x="1236" y="168" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1244" y="190" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Wireframe</text>
+<rect class="item" x="1236" y="212" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1244" y="234" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Model Colors</text>
+<rect class="item" x="1236" y="256" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1244" y="278" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Automatic Rotation</text>
+<rect class="item" x="1236" y="300" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1244" y="322" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Fit Model</text>
+<rect class="item" x="1236" y="344" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1244" y="366" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Orbit</text>
+<rect class="item" x="1236" y="388" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1244" y="410" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Pan</text>
+<rect class="item" x="1236" y="432" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1244" y="454" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Focus 3D Preview</text>
+<rect class="region" x="1824" y="48" width="588" height="1444" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1832" y="61" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Help</text>
+<text class="name" x="2406" y="58" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">help</text>
+<rect class="region" x="1828" y="64" width="580" height="276" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1836" y="77" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">help-items</text>
+<text class="name" x="2402" y="74" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">help-items</text>
+<rect class="item" x="1832" y="80" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1840" y="102" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Build Diagnostics</text>
+<rect class="item" x="1832" y="124" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1840" y="146" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Project on GitHub</text>
+<rect class="item" x="1832" y="168" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1840" y="190" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Report an Issue</text>
+<rect class="item" x="1832" y="212" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1840" y="234" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Original Dust3D Website</text>
+<rect class="item" x="1832" y="256" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1840" y="278" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Original Dust3D Acknowledgements</text>
+<rect class="item" x="1832" y="300" width="572" height="36" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="1840" y="322" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Support the Original Dust3D</text>
+</g>
+<rect class="frame" x="24" y="24" width="2400" height="1480" rx="8" fill="none" stroke="#9A9A92" stroke-width="2"/>
+</svg>

@@ -1,0 +1,3 @@
+- {id: ink-on-surface, kind: contrast, fg: ink, bg: surface, min: 4.5, forEach: [appearance]}
+- {id: ink-on-control, kind: contrast, fg: ink, bg: surface-control, min: 4.5, forEach: [appearance]}
+- {id: edge-active-on-canvas, kind: contrast, fg: accent, bg: surface, min: 3, forEach: [appearance]}

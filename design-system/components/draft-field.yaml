@@ -1,0 +1,18 @@
+id: draft-field
+noun: Draft field
+description: "A number or name typed as a draft, saved by Apply or Return and discarded by Reset."
+ruling: "@ruling:draft-field"
+tokens: [draft-field-gap, draft-field-hint]
+owners:
+  - Sources/Dust3DEditor/Views/NodePropertyEditor.swift
+  - Sources/Dust3DEditor/Views/PartMaterialControls.swift
+  - Sources/Dust3DEditor/Views/PartDeformationControls.swift
+  - Sources/Dust3DEditor/Views/PartHollowControls.swift
+  - Sources/Dust3DEditor/Views/PartCutFaceControls.swift
+  - Sources/Dust3DEditor/Views/ComponentWrappingControls.swift
+  - Sources/Dust3DEditor/Views/ComponentStitchingControls.swift
+  - Sources/Dust3DEditor/Views/ComponentSmoothingControls.swift
+  - Sources/Dust3DEditor/Views/ComponentInspector.swift
+  - Sources/Dust3DEditor/Views/OriginControls.swift
+implementations:
+  macos: Sources/Dust3DEditor/Views/NodePropertyEditor.swift

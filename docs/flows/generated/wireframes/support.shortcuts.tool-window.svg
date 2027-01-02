@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="788" height="668" viewBox="0 0 788 668" role="img" aria-label="Keyboard Shortcuts — tool-window">
+<title>Keyboard Shortcuts — tool-window</title>
+<rect class="card" x="0" y="0" width="788" height="668" fill="#FFFFFF"/>
+<path class="titlebar" d="M24 32 A8 8 0 0 1 32 24 H756 A8 8 0 0 1 764 32 V52 H24 Z" fill="#ECECE6"/>
+<line x1="24" y1="52" x2="764" y2="52" stroke="#9A9A92" stroke-width="1"/>
+<circle cx="38" cy="38" r="5" fill="#C9C9C1" stroke="#9A9A92" stroke-width="1"/>
+<circle cx="54" cy="38" r="5" fill="#C9C9C1" stroke="#9A9A92" stroke-width="1"/>
+<circle cx="70" cy="38" r="5" fill="#C9C9C1" stroke="#9A9A92" stroke-width="1"/>
+<defs><clipPath id="sb-clip"><rect x="32" y="60" width="724" height="576"/></clipPath></defs>
+<g clip-path="url(#sb-clip)">
+<rect class="region" x="32" y="60" width="724" height="44" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="86" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Search shortcuts</text>
+<text class="name" x="750" y="70" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">search</text>
+<rect class="region" x="32" y="112" width="724" height="524" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="125" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">shortcuts</text>
+<text class="name" x="750" y="122" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">shortcuts</text>
+<rect class="region" x="36" y="128" width="716" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="144" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Action · keys · where it works</text>
+<rect class="region" x="36" y="160" width="716" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="176" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Action · keys · where it works</text>
+<rect class="region" x="36" y="192" width="716" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="208" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Action · keys · where it works</text>
+</g>
+<rect class="frame" x="24" y="24" width="740" height="620" rx="8" fill="none" stroke="#9A9A92" stroke-width="2"/>
+</svg>
