@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-- Stop rebuilding the front window continuously while nothing changes. It used memory for as long as the window was open and could end in a crash (#717).
 - Show the licenses of the libraries in the engine in the About panel. Mote3D previously showed only the Dust3D license.
 - Remove the original Qt app, its copy of the engine, its libraries and its build jobs from this repository. The original project still offers Dust3D.
 - Name the app Mote3D, a product of its own that began as a fork of Dust3D. Menus, windows, the About panel, the DMG and Finder previews use the new name. `.ds3` files open as before. macOS treats it as a new app, so window positions and recent files start fresh, and nodes copied in an older build need to be copied again.
@@ -18,6 +17,7 @@
 - Import a GLB file into a part from the part role section. The model follows the part's nodes. Moved, nested and repeated objects keep their place. The preview names anything left out, such as rigs, animation and extra materials (#143).
 - Show a picture of each part and group in the sidebar. Parts without geometry keep their symbol.
 - Keep a half-typed value in the surface finish and multi-selection smoothing, color and wrapping fields when something else in the document changes, and apply it with Return.
+- Stop rebuilding the front window continuously while nothing changes. It used memory for as long as the window was open and could end in a crash (#717).
 - Export models as GLB from the export menus and the command line, with textures, rigs and animation, and optional WAV files (#146).
 - Export imported models with their textures, rigs and animation in GLB and FBX.
 - Keep typing in an inspector field after another edit, and apply the value with Return. Previously, the field lost focus or Return did nothing in the rotation, scale, material, hollow, taper, smoothing, stitching, wrapping, color, equipment slot and name fields.
