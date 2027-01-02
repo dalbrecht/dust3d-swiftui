@@ -20,6 +20,7 @@
 - Import a GLB file into a part from the part role section. The model follows the part's nodes. Moved, nested and repeated objects keep their place. The preview names anything left out, such as rigs, animation and extra materials (#143).
 - Show a picture of each part and group in the sidebar. Parts without geometry keep their symbol.
 - Keep a half-typed value in the surface finish and multi-selection smoothing, color and wrapping fields when something else in the document changes, and apply it with Return.
+- Stop rebuilding the front window continuously while nothing changes. It used memory for as long as the window was open and could end in a crash (#717).
 - Export models as GLB from the export menus and the command line, with textures, rigs and animation, and optional WAV files (#146).
 - Export imported models with their textures, rigs and animation in GLB and FBX.
 - Keep typing in an inspector field after another edit, and apply the value with Return. Previously, the field lost focus or Return did nothing in the rotation, scale, material, hollow, taper, smoothing, stitching, wrapping, color, equipment slot and name fields.
