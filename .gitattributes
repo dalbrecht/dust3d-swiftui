@@ -1,2 +1,9 @@
 # Dust3D archives use byte offsets and a CRLF header; never normalize them.
 *.ds3 binary
+starboard.yaml text eol=lf
+docs/flows/** text eol=lf
+docs/flows/generated/** -text
+docs/flows/comps/** binary
+docs/design/** text eol=lf
+docs/design/generated/** -text
+docs/design/evidence/blobs/** filter=lfs diff=lfs merge=lfs -text

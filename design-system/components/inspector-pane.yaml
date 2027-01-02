@@ -1,0 +1,11 @@
+id: inspector-pane
+noun: Inspector
+description: "The right pane, with Selection and Animations sections."
+ruling: "@ruling:inspector-pane"
+tokens: [inspector-pane-min, inspector-pane-max, inspector-pane-pad, inspector-pane-gap]
+owners:
+  - Sources/Dust3DEditor/Views/EditorRootView.swift
+  - Sources/Dust3DEditor/Views/NodeInspector.swift
+  - Sources/Dust3DEditor/Views/AnimationPanel.swift
+implementations:
+  macos: Sources/Dust3DEditor/Views/EditorRootView.swift

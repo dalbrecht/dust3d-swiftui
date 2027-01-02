@@ -1,0 +1,9 @@
+id: selection-marquee
+noun: Selection marquee
+description: "The dashed rectangle or lasso drawn while dragging to select nodes and edges."
+ruling: "@ruling:selection-marquee"
+tokens: [selection-marquee-line, selection-marquee-width]
+owners:
+  - Sources/Dust3DEditor/Views/NodeCanvas.swift
+implementations:
+  macos: Sources/Dust3DEditor/Views/NodeCanvas.swift

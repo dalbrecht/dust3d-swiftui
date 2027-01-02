@@ -1,0 +1,9 @@
+id: crop-frame
+noun: Crop frame
+description: "The crop outline and handles over a reference source image."
+ruling: "@ruling:crop-frame"
+tokens: [crop-frame-line, crop-frame-width, crop-frame-handle-width, crop-frame-handle-radius]
+owners:
+  - Sources/Dust3DEditor/Views/ReferenceCompositionSheet.swift
+implementations:
+  macos: Sources/Dust3DEditor/Views/ReferenceCompositionSheet.swift

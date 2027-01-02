@@ -1,0 +1,12 @@
+id: drop-target
+noun: Drop target
+description: "The accent outline and tint shown while a dragged file or sidebar row can be dropped."
+ruling: "@ruling:drop-target"
+tokens: [drop-target-line, drop-target-width, drop-target-radius, drop-target-window-radius]
+owners:
+  - Sources/Dust3DEditor/Views/EditorDocumentDropControl.swift
+  - Sources/Dust3DEditor/Views/ReferenceImageControls.swift
+  - Sources/Dust3DEditor/Views/ComponentRowDrag.swift
+  - Sources/Dust3DViewer/Views/ContentView.swift
+implementations:
+  macos: Sources/Dust3DEditor/Views/EditorDocumentDropControl.swift

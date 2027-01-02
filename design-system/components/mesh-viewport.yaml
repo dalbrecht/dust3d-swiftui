@@ -1,0 +1,10 @@
+id: mesh-viewport
+noun: Mesh viewport
+description: "The Metal view that draws a mesh and owns orbit, pan and zoom."
+ruling: "@ruling:mesh-viewport"
+tokens: [mesh-viewport-bg]
+owners:
+  - Sources/Dust3DRendering/MeshViewport.swift
+  - Sources/Dust3DRendering/MeshRenderer.swift
+implementations:
+  macos: Sources/Dust3DRendering/MeshViewport.swift

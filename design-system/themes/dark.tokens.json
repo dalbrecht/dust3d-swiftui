@@ -1,0 +1,31 @@
+{
+  "$extensions": {
+    "com.c65llc.airframe": {
+      "mode": "appearance:dark"
+    }
+  },
+  "surface": {
+    "$value": "{window.dark}"
+  },
+  "surface-control": {
+    "$value": "{control.dark}"
+  },
+  "ink": {
+    "$value": "{label.dark}"
+  },
+  "ink-muted": {
+    "$value": "{label-secondary.dark}"
+  },
+  "border": {
+    "$value": "{separator.dark}"
+  },
+  "accent": {
+    "$value": "{accent.dark}"
+  },
+  "warning": {
+    "$value": "{orange.dark}"
+  },
+  "bone": {
+    "$value": "{green.dark}"
+  }
+}

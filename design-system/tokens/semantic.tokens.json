@@ -1,0 +1,342 @@
+{
+  "surface": {
+    "$type": "color",
+    "$value": "{window.light}",
+    "$description": "Window background. SwiftUI default, windowBackgroundColor.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "surface-control": {
+    "$type": "color",
+    "$value": "{control.light}",
+    "$description": "Lists, fields and the 3D viewport. NSColor.controlBackgroundColor.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "ink": {
+    "$type": "color",
+    "$value": "{label.light}",
+    "$description": "Labels and values. SwiftUI .primary.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "ink-muted": {
+    "$type": "color",
+    "$value": "{label-secondary.light}",
+    "$description": "Captions, units and help text. SwiftUI .secondary.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "border": {
+    "$type": "color",
+    "$value": "{separator.light}",
+    "$description": "Dividers between panes and strips. NSColor.separatorColor.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "accent": {
+    "$type": "color",
+    "$value": "{accent.light}",
+    "$description": "Selection, hover, drop targets and focus. Color.accentColor, which the person can change in System Settings.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "warning": {
+    "$type": "color",
+    "$value": "{orange.light}",
+    "$description": "The warning triangle beside an error in Mote3D Viewer. SwiftUI .orange.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "bone": {
+    "$type": "color",
+    "$value": "{green.light}",
+    "$description": "Bones and bone rings in the rig previews. NSColor.systemGreen.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "gap-hairline": {
+    "$type": "dimension",
+    "$value": "{space.2}",
+    "$description": "Between a title and its caption.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "gap-tight": {
+    "$type": "dimension",
+    "$value": "{space.4}",
+    "$description": "Inside a labeled row.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "gap-compact": {
+    "$type": "dimension",
+    "$value": "{space.6}",
+    "$description": "Between preview controls.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "gap": {
+    "$type": "dimension",
+    "$value": "{space.8}",
+    "$description": "The usual space between controls in a section.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "gap-group": {
+    "$type": "dimension",
+    "$value": "{space.12}",
+    "$description": "Between groups in the Animations inspector.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "gap-section": {
+    "$type": "dimension",
+    "$value": "{space.16}",
+    "$description": "Between sections in the Selection inspector.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "pad-strip": {
+    "$type": "dimension",
+    "$value": "{space.10}",
+    "$description": "Inside error, export and footer strips.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "pad-pane": {
+    "$type": "dimension",
+    "$value": "{space.12}",
+    "$description": "Inside sidebar headers and cards.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "pad-inspector": {
+    "$type": "dimension",
+    "$value": "{space.16}",
+    "$description": "Inside both inspectors.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "pad-window": {
+    "$type": "dimension",
+    "$value": "{space.24}",
+    "$description": "Inside Build Diagnostics.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "radius-fine": {
+    "$type": "dimension",
+    "$value": "{radius.2}",
+    "$description": "Crop handles.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "radius-row": {
+    "$type": "dimension",
+    "$value": "{radius.4}",
+    "$description": "Drop outline around a sidebar row.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "radius-control": {
+    "$type": "dimension",
+    "$value": "{radius.6}",
+    "$description": "Small framed controls and drop targets.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "radius-card": {
+    "$type": "dimension",
+    "$value": "{radius.8}",
+    "$description": "Cards over the canvas.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "radius-panel": {
+    "$type": "dimension",
+    "$value": "{radius.12}",
+    "$description": "Material panels: the replay canvas and the viewer's loading panel.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "control-min": {
+    "$type": "dimension",
+    "$value": "{size.40}",
+    "$description": "Minimum height of inspector and animation actions.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "control-compact": {
+    "$type": "dimension",
+    "$value": "{size.32}",
+    "$description": "Minimum height of compact inspector rows.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "control-row": {
+    "$type": "dimension",
+    "$value": "{size.28}",
+    "$description": "Minimum height of dense rows.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "text-title": {
+    "$type": "dimension",
+    "$value": "{type-size.17}",
+    "$description": "SwiftUI .title2: window and sheet titles.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "text-heading": {
+    "$type": "dimension",
+    "$value": "{type-size.15}",
+    "$description": "SwiftUI .title3: the inspected item's title.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "text-body": {
+    "$type": "dimension",
+    "$value": "{type-size.13}",
+    "$description": "SwiftUI .body, and .headline in bold: controls and section headings.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "text-callout": {
+    "$type": "dimension",
+    "$value": "{type-size.12}",
+    "$description": "SwiftUI .callout: sheet guidance.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "text-subhead": {
+    "$type": "dimension",
+    "$value": "{type-size.11}",
+    "$description": "SwiftUI .subheadline: animation section titles.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "text-caption": {
+    "$type": "dimension",
+    "$value": "{type-size.10}",
+    "$description": "SwiftUI .caption and .caption2: help text, counts and status.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "font-ui": {
+    "$type": "fontFamily",
+    "$value": "{font.system}",
+    "$description": "Every label in the apps.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  },
+  "font-data": {
+    "$type": "fontFamily",
+    "$value": "{font.mono}",
+    "$description": "Build identity values.",
+    "$extensions": {
+      "com.c65llc.airframe": {
+        "tier": "semantic"
+      }
+    }
+  }
+}
