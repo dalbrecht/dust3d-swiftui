@@ -172,13 +172,26 @@ final class NativeGLBExportEncoderTests: XCTestCase {
         XCTAssertTrue(images.allSatisfy { $0["mimeType"] as? String == "image/png" })
     }
 
-    func testImportedModelRejectsWithOriginalReason() async throws {
-        do {
-            _ = try await NativeGLBExportEncoder().encode(archive: fixture("ImportedSurface"), format: .glb)
-            XCTFail("An imported model must not export with content missing")
-        } catch let error as MeshLoadingError {
-            XCTAssertEqual(error.status, DUST3D_STATUS_UNSUPPORTED_ASSET.rawValue)
-            XCTAssertTrue(error.message.contains("imported GLB"), error.message)
-        }
+    func testImportedModelExportsWithItsSurface() async throws {
+        let archive = try fixture("ImportedSurface")
+        let output = try await NativeGeometryExportEncoder().encode(archive: archive, format: .glb)
+        XCTAssertFalse(output.warning.contains("not yet"), output.warning)
+        let bytes = [UInt8](output.bytes)
+        let length = (0..<4).reduce(0) { $0 | Int(bytes[12 + $1]) << (8 * $1) }
+        let json = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(bytes[20..<(20 + length)])) as? [String: Any])
+        let material = try XCTUnwrap((json["materials"] as? [[String: Any]])?.first)
+        XCTAssertEqual(material["alphaMode"] as? String, "MASK")
+        XCTAssertEqual(material["doubleSided"] as? Bool, true)
+        let surface = try XCTUnwrap(material["pbrMetallicRoughness"] as? [String: Any])
+        XCTAssertNotNil(surface["baseColorTexture"])
+    }
+
+    func testImportedModelExportsAsTexturedFBX() async throws {
+        let archive = try fixture("ImportedSurface")
+        let output = try await NativeGeometryExportEncoder().encode(archive: archive, format: .fbxTextured)
+        XCTAssertFalse(output.warning.contains("not yet"), output.warning)
+        XCTAssertTrue(output.bytes.starts(with: Data("Kaydara FBX Binary".utf8)))
+        XCTAssertNotNil(output.bytes.range(of: Data([0x89, 0x50, 0x4E, 0x47])), "The color map must be embedded")
     }
 }
