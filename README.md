@@ -89,6 +89,8 @@ and Help menu. The About panel also shows the licenses of the libraries in the e
 `dust3d-core` version, update them with `python3 script/third_party_notices.py --core path/to/dust3d-core`.
 Mote3D is not affiliated with the Dust3D project.
 
+Mote3D's name, icons and brand artwork are not covered by the MIT License. See [brand/LICENSE](brand/LICENSE).
+
 <!-- Sponsors begin --><!-- Sponsors end -->
 ## Native product roadmap
 

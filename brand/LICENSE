@@ -1,0 +1,12 @@
+Copyright (c) 2027 Don Albrecht. All rights reserved.
+
+The artwork in this folder, and the app icons made from it in assets/app-icons, are the identity of Mote3D. They are
+not covered by the repository's MIT License. You may build and run Mote3D with them. You may not use them for another
+product or redistribute them on their own.
+
+The Rubik font in wordmark/ is covered by the SIL Open Font License 1.1, in wordmark/OFL.txt.
+
+The characters in cast/ may be downloaded, opened and changed for your own learning. You may not repost, share or sell
+the files, or changed versions of them. You may share pictures of a character that you built by following a guide.
+
+The scripts in this folder (.py, .sh and .swift files) are covered by the MIT License, except the character designs in cast/characters.py.
