@@ -30,6 +30,33 @@ final class MeshBakedLoaderTests: XCTestCase {
         }
     }
 
+    func testCopiesSmallerLevelsOnlyWhenAskedFor() throws {
+        for (name, lod) in [("Capsule", 3.0), ("RoundedCrossing", 3), ("Sword", 2)] {
+            let data = try fixture(name)
+            func options(levels: Int) -> MeshBakeOptions {
+                MeshBakeOptions(
+                    colorSize: 512, normalSize: 256, materialSize: 256, atlasTextureSize: 4096,
+                    maximumMipLevels: levels)
+            }
+            let base = try MeshLoader.loadBaked(data: data, options: options(levels: 0))
+            XCTAssertNil(base.mipmaps.color, name)
+            XCTAssertEqual(base.maximumSamplingLod, 0, name)
+
+            let result = try MeshLoader.loadBaked(data: data, options: options(levels: 4))
+            XCTAssertEqual(result.maximumSamplingLod, lod, name)
+            let color = try XCTUnwrap(result.mipmaps.color)
+            XCTAssertEqual(color.levels.map(\.width), (0...Int(lod)).map { 512 >> $0 }, name)
+            XCTAssertEqual(color.levels.first, result.textures.color, name)
+            let maps = [
+                (result.textures.normal, result.mipmaps.normal), (result.textures.metallic, result.mipmaps.metallic),
+                (result.textures.roughness, result.mipmaps.roughness),
+                (result.textures.emissive, result.mipmaps.emissive),
+            ]
+            for (map, chain) in maps { XCTAssertEqual(map, chain?.levels.first, name) }
+            XCTAssertEqual(result.geometry.vertices.map(\.position), base.geometry.vertices.map(\.position), name)
+        }
+    }
+
     func testRejectsInvalidDimensionsAndPreservesNativeQuotaCauses() throws {
         let data = try fixture("Capsule")
         for size in [-1, 0, 8193] {
@@ -103,6 +130,7 @@ final class MeshBakedLoaderTests: XCTestCase {
             MeshBakeOptions(atlasTextureSize: -1), MeshBakeOptions(maximumMetadataPayloadBytes: -1),
             MeshBakeOptions(maximumBakePayloadBytes: Int.min), MeshBakeOptions(maximumSpatialGridEntries: -1),
             MeshBakeOptions(maximumSpatialGridEntries: 16_000_001),
+            MeshBakeOptions(maximumMipLevels: -1), MeshBakeOptions(maximumMipLevels: 15),
         ] {
             XCTAssertThrowsError(try MeshBakedInput.validate(dataCount: 1, options: options)) {
                 XCTAssertEqual(($0 as? MeshLoadingError)?.status, 1)

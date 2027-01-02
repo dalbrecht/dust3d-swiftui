@@ -32,6 +32,22 @@ public struct MeshWithBakedTextures: Sendable {
     public let metadata: MeshUvMetadata
     public let tangents: [MeshTextureTangent]
     public let textures: MeshTextureMaps
+    /// Smaller copies of each map, including its base. Empty unless the bake asked for them.
+    public let mipmaps: SourceBakedMipmaps
+    /// Clamp atlas sampling to this LOD. Higher levels could mix neighboring charts.
+    public let maximumSamplingLod: Double
+
+    init(
+        geometry: Mesh, metadata: MeshUvMetadata, tangents: [MeshTextureTangent], textures: MeshTextureMaps,
+        mipmaps: SourceBakedMipmaps = SourceBakedMipmaps(), maximumSamplingLod: Double = 0
+    ) {
+        self.geometry = geometry
+        self.metadata = metadata
+        self.tangents = tangents
+        self.textures = textures
+        self.mipmaps = mipmaps
+        self.maximumSamplingLod = maximumSamplingLod
+    }
 }
 
 /// Caller-decoded straight-alpha RGBA8 input. No image framework or color conversion
@@ -69,6 +85,7 @@ public struct MeshBakeOptions: Sendable {
     public let maximumMetadataPayloadBytes: Int
     public let maximumBakePayloadBytes: Int
     public let maximumSpatialGridEntries: Int
+    public let maximumMipLevels: Int
 
     /// Store requested settings; loading validates all values before conversion.
     /// - Parameters:
@@ -79,10 +96,12 @@ public struct MeshBakeOptions: Sendable {
     ///   - maximumMetadataPayloadBytes: UV logical quota; zero uses 64 MiB, maximum 256 MiB.
     ///   - maximumBakePayloadBytes: Map/tangent logical quota; zero uses 256 MiB, maximum 256 MiB.
     ///   - maximumSpatialGridEntries: Fold-grid insertion quota; zero uses one million, maximum sixteen million.
+    ///   - maximumMipLevels: Zero bakes the base maps only; 1...14 also asks for smaller levels, counting the base.
+    ///     `SourceMeshBakeOptions` has its own setting and ignores this one.
     public init(
         colorSize: Int = 4096, normalSize: Int = 2048, materialSize: Int = 1024,
         atlasTextureSize: Int = 4096, maximumMetadataPayloadBytes: Int = 0,
-        maximumBakePayloadBytes: Int = 0, maximumSpatialGridEntries: Int = 0
+        maximumBakePayloadBytes: Int = 0, maximumSpatialGridEntries: Int = 0, maximumMipLevels: Int = 0
     ) {
         self.colorSize = colorSize
         self.normalSize = normalSize
@@ -91,5 +110,6 @@ public struct MeshBakeOptions: Sendable {
         self.maximumMetadataPayloadBytes = maximumMetadataPayloadBytes
         self.maximumBakePayloadBytes = maximumBakePayloadBytes
         self.maximumSpatialGridEntries = maximumSpatialGridEntries
+        self.maximumMipLevels = maximumMipLevels
     }
 }

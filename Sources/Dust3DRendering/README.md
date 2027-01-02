@@ -130,9 +130,10 @@ legacy path. Unknown mappings use geometry colors and ignore atlas samples.
 Camera replacements move sorted indices and matching policy runs together; stale
 uploads/callbacks and detached views cannot publish a new material frame.
 
-`maximumSamplingLod` is preserved and bounds the atlas sampler. Current uploads
-contain only the base level and explicitly disable mip filtering. They never
-generate a mixed-chart mip chain; chart-isolated mipmaps remain core issue #59.
+`maximumSamplingLod` is preserved and bounds the atlas sampler. The editor, viewer
+and file previews ask the engine for up to four levels, counting the base. Mip
+filtering is on when the engine returns more than one. Uploads never generate a
+mixed-chart mip chain. See ADR 0185.
 Mapped colors/factors are already in the baked maps, so the shader applies them
 once. Color/emission textures use sRGB formats; normal/scalar maps use linear data.
 
@@ -169,7 +170,7 @@ Explicit owned mip chains can now enter the source-aware resource builder.
 Upload preflight verifies exact bases, every present map and the aggregate payload
 before allocation; each retained level uploads with its established color format.
 Sampler bounds round down and minified alpha participates in unknown-policy
-routing. Existing app inputs remain base-only until reviewed native chain adoption.
+routing.
 Real GPU trilinear/clamp and production-fragment minification tests pass; see
 ADR 0086 and #176 for remaining mixed/large-model/export acceptance.
 
@@ -177,7 +178,7 @@ Source rendering now takes typed mip chains from SourceBakedMesh itself. A pure
 map-role adapter feeds the existing upload plan, so viewports and file previews
 share default routing. GPU sampling and public thumbnail rendering exercise this
 path; missing chains retain their specific cause during geometry fallback.
-Actual native mip production/copy binding remains pending; see ADR 0087 and #177.
+See ADR 0087 and #177.
 
 `MeshViewport` also accepts an opt-in `automaticallyOrbits` flag (default false).
 The turntable uses elapsed time at Qt's half-degree/42ms rate and retains the

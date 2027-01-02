@@ -59,7 +59,9 @@ actor TexturedMetalResourcesBuilder {
     ) throws -> sending OwnedTexturedMetalResources {
         try Task.checkCancellation()
         let geometry = try TexturedRenderGeometry(bakedMesh: bakedMesh, maximumPayloadBytes: maximumPayloadBytes)
-        return try make(geometry: geometry, device: device, camera: camera, maximumPayloadBytes: maximumPayloadBytes)
+        return try make(
+            geometry: geometry, device: device, camera: camera, maximumPayloadBytes: maximumPayloadBytes,
+            mipmaps: bakedMesh.mipmaps.materialUploadSlots)
     }
 
     func make(

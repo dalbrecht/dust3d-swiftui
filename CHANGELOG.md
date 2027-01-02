@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Smooth textures on models that look small on screen. Previously, fine patterns could flicker as the model moved (#180).
+- Give each part more texture detail in previews of models with many parts, by laying out textures as densely as the original app.
+- Keep the textures of a small imported model next to a much larger part. Previously, the preview and exports could lose them.
 - Show bones, hide the model, or color it by one bone's weights in the animation preview (#343).
 - Pack the editor as a DMG for Apple Silicon and Intel Macs. Signing and notarizing need an Apple Developer account (#147).
 - Color the seams between combined parts from the parts they join. Previously, some seams turned gray in previews and exports.

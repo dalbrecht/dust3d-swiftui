@@ -60,6 +60,49 @@ final class SourceMipRoutingTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testPlainModelsUseTheirSmallerLevelsInFilePreviews() async throws {
+        guard MTLCreateSystemDefaultDevice() != nil else { throw XCTSkip("No Metal device is available") }
+        let color = image(side: 512, rgba: [255, 0, 0, 255])
+        let fixture = try BakedMetalFixture.quad(color: color)
+        let chain = try TextureMipChain(
+            levels: [color, image(side: 256, rgba: [0, 255, 0, 255]), image(side: 128, rgba: [0, 0, 255, 255])],
+            maximumSamplingLod: 2)
+        let ordinary = IndexedMesh(
+            vertices: fixture.geometry.vertices, indices: fixture.geometry.vertices.indices.map { UInt32($0) },
+            nodeCount: 0, partCount: 0, warning: "")
+        for hasLevels in [true, false] {
+            let baked = MeshWithBakedTextures(
+                geometry: fixture.geometry, metadata: fixture.metadata, tangents: fixture.tangents,
+                textures: fixture.textures, mipmaps: SourceBakedMipmaps(color: hasLevels ? chain : nil),
+                maximumSamplingLod: hasLevels ? 2 : 0)
+            let document = FilePreviewDocument(mesh: ordinary, materials: .baked(baked), materialError: nil)
+            let result = try await FilePreviewRenderer.render(
+                document: document, maximumSize: CGSize(width: 128, height: 128), scale: 1)
+            XCTAssertNil(result.materialError)
+            let center = (64 * result.image.rowStride) + 64 * 4
+            let blue = Int(result.image.pixels[center])
+            let red = Int(result.image.pixels[center + 2])
+            if hasLevels {
+                XCTAssertGreaterThan(blue, red + 50, "A small preview must show the blue level")
+            } else {
+                XCTAssertGreaterThan(red, blue + 50, "Without levels, the red base stays")
+            }
+        }
+    }
+
+    func testRejectsSamplingBeyondThePlainMaps() throws {
+        let fixture = try BakedMetalFixture.quad(color: image(side: 2, rgba: [255, 0, 0, 255]))
+        for lod in [-1, 2, Double.nan] {
+            let baked = MeshWithBakedTextures(
+                geometry: fixture.geometry, metadata: fixture.metadata, tangents: fixture.tangents,
+                textures: fixture.textures, maximumSamplingLod: lod)
+            XCTAssertThrowsError(try TexturedRenderGeometry(bakedMesh: baked)) {
+                XCTAssertEqual($0 as? TexturedRenderGeometryError, .invalidSamplingLod)
+            }
+        }
+    }
+
     private func image(side: Int, rgba: [UInt8]) -> MeshTextureImage {
         BakedMetalFixture.image(Array(repeating: rgba, count: side * side).flatMap { $0 }, width: side, height: side)
     }

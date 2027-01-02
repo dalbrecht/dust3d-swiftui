@@ -28,7 +28,15 @@ extension MeshLoader {
         let owner = try MeshBakedInput.withOptions(images: images, options: options, cancellation: cancellation) {
             native in
             data.withUnsafeBytes {
-                dust3d_baked_mesh_load($0.bindMemory(to: UInt8.self).baseAddress, $0.count, &native, &error)
+                let bytes = $0.bindMemory(to: UInt8.self).baseAddress
+                if options.maximumMipLevels == 0 {
+                    return dust3d_baked_mesh_load(bytes, $0.count, &native, &error)
+                }
+                var mip = Dust3DBakeMipOptions()
+                mip.struct_size = MemoryLayout<Dust3DBakeMipOptions>.size
+                mip.bake = native
+                mip.maximum_levels = options.maximumMipLevels
+                return dust3d_baked_mesh_load_with_mips(bytes, $0.count, &mip, &error)
             }
         }
         guard let owner else { throw loadingError(error) }
@@ -96,6 +104,9 @@ package enum MeshBakedInput {
         }
         guard (0...16_000_000).contains(options.maximumSpatialGridEntries) else {
             throw MeshLoadingError(status: 1, message: "The fold spatial grid limit must be in 0...16000000.")
+        }
+        guard (0...14).contains(options.maximumMipLevels) else {
+            throw MeshLoadingError(status: 1, message: "The texture level count must be in 0...14.")
         }
     }
 
