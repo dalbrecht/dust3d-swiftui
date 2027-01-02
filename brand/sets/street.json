@@ -1,0 +1,24 @@
+{
+  "light": [-3.4, -4.8, 10],
+  "wide": {
+    "size": [2880, 1800],
+    "camera": { "position": [0, -14, 3.3], "target": [0, 0, 2.36], "lens": 35 },
+    "stage": { "center": [-0.1, -0.4], "size": [3.3, 1.9], "height": 0.44 },
+    "drum": { "center": [5.15, -0.9], "radius": 0.72, "height": 0.8 },
+    "cast": {
+      "camel": { "at": [-3.35, -1.0, 0], "scale": 2.55, "turn": 52 },
+      "alien": { "at": [-0.1, -0.45, 0.44], "scale": 2.75, "turn": 0 },
+      "dragon": { "at": [2.75, -0.95, 0], "scale": 2.6, "turn": -14 },
+      "cockatoo": { "at": [5.15, -0.9, 0.8], "scale": 1.75, "turn": -38 }
+    }
+  },
+  "phone": {
+    "size": [1200, 1380],
+    "camera": { "position": [0, -14, 3.6], "target": [0, 0, 3.02], "lens": 58 },
+    "stage": { "center": [-1.25, -0.4], "size": [2.7, 1.9], "height": 0.44 },
+    "cast": {
+      "alien": { "at": [-1.25, -0.45, 0.44], "scale": 2.5, "turn": 8 },
+      "dragon": { "at": [1.55, -0.9, 0], "scale": 2.45, "turn": -16 }
+    }
+  }
+}
