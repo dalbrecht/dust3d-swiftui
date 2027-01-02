@@ -4,6 +4,7 @@
 
 - Show the licenses of the libraries in the engine in the About panel. Mote3D previously showed only the Dust3D license.
 - Remove the original Qt app, its copy of the engine, its libraries and its build jobs from this repository. The original project still offers Dust3D.
+- Add a node where you click in add mode. Previously, the click could turn add mode off without adding anything (#719).
 - Name the app Mote3D, a product of its own that began as a fork of Dust3D. Menus, windows, the About panel, the DMG and Finder previews use the new name. `.ds3` files open as before. macOS treats it as a new app, so window positions and recent files start fresh, and nodes copied in an older build need to be copied again.
 - Smooth textures on models that look small on screen. Previously, fine patterns could flicker as the model moved (#180).
 - Give each part more texture detail in previews of models with many parts, by laying out textures as densely as the original app.
