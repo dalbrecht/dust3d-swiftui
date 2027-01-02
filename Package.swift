@@ -32,6 +32,7 @@ let package = Package(
             resources: [
                 .copy("Shaders.metal"), .copy("ApplicationLicense.txt"), .copy("ApplicationContributors.txt"),
                 .copy("ApplicationSupporters.txt"), .copy("ApplicationAuthors.txt"), .copy("ACKNOWLEDGEMENTS.html"),
+                .copy("ApplicationThirdPartyNotices.txt"),
             ]),
         .testTarget(
             name: "Dust3DRenderingTests", dependencies: ["Dust3DRendering", "Dust3DKit", "Dust3DDocument"]),
