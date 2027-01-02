@@ -376,7 +376,8 @@ struct EditorRootView: View {
                         canvasWithGetStarted
                     }
                     .frame(minWidth: 300)
-                    preview.frame(minWidth: 240, idealWidth: 320)
+                    // Without a mesh nothing in the preview stretches, and the split view would shrink to fit it.
+                    preview.frame(minWidth: 240, idealWidth: 320, maxHeight: .infinity, alignment: .top)
                 }
                 Divider()
                 HStack {
@@ -690,6 +691,7 @@ struct EditorRootView: View {
                     Button("Retry Preview") { retryPreview?() }
                         .disabled(retryPreview == nil)
                 }
+                .frame(maxHeight: .infinity)
             } else if let mesh = draftMesh ?? store.mesh {
                 let materialRevision = store.materialViewportRevision
                 MeshViewport(
