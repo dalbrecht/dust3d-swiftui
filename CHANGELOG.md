@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Stop rebuilding the front window continuously while nothing changes. It used memory for as long as the window was open and could end in a crash (#717).
 - Show the licenses of the libraries in the engine in the About panel. Mote3D previously showed only the Dust3D license.
 - Remove the original Qt app, its copy of the engine, its libraries and its build jobs from this repository. The original project still offers Dust3D.
 - Name the app Mote3D, a product of its own that began as a fork of Dust3D. Menus, windows, the About panel, the DMG and Finder previews use the new name. `.ds3` files open as before. macOS treats it as a new app, so window positions and recent files start fresh, and nodes copied in an older build need to be copied again.
