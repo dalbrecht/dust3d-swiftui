@@ -1,9 +1,11 @@
-# Temporary app icons
+# App icons
 
-The editor has a teal cube marked **E**; the viewer has a blue cube marked **V**.
-These original geometric placeholders identify the local apps in the Dock and Finder
-until final artwork is designed. The `.icns` files are app resources, not snapshot
-baselines. They use the repository's MIT license.
+Mote3D's creature has one finished eye and one that is still dots and sticks, on violet. Mote3D Viewer shows the
+finished creature on blue. Each icon is one whole object on a smooth background, so it stays clear in the Dock. The
+`.icns` files are app resources, not snapshot baselines. They are named after the SwiftPM products.
+
+The icons and the artwork in `brand/` are Mote3D's identity. They are not covered by the repository's MIT license:
+all rights are reserved.
 
 `script/build_and_run.sh` copies the appropriate icon into each bundle and declares
 `CFBundleIconFile` before ad-hoc signing. After verification, it refreshes the app
@@ -19,17 +21,13 @@ unchanged modification times. Local packaging can override the ZIP directory wit
 `DUST3D_ARCHIVE_OUTPUT_DIR`; it defaults to `dist/`.
 See Apple's [application registration guidance](https://developer.apple.com/library/archive/documentation/Carbon/Conceptual/LaunchServicesConcepts/LSCConcepts/LSCConcepts.html).
 
-Regenerate with macOS AppKit and the built-in `iconutil` (no new dependencies):
+To change the icons, edit `brand/icon/icon_scene.py`, then run the following. It needs Blender 5.3 or later and
+macOS's `swiftc` and `iconutil`.
 
 ```sh
-icon_work_dir="$(mktemp -d)"
-xcrun swift -module-cache-path "$icon_work_dir/modules" script/generate_app_icons.swift "$icon_work_dir"
-iconutil -c icns "$icon_work_dir/Dust3DEditor.iconset" -o assets/app-icons/Dust3DEditor.icns
-iconutil -c icns "$icon_work_dir/Dust3DViewer.iconset" -o assets/app-icons/Dust3DViewer.icns
-rm -rf "$icon_work_dir"
+./brand/icon/build_icons.sh
 ./script/check_app_icons.sh
 ```
 
-The generator draws at every standard 16–512 point size at 1× and 2×. Verify the
-packaged bundle's icon declaration and signed resource after rebuilding; Dock
-appearance remains a manual native check.
+The 16 and 32 pixel images are framed closer, with heavier features. Verify the packaged bundle's icon
+declaration and signed resource after rebuilding; Dock appearance remains a manual native check.

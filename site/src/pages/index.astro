@@ -1,0 +1,23 @@
+---
+import Street from '../street/Street.astro';
+import Hero from '../components/Hero.astro';
+import Toy from '../components/Toy.astro';
+import Real from '../components/Real.astro';
+import Tricks from '../components/Tricks.astro';
+import Ways from '../components/Ways.astro';
+import Get from '../components/Get.astro';
+import Footer from '../components/Footer.astro';
+import icon from '../../../brand/icon/mark.svg?url';
+---
+
+<Street title="Mote3D: join a few dots, get a body" description="Mote3D is a 3D modeling app for your Mac. Draw a creature as connected dots, and a solid body grows around them." app="violet" icon={icon}>
+  <Hero />
+  <main id="main">
+    <section class="paper" id="make" style="--sheet: var(--sun)"><Toy /></section>
+    <section class="paper" id="real" style="--sheet: var(--lime)"><Real /></section>
+    <section class="paper" id="cast" style="--sheet: var(--violet)"><Tricks /></section>
+    <section class="paper" id="guides" style="--sheet: var(--ground)"><Ways /></section>
+    <section class="paper" id="get" style="--sheet: #a9dcff"><Get /></section>
+  </main>
+  <Footer air="#a9dcff" />
+</Street>

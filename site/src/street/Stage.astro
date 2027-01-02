@@ -1,0 +1,50 @@
+---
+/**
+ * A rendered street with live characters in it. Click one, or press its button, to see it move.
+ * Each shape has a picture of the empty street and a picture of its cast, which shows until the 3D loads.
+ */
+interface Picture { street: string; cast: string }
+interface Props {
+  /** The street's JSON file: its light, and a layout for each shape. */
+  street: { light: number[]; wide: any; phone: any };
+  pictures: { wide: Picture; phone: Picture };
+  /** Describes the whole picture. */
+  alt: string;
+  /** Model files by character name. */
+  models: Record<string, string>;
+  /** What each character does when pressed. */
+  pokes: Record<string, { clip: string; label: string }>;
+  idle?: string;
+}
+const { street, pictures, alt, models, pokes, idle = 'idle' } = Astro.props;
+// The same width as in the styles below.
+const phoneQuery = '(max-width: 40rem)';
+const { light, wide, phone } = street;
+const data = { phoneQuery, light, layouts: { wide, phone }, models, pokes, idle };
+---
+
+<street-stage data-stage={JSON.stringify(data)}>
+  <picture class="set">
+    <source media={phoneQuery} srcset={pictures.phone.street} width={phone.size[0]} height={phone.size[1]} />
+    <img src={pictures.wide.street} alt={alt} width={wide.size[0]} height={wide.size[1]} fetchpriority="high" />
+  </picture>
+  <picture class="cast-still">
+    <source media={phoneQuery} srcset={pictures.phone.cast} />
+    <img src={pictures.wide.cast} alt="" />
+  </picture>
+</street-stage>
+
+<style is:global>
+  street-stage { position: relative; display: block; aspect-ratio: 8 / 5; background: linear-gradient(transparent 82%, var(--ground) 82%); }
+  street-stage > canvas, street-stage picture img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  street-stage > canvas { pointer-events: none; }
+  street-stage .cast-still[hidden] { display: none; }
+  /* The painted ground runs on into the page's ground. */
+  street-stage .set { position: absolute; inset: 0; mask-image: linear-gradient(#000 88%, transparent 99%); }
+  street-stage .poke { position: absolute; padding: 0; border: 0; border-radius: 1.5rem; background: none; cursor: pointer; }
+  @media (max-width: 40rem) { street-stage { aspect-ratio: 20 / 23; } }
+</style>
+
+<script>
+  import './stage.js';
+</script>

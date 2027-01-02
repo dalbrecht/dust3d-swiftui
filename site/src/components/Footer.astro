@@ -1,0 +1,22 @@
+---
+import StreetStrip from '../street/StreetStrip.astro';
+import Wordmark from './Wordmark.astro';
+interface Props { /** The color of the page above the street. */ air: string }
+const { air } = Astro.props;
+---
+
+<footer>
+  <div style={`background:${air}`}><StreetStrip seed={29} short {air} avoid={air} /></div>
+  <div class="paper foot" style="--sheet: var(--ink)">
+    <a class="top" href="#top" aria-label="Back to the top"><Wordmark light /></a>
+    <p>Mote3D began as a fork of <a href="https://github.com/huxingyi/dust3d">Dust3D</a> by Jeremy HU and contributors. It is available under the MIT License, and it is not affiliated with the Dust3D project.</p>
+    <p>The name, the artwork and the four characters are © 2027 Don Albrecht.</p>
+  </div>
+</footer>
+
+<style>
+  .foot { color: #fff; display: grid; gap: 1rem; padding-block: 3rem 3.5rem; font-size: 1rem; }
+  .top { width: 9rem; margin-bottom: 0.5rem; }
+  .foot p a { color: var(--sun); }
+  .foot :global(:focus-visible) { outline-color: var(--sun); }
+</style>

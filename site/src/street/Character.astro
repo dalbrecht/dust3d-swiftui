@@ -1,0 +1,47 @@
+---
+/**
+ * A live character. Drag it or use the arrow keys to turn it; click it, or press a clip's button, to see it move.
+ * `still` is shown until the 3D loads, and stays if 3D is not available.
+ */
+interface Props {
+  name: string;
+  model: string;
+  still: string;
+  /** Clip names in the model, with their button labels. */
+  clips: Record<string, string>;
+  /** The clip that plays from the start, unless the visitor prefers reduced motion. */
+  autoplay?: string;
+  /** Degrees the character is turned at first. */
+  turn?: number;
+  /** The model's nodes and edges. Adds a button that shows them inside the body. */
+  dots?: { nodes: (number | string)[][]; edges: number[][] };
+}
+const { name, model, still, clips, autoplay, turn = 28, dots } = Astro.props;
+---
+
+<street-character data-model={model} data-turn={turn} data-autoplay={autoplay}>
+  <div class="view">
+    <img src={still} alt={`The ${name}`} width="640" height="640" loading="lazy" decoding="async" />
+  </div>
+  <div class="clips" role="group" aria-label={`Play the ${name}`} hidden>
+    {Object.entries(clips).map(([clip, label]) => (
+      <button class="button is-paper" type="button" data-clip={clip} aria-pressed="false">{label}</button>
+    ))}
+    {dots && <button class="button is-paper" type="button" data-dots={JSON.stringify(dots)} aria-pressed="false">Dots</button>}
+  </div>
+</street-character>
+
+<style is:global>
+  street-character { display: grid; justify-items: center; gap: 0.75rem; }
+  street-character .view { position: relative; width: 100%; aspect-ratio: 1; touch-action: pan-y; }
+  street-character .view > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  street-character canvas { cursor: grab; }
+  street-character canvas:active { cursor: grabbing; }
+  street-character .clips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+  street-character .clips[hidden] { display: none; }
+  street-character .button { min-height: 2.75rem; padding: 0.4rem 1rem; font-size: 1rem; }
+</style>
+
+<script>
+  import './character.js';
+</script>

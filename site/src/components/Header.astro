@@ -1,0 +1,23 @@
+---
+import Wordmark from './Wordmark.astro';
+const links = [['/#make', 'Make one'], ['/#cast', 'The cast'], ['/changelog/', 'What’s new'], ['/#speck', 'Start from a speck'], ['/#straight', 'Straight to it']];
+---
+
+<header>
+  <a class="home" href="/" aria-label="Mote3D home"><Wordmark /></a>
+  <nav aria-label="Main">
+    {links.map(([href, label]) => <a href={href} aria-current={Astro.url.pathname.replace(/\/?$/, '/') === href ? 'page' : undefined}>{label}</a>)}
+  </nav>
+</header>
+
+<style>
+  header { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; padding: 2.25rem var(--edge) 0; }
+  .home { display: block; width: clamp(8.5rem, 15vw, 11.5rem); }
+  nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  a { color: var(--ink); font-weight: 700; text-decoration: none; padding-block: 0.5rem; }
+  a:hover, a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; }
+  @media (max-width: 40rem) {
+    nav { margin-top: 1.25rem; gap: 0 1.25rem; }
+    nav a { padding-block: 0.3rem; font-size: 1.0625rem; }
+  }
+</style>

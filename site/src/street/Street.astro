@@ -1,0 +1,25 @@
+---
+/** The page every site on the street starts from. `app` picks the identity color. */
+import './street.css';
+interface Props { title: string; description: string; app: 'violet' | 'blue' | 'yellow' | 'teal'; icon?: string }
+const { title, description, app, icon } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-app={app}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#74c7ff" />
+    {icon && <link rel="icon" href={icon} type="image/svg+xml" />}
+  </head>
+  <body>
+    <a class="skip button" href="#main">Skip to content</a>
+    <slot />
+    <script>
+      import './street.js';
+    </script>
+  </body>
+</html>

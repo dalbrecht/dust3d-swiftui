@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Give Mote3D and Mote3D Viewer their own icons in place of the lettered cubes.
 - Show the licenses of the libraries in the engine in the About panel. Mote3D previously showed only the Dust3D license.
 - Remove the original Qt app, its copy of the engine, its libraries and its build jobs from this repository. The original project still offers Dust3D.
 - Add a node where you click in add mode. Previously, the click could turn add mode off without adding anything (#719).

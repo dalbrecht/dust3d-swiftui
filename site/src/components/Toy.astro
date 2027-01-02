@@ -1,0 +1,92 @@
+---
+import { copyOf, flatBody, HALF, LIMITS, project, SHAPES } from './dots.js';
+const dots = copyOf('alien');
+const wide = HALF * 1.3;
+const box = `${-wide} ${-HALF} ${wide * 2} ${HALF * 2}`;
+const views = [[0, 'Front'], [90, 'Side']] as const;
+---
+
+<dot-toy>
+  <div class="words">
+    <h2>Drag a dot</h2>
+    <p>Each dot is a ball with a size. The body grows around all seven. Pull one somewhere silly.</p>
+    <p class="how">Or tap a dot, then tap where it should go. On a keyboard, arrows move a dot, and plus and minus change its size.</p>
+  </div>
+
+  <div class="page" role="application" aria-label="Seven dots and the body around them">
+    <svg class="flat" viewBox={box} preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={flatBody('alien', dots, 0)} />
+    <canvas aria-hidden="true" hidden></canvas>
+    <svg class="sticks" viewBox={box} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {SHAPES.alien.edges.map(([a, b]) => <line x1={dots[a].at[0]} y1={-dots[a].at[1]} x2={dots[b].at[0]} y2={-dots[b].at[1]} />)}
+    </svg>
+    {dots.map(({ name, at }) => (
+      <button class="dot" type="button" aria-label={name} style={`left:${50 + (project(at, 0)[0] / wide) * 50}%;top:${50 - (at[1] / HALF) * 50}%`}></button>
+    ))}
+  </div>
+
+  <div class="controls">
+    <div class="set" role="group" aria-label="Start with">
+      {Object.entries(SHAPES).map(([shape, { label }]) => (
+        <button class="button is-paper" type="button" data-shape={shape} aria-pressed={String(shape === 'alien')} disabled>{label}</button>
+      ))}
+    </div>
+    <div class="set" role="group" aria-label="Look from">
+      {views.map(([view, label]) => <button class="button is-paper" type="button" data-view={view} aria-pressed={String(view === 0)} disabled>{label}</button>)}
+    </div>
+    <label class="size">
+      <span>Size of the <b class="size-of">tummy</b></span>
+      <input type="range" min={LIMITS.r[0]} max={LIMITS.r[1]} step="0.01" value={dots[0].r} disabled />
+    </label>
+    <button class="again" type="button" data-again disabled>Start over</button>
+    <p class="note">This is a small imitation. In Mote3D you add as many dots as you like, then color, rig and animate what you made.</p>
+  </div>
+  <p class="news" role="status"></p>
+</dot-toy>
+
+<style is:global>
+  dot-toy { display: grid; gap: 1.5rem clamp(2rem, 5vw, 5rem); grid-template: 'words page' auto 'controls page' 1fr / minmax(18rem, 25rem) minmax(0, 1fr); align-items: start; }
+  dot-toy .words { grid-area: words; display: grid; gap: 1rem; }
+  dot-toy .how { font-size: 1rem; }
+  dot-toy .controls { grid-area: controls; display: grid; gap: 1.25rem; justify-items: start; }
+  dot-toy .set { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  dot-toy .set .button { min-height: 2.75rem; padding: 0.4rem 1rem; font-size: 1rem; }
+  dot-toy .button:disabled { opacity: 1; }
+  dot-toy .size { display: grid; gap: 0.25rem; width: min(100%, 20rem); font-weight: 500; }
+  dot-toy .again { min-height: 2.75rem; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--ink); text-decoration: underline 2px; text-underline-offset: 0.2em; cursor: pointer; }
+  dot-toy .note { font-size: 1rem; }
+
+  dot-toy .page {
+    grid-area: page; position: relative; aspect-ratio: 1.3; border-radius: 6px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+    background: radial-gradient(circle, #d9d2c2 1.5px, transparent 2px) 50% 50% / 2rem 2rem, var(--paper); box-shadow: var(--shadow);
+  }
+  dot-toy .page > canvas, dot-toy .page > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+  dot-toy .page > canvas, dot-toy .flat { filter: drop-shadow(10px 16px 10px rgb(21 18 31 / 0.2)); }
+  dot-toy [hidden] { display: none; }
+  dot-toy .sticks { stroke: #e2a75f; stroke-width: 0.034; stroke-linecap: round; z-index: 1; filter: drop-shadow(0 2px 1px rgb(21 18 31 / 0.35)); }
+  dot-toy .dot {
+    position: absolute; z-index: 2; width: 3rem; height: 3rem; margin: -1.5rem; padding: 0; border: 0; border-radius: 50%; background: none;
+    cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent;
+  }
+  dot-toy .dot:active { cursor: grabbing; }
+  dot-toy .dot::before {
+    content: ''; position: absolute; inset: 0.7rem; border-radius: 50%; scale: var(--r, 1); transition: box-shadow 0.25s, background-color 0.2s;
+    background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0) 45%), var(--orange);
+    box-shadow: inset -2px -3px 5px rgb(21 18 31 / 0.25), 0 3px 6px rgb(21 18 31 / 0.4);
+  }
+  dot-toy .dot:hover::before, dot-toy .dot.is-near::before { background-color: var(--sun); }
+  dot-toy .dot.is-chosen::before { background-color: var(--pink); box-shadow: inset -2px -3px 5px rgb(21 18 31 / 0.25), 0 0 0 4px #fff, 0 0 0 7px var(--ink); }
+  dot-toy .dot:focus-visible { outline-offset: -2px; border-radius: 50%; }
+  dot-toy .news { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  @media (max-width: 56rem) {
+    dot-toy { grid-template: 'words' 'page' 'controls' / minmax(0, 1fr); }
+  }
+  @media (max-width: 40rem) {
+    dot-toy .page { margin-inline: -0.5rem; aspect-ratio: 1; }
+    dot-toy .dot::before { inset: 0.85rem; }
+  }
+</style>
+
+<script>
+  import './toy.js';
+</script>

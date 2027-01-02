@@ -1,0 +1,60 @@
+---
+import { getCollection, render } from 'astro:content';
+import Street from '../street/Street.astro';
+import Cloud from '../street/Cloud.astro';
+import Character from '../street/Character.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { cast } from '../components/cast.js';
+import icon from '../../../brand/icon/mark.svg?url';
+
+// Newest first. A release without a date is still being made.
+const time = (release) => release.data.date?.getTime() ?? Infinity;
+const releases = await Promise.all(
+  (await getCollection('release')).sort((a, b) => (time(a) < time(b) ? 1 : -1)).map(async (release) => ({ ...release, ...(await render(release)) })),
+);
+const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const everyChange = 'https://github.com/dalbrecht/dust3d-swiftui/blob/master/CHANGELOG.md';
+---
+
+<Street title="What’s new in Mote3D" description="What changed in each version of Mote3D, a 3D modeling app for your Mac." app="violet" icon={icon}>
+  <div class="sky">
+    <Cloud shape={0} left="calc(var(--edge) - 2.6rem)" top="0" width="clamp(14.5rem, 23.5vw, 17.5rem)" slide={6} />
+    <Header />
+    <h1>What’s new</h1>
+  </div>
+  <main id="main" class="paper">
+    <div class="releases">
+      {releases.map(({ id, data, Content }) => (
+        <article id={id} aria-labelledby={`${id}-title`}>
+          <h2 id={`${id}-title`}>{data.title}</h2>
+          {data.date && <p class="when"><time datetime={data.date.toISOString().slice(0, 10)}>{day.format(data.date)}</time></p>}
+          <p class="summary">{data.summary}</p>
+          <div class="notes"><Content /></div>
+        </article>
+      ))}
+      <p>Want every last detail? Read <a href={everyChange}>the full list of changes</a> on GitHub.</p>
+    </div>
+    <div class="friend"><Character {...cast.dragon} autoplay="idle" /></div>
+  </main>
+  <Footer air="#f3ede0" />
+</Street>
+
+<style>
+  .sky { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(#52b6fb, #b4e2ff); padding-bottom: clamp(4rem, 8vw, 6.5rem); }
+  h1 { padding: clamp(2.5rem, 7vw, 5.5rem) var(--edge) 0; max-width: calc(78rem + 2 * var(--edge)); margin-inline: auto; }
+  main { --sheet: var(--ground); padding-inline: max(var(--edge), (100% - 78rem) / 2); display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 3rem clamp(2.5rem, 7vw, 7rem); align-items: start; }
+  .friend { position: sticky; top: 2rem; }
+  .releases { display: grid; gap: clamp(3.5rem, 7vw, 6rem); }
+  article { display: grid; gap: 1rem; }
+  .when { font-weight: 700; }
+  .summary { font-size: var(--step-1); line-height: 1.45; }
+  .notes :global(h3) { font-size: var(--step-1); margin-top: 2.25rem; }
+  .notes :global(h3 + *) { margin-top: 0.5rem; }
+  .notes :global(ul) { padding-left: 1.2rem; display: grid; gap: 0.4rem; max-width: 65ch; }
+  a { color: var(--app-deep); }
+  @media (max-width: 56rem) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    .friend { position: static; width: min(100%, 17rem); }
+  }
+</style>

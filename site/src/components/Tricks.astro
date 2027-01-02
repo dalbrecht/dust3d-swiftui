@@ -1,0 +1,52 @@
+---
+import Clip from '../street/Clip.astro';
+import Character from '../street/Character.astro';
+import { clipOf } from './clips.js';
+import { cast } from './cast.js';
+import { dotsOf } from './dots-of.js';
+
+const tricks = [
+  { who: 'camel', clip: 'sizes', title: 'Big dots, small dots', text: 'A big dot makes a hump. A small one makes an ankle. The body runs smoothly from one to the next.' },
+  { who: 'cockatoo', clip: 'mirroring', title: 'Make one side, get two', text: 'Turn on mirroring and the other side copies everything you do. The pale dots are the copies.' },
+  { who: 'dragon', clip: 'parts', title: 'Build it in parts', text: 'Horns, wings and tail are parts of their own, each with its own color. This dragon has # of them.' },
+  { who: 'alien', clip: 'animation', title: 'Give it bones, press play', text: 'Pick one of seven rigs, from biped to spider. Tie the dots to its bones, and the body walks, cheers or flaps.' },
+] as const;
+---
+
+<div class="tricks">
+  <div class="intro">
+    <h2>Look under the skin</h2>
+    <p>These four were made in Mote3D. Press <b>Dots</b> to see what each one is built from, and drag to turn it around.</p>
+  </div>
+  {tricks.map(({ who, clip, title, text }) => {
+    const dots = dotsOf(who);
+    return (
+      <article class={who}>
+        <div class="body"><Character {...cast[who]} autoplay="idle" {dots} /></div>
+        <div class="words">
+          <h3>{title}</h3>
+          <p>{text.replace('#', String(dots.parts))}</p>
+        </div>
+        <Clip {...clipOf(clip)} />
+      </article>
+    );
+  })}
+</div>
+
+<style>
+  .tricks { color: #fff; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(3rem, 6vw, 6rem) clamp(2rem, 6vw, 6rem); max-width: 78rem; margin-inline: auto; }
+  .intro { grid-column: 1 / -1; display: grid; gap: 1rem; }
+  article { display: grid; gap: 1.5rem; align-content: start; }
+  article:nth-of-type(even) { margin-top: clamp(0rem, 9vw, 9rem); margin-bottom: calc(-1 * clamp(0rem, 9vw, 9rem)); }
+  article:last-of-type { margin-bottom: 0; }
+  .words { display: grid; gap: 0.6rem; justify-items: center; text-align: center; }
+  .words p { max-width: 38ch; }
+  .body { width: min(100%, 30rem); margin-inline: auto; }
+  .body :global(.view) { background: radial-gradient(closest-side, rgb(205 190 255 / 0.9), rgb(205 190 255 / 0.68) 30%, rgb(205 190 255 / 0.32) 60%, rgb(205 190 255 / 0.1) 82%, transparent); }
+  .body :global(.button[aria-pressed='true']) { background: var(--sun); border-color: var(--ink); color: var(--ink); }
+  .tricks :global(:focus-visible) { outline-color: #fff; }
+  @media (max-width: 48rem) {
+    .tricks { grid-template-columns: minmax(0, 1fr); }
+    article:nth-of-type(even) { margin-block: 0; }
+  }
+</style>

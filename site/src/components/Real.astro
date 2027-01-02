@@ -1,0 +1,18 @@
+---
+import Clip from '../street/Clip.astro';
+import { clipOf } from './clips.js';
+---
+
+<div class="real">
+  <div class="words">
+    <h2>Now the real thing</h2>
+    <p>This is Mote3D on a Mac. The dots are on the left, and the body grows on the right. The waits are sped up.</p>
+  </div>
+  <Clip {...clipOf('alien')} />
+</div>
+
+<style>
+  .real { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); max-width: 78rem; margin-inline: auto; }
+  .words { display: grid; gap: 1rem; }
+  .real :global(.line) { font-size: var(--step-1); }
+</style>

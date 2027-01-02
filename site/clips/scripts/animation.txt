@@ -1,0 +1,25 @@
+# The alien cheers in the animation preview.
+at 1000 430
+press 0.1 Sidebar
+press 0.1 Show animations inspector
+settle
+move 1050 700 0.1
+drag 700 700 0.5
+settle
+at 880 740
+=== record ===
+wait 0.5
+say Pick an animation.
+press 0.8 Animation cheer
+wait 1
+# The pointer stays high, because scrolling over the preview zooms it.
+move 1090 180 0.5
+scroll 470 1.2
+wait 0.3
+move 1090 560 0.5
+scroll -8 0.4
+say Press play.
+press 0.6 Play
+wait 3.4
+press 0.2 Play
+wait 3.4

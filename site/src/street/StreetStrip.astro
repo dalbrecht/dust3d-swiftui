@@ -1,0 +1,188 @@
+---
+/**
+ * A cut-paper street that folds up from the ground. Decorative.
+ * Every wall recedes to one vanishing point, in the middle of the street at the height of a small creature's eyes.
+ * `avoid` is the color of the paper in front. `air` is the color behind the street, which distant rows fade into.
+ */
+interface Props { seed?: number; short?: boolean; avoid?: string; air?: string }
+const { seed = 7, short = false, avoid, air = '#a5dcff' } = Astro.props;
+
+const PAINT = ['#f4451e', '#ee1f8a', '#1c7fe2', '#7b57f0', '#ff6a00', '#1f9a48', '#c9e250', '#ffc21a'].filter((color) => color !== avoid);
+const EYE = 52;
+const INK = '#15121f';
+
+let state = seed;
+const random = () => (state = (state * 16807) % 2147483647) / 2147483647;
+const between = (low: number, high: number) => Math.round(low + random() * (high - low));
+
+const channels = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+const mix = (a: string, b: string, amount: number) => {
+  const other = channels(b);
+  return '#' + channels(a).map((value, i) => Math.round(value + (other[i] - value) * amount).toString(16).padStart(2, '0')).join('');
+};
+
+type Point = [number, number];
+const path = (points: Point[]) => `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`;
+
+interface Row { name: string; count: number; low: number; high: number; lift: number; haze: number; depth: number; doors?: boolean }
+
+function makeRow({ name, count, low, high, lift, haze, depth, doors }: Row) {
+  // Every color is used once before any is used again, and never twice in a row.
+  let last = '';
+  let bag: string[] = [];
+  const nextColor = () => {
+    if (!bag.length) bag = [...PAINT];
+    const choices = bag.filter((color) => color !== last);
+    last = choices[between(0, choices.length - 1)];
+    bag = bag.filter((color) => color !== last);
+    return last;
+  };
+  let x = 0;
+  const plans = Array.from({ length: count }, () => {
+    const columns = between(2, 4);
+    const width = columns * 46 + 18;
+    const plan = { x, width, columns, color: mix(nextColor(), air, haze), roof: between(0, 2), wall: between(low, high) };
+    x += width + between(6, 34);
+    return plan;
+  });
+  const middle = x / 2;
+
+  const items = plans.map(({ x, width, columns, color, roof, wall }) => {
+    const rise = roof === 0 ? 0 : 34;
+    const height = wall + rise;
+    const step = width * 0.28;
+    const outline = ([
+      [[0, 0], [width, 0], [width, height], [0, height]],
+      [[0, rise], [width / 2, 0], [width, rise], [width, height], [0, height]],
+      [[0, rise], [step, rise], [step, 0], [width - step, 0], [width - step, rise], [width, rise], [width, height], [0, height]],
+    ] as Point[][])[roof];
+
+    // Far from the middle the walls would become very long, so their reach is limited.
+    const pull = Math.max(-46, Math.min(46, (middle - x - width / 2) * depth));
+    const recede = ([px, py]: Point): Point => [px + pull, py + (height + lift - EYE - py) * depth];
+    const sides = outline.map((from, i) => {
+      const to = outline[(i + 1) % outline.length];
+      const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+      // The outline runs clockwise, so (dy, -dx) points outward. The light comes from the upper left.
+      const light = (-0.62 * dy + 0.78 * dx) / Math.hypot(dx, dy);
+      const tone = light > 0 ? mix(color, '#ffffff', light * 0.42) : mix(color, INK, light * -0.68);
+      return { shape: path([from, to, recede(to), recede(from)]), tone };
+    });
+
+    const windows = [];
+    const floor = doors ? height - 62 : height - 14;
+    for (let y = rise + 18; y + 30 < floor; y += 50) {
+      for (let column = 0; column < columns; column++) windows.push({ x: 18 + column * 46, y, lit: random() < 0.3 });
+    }
+    return {
+      x, width, height, color, sides, windows,
+      face: path(outline),
+      shop: doors && columns > 2 ? [14, width - 14 - (columns - 2) * 15].map((left) => ({ x: left, y: height - 42, width: (columns - 2) * 15 })) : [],
+      door: doors ? { x: width / 2 - 17, y: height - 48, awning: PAINT[between(0, PAINT.length - 1)] } : null,
+      // The middle is nearest to the viewer, and stands up first.
+      near: 100 - Math.round(Math.abs(x + width / 2 - middle) / 40),
+      order: Math.abs(x + width / 2 - middle) / 150,
+    };
+  });
+  return { name, items, width: x, lift };
+}
+
+const rows = [
+  makeRow({ name: 'far', count: 22, low: short ? 80 : 150, high: short ? 104 : 200, lift: 40, haze: 0.56, depth: 0.05 }),
+  makeRow({ name: 'middle', count: 20, low: short ? 70 : 118, high: short ? 92 : 168, lift: 24, haze: 0.2, depth: 0.075 }),
+  makeRow({ name: 'front', count: 20, low: short ? 62 : 84, high: short ? 80 : 130, lift: 0, haze: 0, depth: 0.1, doors: true }),
+];
+
+const trees = Array.from({ length: 9 }, (_, i) => ({
+  x: (i - 4) * 330 + between(-90, 90),
+  size: between(44, 62) * (short ? 0.72 : 1),
+  color: ['#1f9a48', '#c9e250', '#1f9a48', '#ff6a00'][i % 4],
+}));
+const gloss = `shine-${seed}`;
+---
+
+<div class:list={['street', { short }]} style={`--air:${air}`} aria-hidden="true" data-street>
+  <div class="ground"></div>
+  {rows.map(({ name, items, width, lift }, layer) => (
+    <div class={`layer ${name}`} style={`width:${width}px;margin-left:${-width / 2}px;--lift:${lift}px`}>
+      <div class="row fold" data-fold>
+        {items.map(({ x, width, height, color, sides, windows, face, shop, door, near, order }) => (
+          <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={`left:${x}px;z-index:${near};--i:${(order + layer * 5).toFixed(1)}`}>
+            {sides.map(({ shape, tone }) => <path d={shape} fill={tone} stroke={tone} stroke-width="0.6" />)}
+            <path d={face} fill={color} />
+            {windows.map(({ x, y, lit }) => (
+              <>
+                <path d={`M${x} ${y}h28v28h-28z`} fill={mix(color, INK, 0.5)} />
+                <path d={`M${x + 6} ${y + 6}h22v22h-22z`} fill={lit ? '#ffd34d' : '#fff3d1'} opacity={name === 'far' ? 0.65 : 1} />
+                <path d={`M${x - 3} ${y + 28}h34v4h-34z`} fill={mix(color, '#ffffff', 0.45)} />
+              </>
+            ))}
+            {shop.map(({ x, y, width }) => (
+              <>
+                <path d={`M${x} ${y}h${width}v26h-${width}z`} fill={mix(color, INK, 0.5)} />
+                <path d={`M${x + 5} ${y + 5}h${width - 5}v21h-${width - 5}z`} fill="#fff3d1" />
+                <path d={`M${x - 2} ${y + 26}h${width + 4}v4h-${width + 4}z`} fill={mix(color, '#ffffff', 0.45)} />
+              </>
+            ))}
+            {door && (
+              <>
+                <path d={`M${door.x} ${door.y}h34v48h-34z`} fill={mix(color, INK, 0.62)} />
+                <path d={`M${door.x + 6} ${door.y + 6}h28v42h-28z`} fill={mix(color, INK, 0.3)} />
+                <path d={`M${door.x - 2} ${door.y + 8}h50l6 12h-50z`} fill={INK} opacity="0.3" />
+                <path d={`M${door.x - 4} ${door.y - 8}h42l8 16h-58z`} fill={door.awning} />
+                <path d={`M${door.x - 12} ${door.y + 8}h58v5h-58z`} fill={mix(door.awning, INK, 0.28)} />
+              </>
+            )}
+          </svg>
+        ))}
+      </div>
+    </div>
+  ))}
+  <div class="layer trees">
+    <svg class="sizes" width="0" height="0">
+      <radialGradient id={gloss} cx="0.34" cy="0.28" r="0.78">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.7" />
+        <stop offset="0.45" stop-color="#fff" stop-opacity="0" />
+        <stop offset="1" stop-color={INK} stop-opacity="0.34" />
+      </radialGradient>
+    </svg>
+    {trees.map(({ x, size, color }) => (
+      <svg class="tree" width={size * 2} height={size * 1.9} viewBox="0 0 100 95" style={`left:${x - size}px`}>
+        <ellipse cx="66" cy="90" rx="30" ry="4.5" fill={INK} opacity="0.22" />
+        <path d="M47 50h6v41h-6z" fill="#d99a55" />
+        <path d="M51 50h2v41h-2z" fill="#a86f34" />
+        <circle cx="50" cy="32" r="26" fill={color} />
+        <circle cx="50" cy="32" r="26" fill={`url(#${gloss})`} />
+      </svg>
+    ))}
+  </div>
+</div>
+
+<style>
+  .street { --front: 3.5rem; position: relative; height: 20.75rem; overflow: hidden; pointer-events: none; }
+  .street.short { height: 15rem; }
+  .ground {
+    position: absolute; inset: auto 0 0; height: calc(var(--front) + 46px);
+    background: linear-gradient(color-mix(in srgb, #d9c7a4 60%, var(--air)), #d8c8aa 46px, #efe3cb 62px, #f6eddb);
+  }
+  .layer {
+    position: absolute; left: 50%; bottom: calc(var(--front) + var(--lift, 0px)); height: 0;
+    translate: calc(var(--look, 0) * var(--slide) * -1px) calc(var(--rise, 0) * var(--slide) * 1px);
+  }
+  .far { --slide: 4; }
+  .middle { --slide: 11; }
+  .front { --slide: 22; }
+  .trees { --slide: 40; bottom: 1.9rem; }
+  .row { position: absolute; inset: auto 0 0; height: 0; }
+  .row > svg { position: absolute; bottom: 0; max-width: none; overflow: visible; }
+  .middle svg { filter: drop-shadow(7px 2px 7px rgb(60 28 20 / 0.34)); }
+  .front svg { filter: drop-shadow(10px 3px 9px rgb(40 18 24 / 0.42)); }
+  .tree { position: absolute; bottom: 0; max-width: none; }
+  .sizes { position: absolute; }
+  @media (max-width: 40rem) {
+    .street { --front: 2.75rem; height: 15.5rem; }
+    .street.short { height: 11rem; }
+    .layer { scale: 0.7; transform-origin: 50% 100%; }
+    .trees { bottom: 1.7rem; }
+  }
+</style>
