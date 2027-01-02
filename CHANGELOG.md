@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Combine overlapping parts whose faces share a tilted plane. Previously, mesh generation could fail on a coordinate error.
 - Import a GLB file into a part from the part role section. The model follows the part's nodes. Moved, nested and repeated objects keep their place. The preview names anything left out, such as rigs, animation and extra materials (#143).
 - Show a picture of each part and group in the sidebar. Parts without geometry keep their symbol.
 - Keep a half-typed value in the surface finish and multi-selection smoothing, color and wrapping fields when something else in the document changes, and apply it with Return.
