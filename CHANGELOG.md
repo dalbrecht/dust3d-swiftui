@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-- Fill the window with the canvas and preview in a blank document. Previously, both collapsed and left no room to draw the first node (#718).
 - Show the licenses of the libraries in the engine in the About panel. Mote3D previously showed only the Dust3D license.
 - Remove the original Qt app, its copy of the engine, its libraries and its build jobs from this repository. The original project still offers Dust3D.
 - Name the app Mote3D, a product of its own that began as a fork of Dust3D. Menus, windows, the About panel, the DMG and Finder previews use the new name. `.ds3` files open as before. macOS treats it as a new app, so window positions and recent files start fresh, and nodes copied in an older build need to be copied again.
@@ -12,6 +11,7 @@
 - Show bones, hide the model, or color it by one bone's weights in the animation preview (#343).
 - Pack the editor as a DMG for Apple Silicon and Intel Macs. Signing and notarizing need an Apple Developer account (#147).
 - Color the seams between combined parts from the parts they join. Previously, some seams turned gray in previews and exports.
+- Fill the window with the canvas and preview in a blank document. Previously, both collapsed and left no room to draw the first node (#718).
 - Keep the original faces of combined parts. Previously, some models gained many extra faces.
 - Write the file ID and other standard sections in FBX exports, as the original app does.
 - Combine overlapping parts whose faces share a tilted plane. Previously, mesh generation could fail on a coordinate error.
