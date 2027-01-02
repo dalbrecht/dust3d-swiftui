@@ -13,6 +13,7 @@
 - Show bones, hide the model, or color it by one bone's weights in the animation preview (#343).
 - Pack the editor as a DMG for Apple Silicon and Intel Macs. Signing and notarizing need an Apple Developer account (#147).
 - Color the seams between combined parts from the parts they join. Previously, some seams turned gray in previews and exports.
+- Fill the window with the canvas and preview in a blank document. Previously, both collapsed and left no room to draw the first node (#718).
 - Keep the original faces of combined parts. Previously, some models gained many extra faces.
 - Write the file ID and other standard sections in FBX exports, as the original app does.
 - Combine overlapping parts whose faces share a tilted plane. Previously, mesh generation could fail on a coordinate error.

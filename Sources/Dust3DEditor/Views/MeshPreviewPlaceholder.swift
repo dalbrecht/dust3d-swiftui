@@ -9,5 +9,6 @@ struct MeshPreviewPlaceholder: View {
         } description: {
             Text(message ?? "Open a .ds3 model to begin editing.").foregroundStyle(.primary)
         }
+        .frame(maxHeight: .infinity)
     }
 }
