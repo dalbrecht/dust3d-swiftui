@@ -32,8 +32,8 @@ final class ApplicationAboutPanelTests: XCTestCase {
         }
         XCTAssertEqual(
             (options[.credits] as? NSAttributedString)?.string,
-            license + "\n\nAuthors\n\nEmbedded authors\n\nContributors\n\nEmbedded contributors"
-                + "\n\nSupporters\n\nEmbedded supporters")
+            ApplicationAboutPanel.origin + "\n\n" + license + "\n\nDust3D Authors\n\nEmbedded authors"
+                + "\n\nDust3D Contributors\n\nEmbedded contributors\n\nDust3D Supporters\n\nEmbedded supporters")
         XCTAssertFalse(usedDevelopment)
     }
 
@@ -65,7 +65,7 @@ final class ApplicationAboutPanelTests: XCTestCase {
             return development
         }
         XCTAssertTrue(usedDevelopment)
-        XCTAssertTrue(((options[.credits] as? NSAttributedString)?.string ?? "").hasPrefix("Development license"))
+        XCTAssertTrue(((options[.credits] as? NSAttributedString)?.string ?? "").contains("Development license"))
     }
 
     private func resourceFixture(at url: URL, identifier: String) throws -> Bundle {
@@ -83,9 +83,9 @@ final class ApplicationAboutPanelTests: XCTestCase {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
         let license = try String(contentsOf: root.appendingPathComponent("LICENSE"), encoding: .utf8)
-        let options = ApplicationAboutPanel.options(applicationName: "Dust3D Editor QA")
-        XCTAssertEqual(options[.applicationName] as? String, "Dust3D Editor QA")
-        XCTAssertTrue((options[.credits] as? NSAttributedString)?.string.hasPrefix(license) == true)
+        let options = ApplicationAboutPanel.options(applicationName: "Mote3D QA")
+        XCTAssertEqual(options[.applicationName] as? String, "Mote3D QA")
+        XCTAssertTrue((options[.credits] as? NSAttributedString)?.string.contains(license) == true)
         XCTAssertEqual(
             options[NSApplication.AboutPanelOptionKey(rawValue: "Copyright")] as? String,
             "Copyright (c) 2018 Dust3D Project")
@@ -101,15 +101,16 @@ final class ApplicationAboutPanelTests: XCTestCase {
             .replacingOccurrences(of: "\r\n", with: "\n")
         let contributors = try String(contentsOf: root.appendingPathComponent("CONTRIBUTORS"), encoding: .utf8)
         let supporters = try String(contentsOf: root.appendingPathComponent("SUPPORTERS"), encoding: .utf8)
-        let options = ApplicationAboutPanel.options(applicationName: "Dust3D Viewer")
+        let options = ApplicationAboutPanel.options(applicationName: "Mote3D Viewer")
         XCTAssertEqual(
             (options[.credits] as? NSAttributedString)?.string,
-            license + "\n\nAuthors\n\n" + authors + "\n\nContributors\n\n" + contributors
-                + "\n\nSupporters\n\n" + supporters)
+            "Mote3D is an independent product that began as a fork of Dust3D.\n\n" + license
+                + "\n\nDust3D Authors\n\n" + authors + "\n\nDust3D Contributors\n\n" + contributors
+                + "\n\nDust3D Supporters\n\n" + supporters)
     }
 
     func testMissingAttributionResourcesRemainVisible() {
-        let options = ApplicationAboutPanel.options(applicationName: "Dust3D Viewer", licenseURL: nil)
+        let options = ApplicationAboutPanel.options(applicationName: "Mote3D Viewer", licenseURL: nil)
         let credits = (options[.credits] as? NSAttributedString)?.string ?? ""
         XCTAssertTrue(credits.contains("the bundled ApplicationAuthors.txt file is missing"))
         XCTAssertTrue(credits.contains("the bundled ApplicationContributors.txt file is missing"))
@@ -126,7 +127,7 @@ final class ApplicationAboutPanelTests: XCTestCase {
             cause = error.localizedDescription
         }
         let options = ApplicationAboutPanel.options(
-            applicationName: "Dust3D Viewer", licenseURL: missing, authorsURL: missing, contributorsURL: missing,
+            applicationName: "Mote3D Viewer", licenseURL: missing, authorsURL: missing, contributorsURL: missing,
             supportersURL: missing)
         let credits = (options[.credits] as? NSAttributedString)?.string ?? ""
         for resource in [
@@ -139,14 +140,14 @@ final class ApplicationAboutPanelTests: XCTestCase {
 
     func testCurrentGraphQABundleKeepsItsQADistinctionInNativeAbout() {
         let name = BuildIdentityPresentation.applicationName(
-            bundleIdentifier: "org.dust3d.editor.graph-stack-qa", fallback: "Dust3D Editor")
-        XCTAssertEqual(name, "Dust3D Editor QA")
+            bundleIdentifier: "com.dalbrecht.mote3d.graph-stack-qa", fallback: "Mote3D")
+        XCTAssertEqual(name, "Mote3D QA")
         let options = ApplicationAboutPanel.options(applicationName: name)
-        XCTAssertEqual(options[.applicationName] as? String, "Dust3D Editor QA")
+        XCTAssertEqual(options[.applicationName] as? String, "Mote3D QA")
     }
 
     func testMissingLicenseIsVisibleInsteadOfSilentlyDroppingAttribution() {
-        let options = ApplicationAboutPanel.options(applicationName: "Dust3D Viewer", licenseURL: nil)
+        let options = ApplicationAboutPanel.options(applicationName: "Mote3D Viewer", licenseURL: nil)
         let credits = (options[.credits] as? NSAttributedString)?.string ?? ""
         XCTAssertTrue(credits.contains("ApplicationLicense.txt"))
         XCTAssertTrue(credits.contains("missing"))

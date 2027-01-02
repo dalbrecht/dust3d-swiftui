@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class PackagingProcessRaceTests(unittest.TestCase):
-    def run_scenario(self, arguments, application_name, launch_during_product=None, fail_during_product=None):
+    def run_scenario(self, arguments, product_name, application_name, launch_during_product=None, fail_during_product=None):
         with tempfile.TemporaryDirectory() as directory:
             temporary = Path(directory)
             root = temporary / 'source'
@@ -47,7 +47,7 @@ if [ "$3" = "$PACKAGING_TEST_FAIL_PRODUCT" ]; then echo "Provider compilation fi
             (scripts / 'package_file_preview_extensions.sh').chmod(0o755)
             icons = root / 'assets/app-icons'
             icons.mkdir(parents=True)
-            (icons / (application_name + '.icns')).write_bytes(b'icns-fixture')
+            (icons / (product_name + '.icns')).write_bytes(b'icns-fixture')
             output = temporary / 'apps'
             bundle = output / (application_name + '.app')
             executable = bundle / 'Contents/MacOS' / application_name
@@ -57,7 +57,7 @@ if [ "$3" = "$PACKAGING_TEST_FAIL_PRODUCT" ]; then echo "Provider compilation fi
                                DUST3D_APP_OUTPUT_DIR=str(output),
                                DUST3D_ARCHIVE_OUTPUT_DIR=str(temporary / 'archives'),
                                PACKAGING_TEST_RUNNING_MARKER=str(marker),
-                               PACKAGING_TEST_LAUNCH_PRODUCT=launch_during_product or application_name,
+                               PACKAGING_TEST_LAUNCH_PRODUCT=launch_during_product or product_name,
                                PACKAGING_TEST_FAIL_PRODUCT=fail_during_product or "")
             result = subprocess.run(['bash', str(scripts / 'build_and_run.sh'), *arguments], cwd=root,
                                     env=environment, capture_output=True, text=True, timeout=30)
@@ -70,22 +70,22 @@ if [ "$3" = "$PACKAGING_TEST_FAIL_PRODUCT" ]; then echo "Provider compilation fi
             self.assertFalse((bundle / 'Contents/Info.plist').exists())
 
     def test_should_recheck_qa_editor_after_build_before_copying(self):
-        self.run_scenario(['--editor-qa', '--build-only'], 'Dust3DEditor')
+        self.run_scenario(['--editor-qa', '--build-only'], 'Dust3DEditor', 'Mote3D')
 
     def test_should_recheck_canonical_editor_after_build_before_copying(self):
-        self.run_scenario(['--editor', '--build-only'], 'Dust3DEditor')
+        self.run_scenario(['--editor', '--build-only'], 'Dust3DEditor', 'Mote3D')
 
     def test_should_recheck_viewer_after_build_before_copying(self):
-        self.run_scenario(['--build-only'], 'Dust3DViewer')
+        self.run_scenario(['--build-only'], 'Dust3DViewer', 'Mote3DViewer')
 
     def test_should_build_quicklook_before_the_final_process_check(self):
-        self.run_scenario(['--editor', '--build-only'], 'Dust3DEditor', 'Dust3DQuickLookExtension')
+        self.run_scenario(['--editor', '--build-only'], 'Dust3DEditor', 'Mote3D', 'Dust3DQuickLookExtension')
 
     def test_should_build_thumbnails_before_the_final_process_check(self):
-        self.run_scenario(['--editor', '--build-only'], 'Dust3DEditor', 'Dust3DThumbnailExtension')
+        self.run_scenario(['--editor', '--build-only'], 'Dust3DEditor', 'Mote3D', 'Dust3DThumbnailExtension')
 
     def test_should_keep_the_existing_bundle_when_quicklook_compilation_fails(self):
-        self.run_scenario(['--editor', '--build-only'], 'Dust3DEditor', 'Dust3DQuickLookExtension', 'Dust3DQuickLookExtension')
+        self.run_scenario(['--editor', '--build-only'], 'Dust3DEditor', 'Mote3D', 'Dust3DQuickLookExtension', 'Dust3DQuickLookExtension')
 
     def test_should_keep_the_existing_bundle_when_thumbnail_compilation_fails(self):
-        self.run_scenario(['--editor', '--build-only'], 'Dust3DEditor', 'Dust3DThumbnailExtension', 'Dust3DThumbnailExtension')
+        self.run_scenario(['--editor', '--build-only'], 'Dust3DEditor', 'Mote3D', 'Dust3DThumbnailExtension', 'Dust3DThumbnailExtension')

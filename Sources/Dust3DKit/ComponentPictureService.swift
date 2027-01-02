@@ -26,7 +26,7 @@ public protocol ComponentPictureServing: Sendable {
 public actor ComponentPictureService: ComponentPictureServing {
     /// The native batch accepts at most this many components for each generation.
     static let maximumBatch = 256
-    private static let logger = Logger(subsystem: "org.dust3d.editor", category: "component-pictures")
+    private static let logger = Logger(subsystem: "com.dalbrecht.mote3d", category: "component-pictures")
     private static let maximumOutputBytes = 64 * 1024 * 1024
 
     public init() {}

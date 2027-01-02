@@ -36,9 +36,9 @@ struct EditorClipboardCommands: Commands {
             } else {
                 NodeClipboardPasteButton(store: store).keyboardShortcut("v")
             }
-            Button("Copy Nodes as Qt XML") { store?.copyNodesAsQtXML(to: pasteboard) }
+            Button("Copy Nodes as Dust3D XML") { store?.copyNodesAsQtXML(to: pasteboard) }
                 .disabled(textView != nil || isAnimationFocused == true || store?.canCopyNodes != true)
-            Button("Paste Nodes from Qt XML File…") { store?.chooseQtXMLFile() }
+            Button("Paste Nodes from Dust3D XML File…") { store?.chooseQtXMLFile() }
                 .disabled(store?.canChooseQtXMLFile != true)
             Divider()
             Button("Select All", action: selectAll)
@@ -101,12 +101,12 @@ struct NodeClipboardMenu: View {
             Button("Copy Nodes") { store.copyNodes(to: pasteboard) }
                 .disabled(!store.canCopyNodes)
                 .help(
-                    "Native copies include nodes, linked profiles and assets. The Qt text fallback contains graph XML only."
+                    "Native copies include nodes, linked profiles and assets. Dust3D text contains graph XML only."
                 )
             Button("Cut Editable Nodes") { store.copyNodes(cut: true, to: pasteboard) }
                 .disabled(!store.canCutNodes)
                 .help(
-                    "Copies editable nodes and assets before deleting in one undo step. Qt text transfers graph XML only."
+                    "Copies editable nodes and assets before deleting in one undo step. Dust3D text has graph XML only."
                 )
             NodeClipboardPasteButton(store: store).accessibilityLabel("Paste Nodes")
         }

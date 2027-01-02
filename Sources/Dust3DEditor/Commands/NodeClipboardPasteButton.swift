@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 struct NodeClipboardTransfer: Transferable, Sendable {
     let data: Data
     var isQtText = false
-    static let contentType = UTType(exportedAs: "org.dust3d.node-clipboard.v1", conformingTo: .data)
+    static let contentType = UTType(exportedAs: "com.dalbrecht.mote3d.node-clipboard.v1", conformingTo: .data)
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(importedContentType: contentType) { data in NodeClipboardTransfer(data: data) }
         DataRepresentation(importedContentType: .utf8PlainText) { data in

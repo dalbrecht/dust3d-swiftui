@@ -15,7 +15,7 @@ EXTENSIONS = ['Dust3DQuickLookExtension', 'Dust3DThumbnailExtension']
 BUILD = r'''#!/usr/bin/env bash
 set -euo pipefail
 echo "build $DUST3D_TARGET_ARCH $DUST3D_PACKAGE_CONFIGURATION $*" >> "$RELEASE_TEST_LOG"
-app="$DUST3D_APP_OUTPUT_DIR/Dust3DEditor.app"
+app="$DUST3D_APP_OUTPUT_DIR/Mote3D.app"
 for bundle in "$app" "$app/Contents/PlugIns/Dust3DQuickLookExtension.appex" "$app/Contents/PlugIns/Dust3DThumbnailExtension.appex"; do
     name="$(basename "${bundle%.*}")"
     mkdir -p "$bundle/Contents/MacOS"
@@ -103,21 +103,21 @@ class PackageReleaseTests(unittest.TestCase):
         result, log = self.run_script('1.2.3', DUST3D_BUILD_NUMBER='7')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(log[:2], ['build arm64 release --editor --build-only', 'build x86_64 release --editor --build-only'])
-        app = self.mounted / 'Dust3DEditor.app'
+        app = self.mounted / 'Mote3D.app'
         for bundle in [app, *(app / 'Contents/PlugIns' / (name + '.appex') for name in EXTENSIONS)]:
             metadata = plistlib.loads((bundle / 'Contents/Info.plist').read_bytes())
             self.assertEqual((metadata['CFBundleShortVersionString'], metadata['CFBundleVersion']), ('1.2.3', '7'))
         self.assertEqual(os.readlink(self.mounted / 'Applications'), '/Applications')
         signatures = [line for line in log if line.startswith('codesign --force')]
         self.assertEqual([Path(line.split()[-1]).name for line in signatures],
-                         [name + '.appex' for name in EXTENSIONS] + ['Dust3DEditor.app'])
+                         [name + '.appex' for name in EXTENSIONS] + ['Mote3D.app'])
         for line in signatures:
             self.assertIn('--options runtime --sign - ', line)
             self.assertNotIn('--timestamp', line)
         self.assertEqual(sum('FilePreview.entitlements' in line for line in signatures), 2)
         self.assertFalse([line for line in log if line.startswith('xcrun')])
         self.assertEqual([line for line in log if line.startswith('export')], ['export arm64', 'export x86_64'])
-        image = self.output / 'Dust3D-Editor-1.2.3.dmg'
+        image = self.output / 'Mote3D-1.2.3.dmg'
         self.assertEqual((self.output / (image.name + '.sha256')).read_text().split(),
                          [hashlib.sha256(image.read_bytes()).hexdigest(), image.name])
         self.assertIn('Ad-hoc signed', result.stderr)
@@ -138,7 +138,7 @@ class PackageReleaseTests(unittest.TestCase):
 
     def test_rejected_notarization_keeps_the_previous_release(self):
         self.output.mkdir()
-        previous = self.output / 'Dust3D-Editor-1.2.3.dmg'
+        previous = self.output / 'Mote3D-1.2.3.dmg'
         previous.write_bytes(b'previous')
         result, _ = self.run_script('1.2.3', DUST3D_SIGNING_IDENTITY='Developer ID', DUST3D_NOTARY_PROFILE='profile',
                                     RELEASE_TEST_NOTARY_STATUS='69')

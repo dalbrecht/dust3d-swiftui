@@ -87,11 +87,11 @@ final class RecoveryCopyRegistryTests: XCTestCase {
     func testUntargetedCopyNotificationCannotBroadcastAcrossInstances() {
         let notification = Notification(
             name: EditorRecoveryCopyChannel.notification,
-            object: "org.dust3d.editor.combine-qa",
+            object: "com.dalbrecht.mote3d.combine-qa",
             userInfo: ["requestID": UUID().uuidString])
         XCTAssertNil(
             EditorRecoveryRequestChannel.requestID(
-                notification, bundleIdentifier: "org.dust3d.editor.combine-qa", processIdentifier: 42,
+                notification, bundleIdentifier: "com.dalbrecht.mote3d.combine-qa", processIdentifier: 42,
                 notificationName: EditorRecoveryCopyChannel.notification))
     }
 
@@ -99,15 +99,15 @@ final class RecoveryCopyRegistryTests: XCTestCase {
         let name = EditorRecoveryCopyChannel.notification
         let id = UUID()
         let valid = Notification(
-            name: name, object: "org.dust3d.editor.combine-qa",
+            name: name, object: "com.dalbrecht.mote3d.combine-qa",
             userInfo: ["requestID": id.uuidString, "processIdentifier": "42"])
         XCTAssertEqual(
             EditorRecoveryRequestChannel.requestID(
-                valid, bundleIdentifier: "org.dust3d.editor.combine-qa", processIdentifier: 42,
+                valid, bundleIdentifier: "com.dalbrecht.mote3d.combine-qa", processIdentifier: 42,
                 notificationName: EditorRecoveryCopyChannel.notification), id)
         XCTAssertNil(
             EditorRecoveryRequestChannel.requestID(
-                valid, bundleIdentifier: "org.dust3d.editor", processIdentifier: 42,
+                valid, bundleIdentifier: "com.dalbrecht.mote3d", processIdentifier: 42,
                 notificationName: EditorRecoveryCopyChannel.notification))
         XCTAssertNil(
             EditorRecoveryRequestChannel.requestID(
@@ -115,11 +115,11 @@ final class RecoveryCopyRegistryTests: XCTestCase {
                 notificationName: EditorRecoveryCopyChannel.notification))
         XCTAssertNil(
             EditorRecoveryRequestChannel.requestID(
-                valid, bundleIdentifier: "org.dust3d.editor.combine-qa", processIdentifier: 43,
+                valid, bundleIdentifier: "com.dalbrecht.mote3d.combine-qa", processIdentifier: 43,
                 notificationName: EditorRecoveryCopyChannel.notification))
         XCTAssertNil(
             EditorRecoveryRequestChannel.requestID(
-                valid, bundleIdentifier: "org.dust3d.editor.combine-qa", processIdentifier: 0,
+                valid, bundleIdentifier: "com.dalbrecht.mote3d.combine-qa", processIdentifier: 0,
                 notificationName: EditorRecoveryCopyChannel.notification))
         for info: [AnyHashable: Any]? in [
             ["requestID": id.uuidString, "processIdentifier": "43"],
@@ -133,8 +133,8 @@ final class RecoveryCopyRegistryTests: XCTestCase {
         ] {
             XCTAssertNil(
                 EditorRecoveryRequestChannel.requestID(
-                    Notification(name: name, object: "org.dust3d.editor.combine-qa", userInfo: info),
-                    bundleIdentifier: "org.dust3d.editor.combine-qa", processIdentifier: 42,
+                    Notification(name: name, object: "com.dalbrecht.mote3d.combine-qa", userInfo: info),
+                    bundleIdentifier: "com.dalbrecht.mote3d.combine-qa", processIdentifier: 42,
                     notificationName: EditorRecoveryCopyChannel.notification))
         }
     }

@@ -3,6 +3,9 @@ import Foundation
 
 /// Native application information; immutable build/source diagnostics remain a separate window.
 @MainActor public enum ApplicationAboutPanel {
+    /// Separates this product from the project it was forked from, whose license and credits follow it.
+    static let origin = "Mote3D is an independent product that began as a fork of Dust3D."
+
     /// Display AppKit's standard panel using the app's packaged icon/version and QA-aware name.
     /// The platform owns the panel's lifecycle. Calling this method is a user interface action.
     public static func show(applicationName: String) {
@@ -32,8 +35,8 @@ import Foundation
             at: contributorsURL, resource: "ApplicationContributors.txt", title: "Contributors")
         let supporters = resourceText(at: supportersURL, resource: "ApplicationSupporters.txt", title: "Supporters")
         let credits =
-            license + "\n\nAuthors\n\n" + authors + "\n\nContributors\n\n" + contributors
-            + "\n\nSupporters\n\n" + supporters
+            origin + "\n\n" + license + "\n\nDust3D Authors\n\n" + authors + "\n\nDust3D Contributors\n\n"
+            + contributors + "\n\nDust3D Supporters\n\n" + supporters
         var result: [NSApplication.AboutPanelOptionKey: Any] = [
             .applicationName: applicationName,
             .credits: NSAttributedString(string: credits),

@@ -146,8 +146,9 @@ UI changes MUST be validated against reference designs in `assets/designs/<route
 
 <!-- Add project-specific instructions below this line. This section is preserved across re-assembly. -->
 
-## Dust3D native Apple project
+## Mote3D native Apple project
 
+- The product is Mote3D, an independent fork of Dust3D without Qt. Use "Mote3D" in everything people see. Keep `Dust3D` in internal names, the `.ds3` format and the original project's credits. See ADR 0185.
 - The user's authorized implementation request enables direct local edits and validation. Do not require a second approval for those steps. Publishing, pushing, and merging remain separate user decisions; local delivery does not require a PR.
 - This checkout uses `master` upstream and `codex/` implementation branches. Preserve the Qt application as a reference; native targets must never link it or Qt.
 - Read `docs/coding-standards-audit.md`, `docs/cpp-standards.md`, and `docs/adr/0001-native-engine-and-viewer.md` for project-specific standards and current verification limits.

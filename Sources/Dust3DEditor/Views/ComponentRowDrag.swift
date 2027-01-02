@@ -8,7 +8,7 @@ struct ComponentRowDrag: ViewModifier {
     let id: String
     let isGroup: Bool
     var scopeEpoch: UUID? = nil
-    fileprivate static let tokenType = UTType(exportedAs: "com.dalbrecht.dust3d.component-drag")
+    fileprivate static let tokenType = UTType(exportedAs: "com.dalbrecht.mote3d.component-drag")
 
     func body(content: Content) -> some View {
         content

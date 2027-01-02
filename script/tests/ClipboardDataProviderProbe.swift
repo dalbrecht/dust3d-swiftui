@@ -4,7 +4,7 @@ import AppKit
     static func main() {
         let board = NSPasteboard.withUniqueName()
         defer { board.releaseGlobally() }
-        let type = NSPasteboard.PasteboardType("org.dust3d.node-clipboard.v1")
+        let type = NSPasteboard.PasteboardType("com.dalbrecht.mote3d.node-clipboard.v1")
         let data = Data(repeating: 0xA5, count: 32 * 1024 * 1024)
         let item = NSPasteboardItem()
         weak var releasedReference: NodeClipboardDataProvider?

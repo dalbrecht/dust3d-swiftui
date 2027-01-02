@@ -19,7 +19,7 @@ final class EditorRecoveryRequestGate: Sendable {
 enum EditorRecoveryRequestChannel {
 
     static func isSupportedIdentity(_ identifier: String) -> Bool {
-        ["org.dust3d.editor", "org.dust3d.editor.combine-qa"].contains(identifier)
+        ["com.dalbrecht.mote3d", "com.dalbrecht.mote3d.combine-qa"].contains(identifier)
     }
 
     static func processIdentifier(_ text: String) -> Int32? {

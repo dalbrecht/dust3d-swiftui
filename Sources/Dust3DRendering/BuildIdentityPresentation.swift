@@ -18,10 +18,10 @@ public struct BuildIdentityPresentation: Sendable {
     ///   - fallback: The owning app's name for canonical or unidentified launches.
     /// - Returns: The distinct QA name for its existing identity, otherwise the caller's name.
     public static func applicationName(bundleIdentifier: String?, fallback: String) -> String {
-        if bundleIdentifier == "org.dust3d.editor.combine-qa"
-            || bundleIdentifier == "org.dust3d.editor.graph-stack-qa"
+        if bundleIdentifier == "com.dalbrecht.mote3d.combine-qa"
+            || bundleIdentifier == "com.dalbrecht.mote3d.graph-stack-qa"
         {
-            return "Dust3D Editor QA"
+            return "Mote3D QA"
         }
         return fallback
     }

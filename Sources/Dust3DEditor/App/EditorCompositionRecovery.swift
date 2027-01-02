@@ -27,7 +27,7 @@ enum EditorLaunchMode: Equatable {
 
 enum EditorCompositionRecoveryChannel {
     // A new name keeps legacy receivers, which ignore request metadata, outside this protocol.
-    static let notification = Notification.Name("org.dust3d.editor.cancel-reference-composition.v2")
+    static let notification = Notification.Name("com.dalbrecht.mote3d.cancel-reference-composition.v2")
 }
 
 /// Routes recovery to one transient sheet. A busy sheet must never cause another document to be cancelled.

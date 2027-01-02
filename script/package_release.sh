@@ -36,16 +36,16 @@ for arch in "${ARCHITECTURES[@]}"; do
 done
 
 STAGE_DIR="$WORK_DIR/stage"
-APP="$STAGE_DIR/Dust3DEditor.app"
+APP="$STAGE_DIR/Mote3D.app"
 mkdir -p "$STAGE_DIR"
-cp -R "$WORK_DIR/arm64/Dust3DEditor.app" "$APP"
+cp -R "$WORK_DIR/arm64/Mote3D.app" "$APP"
 EXTENSIONS=(Dust3DQuickLookExtension Dust3DThumbnailExtension)
-BINARIES=(Contents/MacOS/Dust3DEditor)
+BINARIES=(Contents/MacOS/Mote3D)
 for name in "${EXTENSIONS[@]}"; do
     BINARIES+=("Contents/PlugIns/$name.appex/Contents/MacOS/$name")
 done
 for binary in "${BINARIES[@]}"; do
-    lipo -create "$WORK_DIR/arm64/Dust3DEditor.app/$binary" "$WORK_DIR/x86_64/Dust3DEditor.app/$binary" -output "$APP/$binary"
+    lipo -create "$WORK_DIR/arm64/Mote3D.app/$binary" "$WORK_DIR/x86_64/Mote3D.app/$binary" -output "$APP/$binary"
     lipo "$APP/$binary" -verify_arch "${ARCHITECTURES[@]}"
 done
 
@@ -74,9 +74,9 @@ codesign --verify --deep --strict "$APP"
 ./script/check_file_preview_bundles.sh "$APP"
 
 ln -s /Applications "$STAGE_DIR/Applications"
-DMG_NAME="Dust3D-Editor-$VERSION.dmg"
+DMG_NAME="Mote3D-$VERSION.dmg"
 DMG="$WORK_DIR/$DMG_NAME"
-hdiutil create -quiet -volname "Dust3D Editor $VERSION" -srcfolder "$STAGE_DIR" -fs HFS+ -format UDZO "$DMG"
+hdiutil create -quiet -volname "Mote3D $VERSION" -srcfolder "$STAGE_DIR" -fs HFS+ -format UDZO "$DMG"
 if [ "$IDENTITY" != "-" ]; then codesign --force --timestamp --sign "$IDENTITY" "$DMG"; fi
 if [ -n "$NOTARY_PROFILE" ]; then
     xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
@@ -87,14 +87,14 @@ fi
 # Check what a person downloads: open the image and export a model with the app inside it.
 mkdir "$MOUNT_DIR"
 hdiutil attach -quiet -readonly -nobrowse -mountpoint "$MOUNT_DIR" "$DMG"
-PACKAGED_APP="$MOUNT_DIR/Dust3DEditor.app"
+PACKAGED_APP="$MOUNT_DIR/Mote3D.app"
 codesign --verify --deep --strict "$PACKAGED_APP"
 for arch in "${ARCHITECTURES[@]}"; do
     if ! arch "-$arch" /usr/bin/true 2>/dev/null; then
         echo "Skipping the $arch launch check: this Mac cannot run $arch programs." >&2
         continue
     fi
-    arch "-$arch" "$PACKAGED_APP/Contents/MacOS/Dust3DEditor" "$ROOT_DIR/Tests/Dust3DKitTests/Fixtures/Capsule.ds3" -o "$WORK_DIR/$arch.obj"
+    arch "-$arch" "$PACKAGED_APP/Contents/MacOS/Mote3D" "$ROOT_DIR/Tests/Dust3DKitTests/Fixtures/Capsule.ds3" -o "$WORK_DIR/$arch.obj"
     awk '/^v /{vertices++} /^f /{faces++} END{exit !(vertices==42 && faces==48)}' "$WORK_DIR/$arch.obj"
     echo "$arch: the packaged app exported a model"
 done

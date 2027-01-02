@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-APP_BUNDLE="${1:?usage: check_file_preview_bundles.sh path/to/Dust3DEditor.app}"
+APP_BUNDLE="${1:?usage: check_file_preview_bundles.sh path/to/Mote3D.app}"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 for owner in "$APP_BUNDLE" "$APP_BUNDLE/Contents/PlugIns/Dust3DQuickLookExtension.appex" "$APP_BUNDLE/Contents/PlugIns/Dust3DThumbnailExtension.appex"; do
     python3 -B "$ROOT_DIR/script/check_rig_resources.py" "$owner/Contents/Resources/Dust3DNative_Dust3DKit.bundle"
@@ -22,7 +22,7 @@ def build_identity(binary):
 
 
 app = pathlib.Path(sys.argv[1])
-editor_identity = build_identity(app / 'Contents' / 'MacOS' / 'Dust3DEditor')
+editor_identity = build_identity(app / 'Contents' / 'MacOS' / 'Mote3D')
 for name, suffix, point, principal in [
     ('Dust3DQuickLookExtension', 'quicklook', 'com.apple.quicklook.preview', 'PreviewViewController'),
     ('Dust3DThumbnailExtension', 'thumbnail', 'com.apple.quicklook.thumbnail', 'ThumbnailProvider'),
@@ -30,7 +30,7 @@ for name, suffix, point, principal in [
     bundle = app / 'Contents' / 'PlugIns' / (name + '.appex')
     assert bundle.is_dir(), f'Missing file preview extension: {bundle}'
     metadata = plistlib.loads((bundle / 'Contents' / 'Info.plist').read_bytes())
-    assert metadata['CFBundleIdentifier'] == 'org.dust3d.editor.' + suffix
+    assert metadata['CFBundleIdentifier'] == 'com.dalbrecht.mote3d.' + suffix
     assert metadata['CFBundleExecutable'] == name
     extension = metadata['NSExtension']
     assert extension['NSExtensionPointIdentifier'] == point
@@ -40,7 +40,7 @@ for name, suffix, point, principal in [
     assert shader.is_file(), f'Missing packaged preview shaders: {shader}'
     binary = bundle / 'Contents' / 'MacOS' / name
     if build_identity(binary) != editor_identity:
-        raise SystemExit(f'{name}: embedded build identity differs from Dust3DEditor')
+        raise SystemExit(f'{name}: embedded build identity differs from Mote3D')
     symbols = subprocess.check_output(['xcrun', 'nm', '-u', str(binary)], text=True)
     assert '_NSExtensionMain' in symbols, 'Extension does not use the SDK entry point'
     links = subprocess.check_output(['/usr/bin/otool', '-L', str(binary)], text=True)

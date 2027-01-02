@@ -62,7 +62,7 @@ struct ContentView: View {
                     .accessibilityHint(MeshViewport.keyboardCameraHelp)
                 } else {
                     ContentUnavailableView {
-                        Label("Open a Dust3D model", systemImage: "cube.transparent")
+                        Label("Open a .ds3 model", systemImage: "cube.transparent")
                     } description: {
                         Text("Choose or drop a .ds3 document to generate and inspect its mesh.")
                     } actions: {

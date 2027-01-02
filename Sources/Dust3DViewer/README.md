@@ -1,4 +1,4 @@
-# Native Dust3D viewer
+# Mote3D Viewer
 
 Standalone SwiftUI/Metal macOS app for opening existing `.ds3` documents without
 Qt. Build/run with `./script/build_and_run.sh`; validate with `make ci`. The root

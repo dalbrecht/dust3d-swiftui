@@ -40,7 +40,7 @@ final class EditorSessionDiagnostics {
 
     private static let capacity = 256
     private static let logger = Logger(
-        subsystem: RuntimeBuildIdentity.current.loggingSubsystem(fallback: "org.dust3d.editor"),
+        subsystem: RuntimeBuildIdentity.current.loggingSubsystem(fallback: "com.dalbrecht.mote3d"),
         category: "SessionDiagnostics")
     private(set) var entries: [Entry] = []
 

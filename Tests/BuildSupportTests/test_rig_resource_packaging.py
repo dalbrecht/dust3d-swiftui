@@ -16,7 +16,7 @@ class RigResourcePackagingTests(unittest.TestCase):
             app = root / 'Editor.app'
             contents = app / 'Contents'
             contents.mkdir(parents=True)
-            (contents / 'Info.plist').write_bytes(plistlib.dumps({'CFBundleIdentifier': 'org.dust3d.editor'}))
+            (contents / 'Info.plist').write_bytes(plistlib.dumps({'CFBundleIdentifier': 'com.dalbrecht.mote3d'}))
             binaries = root / 'binaries'
             binaries.mkdir()
             names = ['Dust3DQuickLookExtension', 'Dust3DThumbnailExtension']

@@ -37,7 +37,7 @@ enum EditorHeadlessDS3SaveCommand {
         var errorDescription: String? {
             switch self {
             case .usage:
-                "Usage: Dust3DEditor [input.ds3] [-paste-xml fragment] -o output.ds3 [-output another ...]. "
+                "Usage: Mote3D [input.ds3] [-paste-xml fragment] -o output.ds3 [-output another ...]. "
                     + "Supply one input archive or XML fragment and up to 64 distinct "
                     + ".ds3, .obj, .fbx, or .glb destinations. "
                     + "FBX includes textures. Use --geometry-fbx output.fbx for geometry only. "

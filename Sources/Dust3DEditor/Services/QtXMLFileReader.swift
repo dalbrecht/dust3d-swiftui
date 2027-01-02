@@ -8,8 +8,8 @@ actor QtXMLFileReader {
 
         var errorDescription: String? {
             switch self {
-            case .invalidFile: "Choose one local Qt XML file."
-            case .tooLarge: "Qt XML files must be at most 16 MiB."
+            case .invalidFile: "Choose one local Dust3D XML file."
+            case .tooLarge: "Dust3D XML files must be at most 16 MiB."
             }
         }
     }

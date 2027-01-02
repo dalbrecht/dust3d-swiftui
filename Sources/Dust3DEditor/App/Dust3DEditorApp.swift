@@ -32,7 +32,7 @@ struct Dust3DEditorApp: App {
 
     private var applicationName: String {
         BuildIdentityPresentation.applicationName(
-            bundleIdentifier: buildIdentity.launchBundleIdentifier, fallback: "Dust3D Editor")
+            bundleIdentifier: buildIdentity.launchBundleIdentifier, fallback: "Mote3D")
     }
 
     private var focusCanvasMenuButton: some View {
@@ -563,7 +563,7 @@ final class EditorAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        buildIdentity.logStartup(fallbackSubsystem: "org.dust3d.editor")
+        buildIdentity.logStartup(fallbackSubsystem: "com.dalbrecht.mote3d")
         DistributedNotificationCenter.default().addObserver(
             self, selector: #selector(cancelReferenceComposition(_:)),
             name: EditorCompositionRecoveryChannel.notification, object: Bundle.main.bundleIdentifier)
@@ -597,7 +597,7 @@ final class EditorAppDelegate: NSObject, NSApplicationDelegate {
                 processIdentifier: ProcessInfo.processInfo.processIdentifier,
                 notificationName: EditorRecoveryCopyChannel.notification)
         else { return }
-        let logger = Logger(subsystem: "org.dust3d.editor", category: "recovery")
+        let logger = Logger(subsystem: "com.dalbrecht.mote3d", category: "recovery")
         guard recoveryRequestGate.begin() else {
             logger.error(
                 "operation=recoveryCopies requestID=\(requestID.uuidString, privacy: .public) cause=alreadyWriting")
@@ -636,7 +636,7 @@ final class EditorAppDelegate: NSObject, NSApplicationDelegate {
                 notificationName: EditorCompositionRecoveryChannel.notification)
         else { return }
         let logger = Logger(
-            subsystem: RuntimeBuildIdentity.current.loggingSubsystem(fallback: "org.dust3d.editor"),
+            subsystem: RuntimeBuildIdentity.current.loggingSubsystem(fallback: "com.dalbrecht.mote3d"),
             category: "recovery")
         guard compositionRequestGate.begin() else {
             logger.error(
@@ -648,7 +648,7 @@ final class EditorAppDelegate: NSObject, NSApplicationDelegate {
             defer { compositionRequestGate.finish() }
             let cancelled = EditorCompositionRecovery.shared.cancelLatest()
             Logger(
-                subsystem: RuntimeBuildIdentity.current.loggingSubsystem(fallback: "org.dust3d.editor"),
+                subsystem: RuntimeBuildIdentity.current.loggingSubsystem(fallback: "com.dalbrecht.mote3d"),
                 category: "recovery"
             )
             .info(

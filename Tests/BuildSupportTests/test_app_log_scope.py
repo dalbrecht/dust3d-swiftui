@@ -95,7 +95,7 @@ printf '%s' 'fixture binary' > "$DUST3D_BINARY_DIR/Dust3DViewer"
                                     cwd=source, env=environment, capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn('appStartup fixture', result.stdout)
-            app_name = 'Dust3DEditor' if '--editor' in app_arguments or '--editor-qa' in app_arguments else 'Dust3DViewer'
+            app_name = 'Mote3D' if '--editor' in app_arguments or '--editor-qa' in app_arguments else 'Mote3DViewer'
             resource = temporary / 'apps' / (app_name + '.app') / 'Contents/Resources/Dust3DNative_Dust3DKit.bundle/fixture'
             self.assertEqual(resource.read_bytes(), f'{configuration}-resource'.encode())
             arguments = json.loads(recording.read_text())
@@ -104,16 +104,16 @@ printf '%s' 'fixture binary' > "$DUST3D_BINARY_DIR/Dust3DViewer"
 
     def test_should_package_release_resources_with_the_release_editor(self):
         predicate = self.run_log_mode(['--editor'], configuration='release')
-        self.assert_scope(predicate, 'org.dust3d.editor', 'Dust3DEditor')
+        self.assert_scope(predicate, 'com.dalbrecht.mote3d', 'Mote3D')
 
     def test_should_scope_qa_logs_to_the_qa_subsystem(self):
-        self.assert_scope(self.run_log_mode(['--editor-qa']), 'org.dust3d.editor.combine-qa', 'Dust3DEditor')
+        self.assert_scope(self.run_log_mode(['--editor-qa']), 'com.dalbrecht.mote3d.combine-qa', 'Mote3D')
 
     def test_should_scope_canonical_logs_to_the_canonical_subsystem(self):
-        self.assert_scope(self.run_log_mode(['--editor']), 'org.dust3d.editor', 'Dust3DEditor')
+        self.assert_scope(self.run_log_mode(['--editor']), 'com.dalbrecht.mote3d', 'Mote3D')
 
     def test_should_scope_viewer_logs_to_the_viewer_subsystem(self):
-        self.assert_scope(self.run_log_mode([]), 'org.dust3d.viewer', 'Dust3DViewer')
+        self.assert_scope(self.run_log_mode([]), 'com.dalbrecht.mote3d.viewer', 'Mote3DViewer')
 
     def assert_scope(self, predicate, subsystem, executable):
         prefix = f'subsystem == "{subsystem}" AND processImagePath == '
@@ -125,6 +125,6 @@ printf '%s' 'fixture binary' > "$DUST3D_BINARY_DIR/Dust3DViewer"
     def test_should_distinguish_staged_copies_with_the_same_bundle_identifier(self):
         first = self.run_log_mode(['--editor'])
         second = self.run_log_mode(['--editor'])
-        self.assert_scope(first, 'org.dust3d.editor', 'Dust3DEditor')
-        self.assert_scope(second, 'org.dust3d.editor', 'Dust3DEditor')
+        self.assert_scope(first, 'com.dalbrecht.mote3d', 'Mote3D')
+        self.assert_scope(second, 'com.dalbrecht.mote3d', 'Mote3D')
         self.assertNotEqual(first, second)

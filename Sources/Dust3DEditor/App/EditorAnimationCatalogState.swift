@@ -21,7 +21,7 @@ final class EditorAnimationCatalogState {
     private(set) var isLoading = false
     private(set) var task: Task<Void, Never>?
     private static let logger = Logger(
-        subsystem: RuntimeBuildIdentity.current.loggingSubsystem(fallback: "org.dust3d.editor"),
+        subsystem: RuntimeBuildIdentity.current.loggingSubsystem(fallback: "com.dalbrecht.mote3d"),
         category: "AnimationCatalog")
 
     init(service: (any AnimationCatalogLoading)?) { self.service = service }
