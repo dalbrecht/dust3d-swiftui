@@ -126,15 +126,20 @@ import XCTest
             geometry: baked.geometry, metadata: baked.metadata, tangents: baked.tangents,
             textures: MeshTextureMaps(
                 color: baked.textures.color, normal: nil, metallic: baked.textures.metallic,
-                roughness: baked.textures.roughness, emissive: baked.textures.emissive))
+                roughness: baked.textures.roughness, emissive: baked.textures.emissive),
+            mipmaps: SourceBakedMipmaps(
+                color: baked.mipmaps.color, metallic: baked.mipmaps.metallic, roughness: baked.mipmaps.roughness,
+                emissive: baked.mipmaps.emissive),
+            maximumSamplingLod: baked.maximumSamplingLod)
         let enabledOwner = try await TexturedMetalResourcesBuilder().make(
             bakedMesh: baked, device: device, camera: camera, maximumPayloadBytes: 64 * 1024 * 1024)
         XCTAssertTrue(enabledOwner.normalMapEnabled)
         let texture = enabledOwner.textures[1]
         XCTAssertEqual(texture.pixelFormat, .rgba8Unorm, "Generated tangent normals must remain linear")
         XCTAssertEqual(
-            texture.mipmapLevelCount, 1,
-            "This proof is production legacy base-only, not experimental source mip adoption")
+            texture.mipmapLevelCount, baked.mipmaps.normal?.levels.count,
+            "Every returned normal level must be uploaded")
+        XCTAssertGreaterThan(texture.mipmapLevelCount, 1)
         let bytes = try await uploaded(texture, device: device)
         XCTAssertEqual(bytes, normal.pixels)
         let omittedOwner = try await TexturedMetalResourcesBuilder().make(

@@ -50,7 +50,10 @@ struct TexturedRenderGeometry: Sendable {
     /// Prepare off the main actor, preserving source triangle order and all attribute seams.
     /// Identical source bit patterns share deterministically by first occurrence.
     init(bakedMesh: MeshWithBakedTextures, maximumPayloadBytes: Int = 256 * 1024 * 1024) throws {
-        try Self.validateSampling(lod: bakedMesh.maximumSamplingLod, maps: bakedMesh.textures)
+        // Base-only bakes leave malformed maps to the upload check, which names the map.
+        if bakedMesh.maximumSamplingLod != 0 {
+            try Self.validateSampling(lod: bakedMesh.maximumSamplingLod, maps: bakedMesh.textures)
+        }
         try self.init(
             mesh: bakedMesh.geometry, metadata: .legacy(bakedMesh.metadata), textures: bakedMesh.textures,
             tangentCount: bakedMesh.tangents.count, maximumSamplingLod: bakedMesh.maximumSamplingLod,

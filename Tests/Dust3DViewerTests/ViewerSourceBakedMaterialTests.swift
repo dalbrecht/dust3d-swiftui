@@ -23,7 +23,7 @@ final class ViewerSourceBakedMaterialTests: XCTestCase {
         XCTAssertNil(store.importedMaterials)
         XCTAssertTrue(source.triangles.contains { $0.modelIndex == 0 && $0.packedUVs != nil })
         XCTAssertTrue(source.triangles.contains { $0.modelIndex == nil && $0.packedUVs != nil })
-        XCTAssertEqual(source.maximumSamplingLod, 0)
+        XCTAssertEqual(source.maximumSamplingLod, 3, "The viewer must ask for smaller texture levels")
         XCTAssertNil(store.materialIssue)
         XCTAssertTrue(store.isUpdatingMaterials)
         XCTAssertNotNil(store.previewCompatibilityWarning)
