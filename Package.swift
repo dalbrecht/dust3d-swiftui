@@ -22,7 +22,7 @@ let package = Package(
     ],
     dependencies: [
         .package(
-            url: "https://github.com/dalbrecht/dust3d-core.git", revision: "7aa24baf9746f6d5cc27bbcfec964daf8d9f58f5")
+            url: "https://github.com/dalbrecht/dust3d-core.git", revision: "e9aff9eb068a69833ec567f1d6e2904bbe874fa6")
     ],
     targets: [
         .target(name: "Dust3DEditorModel", dependencies: ["Dust3DDocument"], exclude: ["README.md"]),
