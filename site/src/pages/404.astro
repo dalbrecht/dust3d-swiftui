@@ -1,0 +1,36 @@
+---
+import Street from '../street/Street.astro';
+import Cloud from '../street/Cloud.astro';
+import Character from '../street/Character.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { cast } from '../components/cast.js';
+import icon from '../../../brand/icon/mark.svg?url';
+---
+
+<Street title="Page not found: Mote3D" description="This page isn’t here." app="violet" icon={icon}>
+  <div class="sky">
+    <Cloud shape={0} left="calc(var(--edge) - 2.6rem)" top="0" width="clamp(14.5rem, 23.5vw, 17.5rem)" slide={6} />
+    <Header />
+    <h1>This page isn’t here</h1>
+  </div>
+  <main id="main" class="paper">
+    <div class="words">
+      <p>The address may be mistyped, or the page may have moved.</p>
+      <a class="button" href="/">Go to the front page</a>
+    </div>
+    <div class="friend"><Character {...cast.camel} autoplay="idle" /></div>
+  </main>
+  <Footer air="#f3ede0" />
+</Street>
+
+<style>
+  .sky { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(#52b6fb, #b4e2ff); padding-bottom: clamp(4rem, 8vw, 6.5rem); }
+  h1 { padding: clamp(2.5rem, 7vw, 5.5rem) var(--edge) 0; max-width: calc(78rem + 2 * var(--edge)); margin-inline: auto; }
+  main { --sheet: var(--ground); padding-inline: max(var(--edge), (100% - 78rem) / 2); display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 3rem clamp(2.5rem, 7vw, 7rem); align-items: start; }
+  .words { display: grid; gap: 1.5rem; justify-items: start; font-size: var(--step-1); }
+  @media (max-width: 56rem) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    .friend { width: min(100%, 17rem); }
+  }
+</style>

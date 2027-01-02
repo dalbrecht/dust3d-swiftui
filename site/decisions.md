@@ -144,3 +144,13 @@
 - Decided by: Claude, default
 - Why: The colors, face and proportions match the cast on the page, and a change to a character reaches its clip.
 - Rejected: Starting from an empty document, which takes too long to watch.
+
+## 2027-01-02 · The site is hosted like Sagegrouse and Tanager
+- Decided by: Don Albrecht (mirror both); Claude, default (the address, and publishing by script)
+- Why: Both are Cloudflare Workers on donalbrecht.com. From Sagegrouse: the Worker and the Markdown copies. From Tanager: the publish script, the security headers and the 404 page.
+- Rejected: Sagegrouse's automatic publishing on each merge. It is set up in Cloudflare's dashboard, and a script keeps going public a choice.
+
+## 2027-01-02 · AI training on the site is declined
+- Decided by: Claude, default
+- Why: Sagegrouse's default says yes, but the characters are for personal learning only. Search and answers stay allowed.
+- Rests on: brand/LICENSE.

@@ -1,0 +1,42 @@
+{
+  "/": {
+    "source": "src/pages/index.astro",
+    "sourceHash": "953b5d41602e24d7",
+    "markdownHash": "6f9ab344edc68ca4",
+    "files": {
+      "../brand/sets/street.json": "42f74ceaefa56fef",
+      "src/clips/clips.json": "8d9de05b3bd5b85c",
+      "src/components/Footer.astro": "3f1e88f8c0f22e6f",
+      "src/components/Get.astro": "753a35ecd8bcac18",
+      "src/components/Header.astro": "3f168fc07a5bedb5",
+      "src/components/Hero.astro": "f5f013acb6a1e66d",
+      "src/components/Real.astro": "16dd713146f4d51c",
+      "src/components/Toy.astro": "0a0531e26b5ca4aa",
+      "src/components/Tricks.astro": "54525c7512e71b0c",
+      "src/components/Ways.astro": "f57561972784dbf2",
+      "src/components/Wordmark.astro": "8991397ea78a1462",
+      "src/components/cast.js": "d0781638ca0e2e8e",
+      "src/components/clips.js": "cbaefa7181dba983",
+      "src/components/dots-of.js": "604e2916872ef69d",
+      "src/components/dots.js": "72f885640c26647a",
+      "src/components/share.js": "1c434341c0d154e8",
+      "src/components/toy-body.js": "ed23e4a8a2643549",
+      "src/components/toy.js": "fd2c443180da76d3",
+      "src/pages/index.astro": "0456d169c567948c",
+      "src/street/Character.astro": "f2fa99b8167c2572",
+      "src/street/Clip.astro": "ff1ff838174af634",
+      "src/street/Cloud.astro": "acb8db283088a2a9",
+      "src/street/Garland.astro": "630fdc817bf9937d",
+      "src/street/Stage.astro": "679aacb4ab22b5ee",
+      "src/street/Street.astro": "6412c1354dd2d5cd",
+      "src/street/StreetStrip.astro": "19c47b775403030a",
+      "src/street/character-scene.js": "5323f3e97e7dbaa8",
+      "src/street/character.js": "769dce724e378fc6",
+      "src/street/clip.js": "859468473ef21766",
+      "src/street/stage-scene.js": "255a3f8514783abd",
+      "src/street/stage.js": "abfcb5ed519d6f48",
+      "src/street/street.js": "cc0ff782a5f02ee0",
+      "src/street/studio.js": "8ab62080b6b11f53"
+    }
+  }
+}

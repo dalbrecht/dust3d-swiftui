@@ -4,3 +4,4 @@ dist-samples/
 .astro/
 # The recordings on the site. The repository ignores other videos.
 !src/clips/*.mp4
+.wrangler/

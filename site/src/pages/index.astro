@@ -7,10 +7,11 @@ import Tricks from '../components/Tricks.astro';
 import Ways from '../components/Ways.astro';
 import Get from '../components/Get.astro';
 import Footer from '../components/Footer.astro';
+import { share } from '../components/share.js';
 import icon from '../../../brand/icon/mark.svg?url';
 ---
 
-<Street title="Mote3D: join a few dots, get a body" description="Mote3D is a 3D modeling app for your Mac. Draw a creature as connected dots, and a solid body grows around them." app="violet" icon={icon}>
+<Street title="Mote3D: join a few dots, get a body" description="Mote3D is a 3D modeling app for your Mac. Draw a creature as connected dots, and a solid body grows around them." app="violet" icon={icon} picture={share}>
   <Hero />
   <main id="main">
     <section class="paper" id="make" style="--sheet: var(--sun)"><Toy /></section>

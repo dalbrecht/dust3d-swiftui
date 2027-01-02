@@ -1,6 +1,8 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
+import { agentMarkdown } from '@sagegrouse/astro/agent-markdown';
+import { changelogMarkdown } from './scripts/changelog-markdown.js';
 
 const PICTURES = {
   alien: 'cast/stills/alien', camel: 'cast/stills/camel', cockatoo: 'cast/stills/cockatoo', dragon: 'cast/stills/dragon',
@@ -36,8 +38,23 @@ const samples = {
 };
 
 export default defineConfig({
-  integrations: [samples],
+  site: 'https://mote3d.donalbrecht.com',
+  integrations: [
+    samples,
+    // Writes each page as Markdown too, for AI agents. The front page's copy is in src/agent-markdown/, and the build stops if the page
+    // changes and the copy doesn't.
+    agentMarkdown({
+      exclude: ['/404', /^\/samples\//],
+      generate: () => [{ route: '/changelog/', markdown: changelogMarkdown(new URL('./src/content/releases/', import.meta.url)) }],
+      llmsTxt: {
+        title: 'Mote3D',
+        description: 'A 3D modeling app for the Mac. Draw a creature as connected dots, and a solid body grows around them.',
+        details: 'Every page is available as Markdown: request it with `Accept: text/markdown`, or add `index.md` to its address.',
+      },
+    }),
+  ],
   devToolbar: { enabled: false },
   // The cast and the wordmark are read from brand/, one folder up.
-  vite: { server: { fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] } } },
+  // No script is written into the pages, because public/_headers blocks inline scripts.
+  vite: { build: { assetsInlineLimit: 0 }, server: { fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] } } },
 });
