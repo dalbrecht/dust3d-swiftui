@@ -14,18 +14,20 @@ public struct ArchiveMaterialPreparationOptions: Sendable {
     /// - Parameters:
     ///   - selectionSurface: Independent temporary geometry inspection, with no pixel decoding.
     ///   - imported: Inspection and decoded inputs for authored source rendering.
-    ///   - procedural: Legacy bake dimensions and output quotas for procedural-only geometry.
+    ///   - procedural: Legacy bake dimensions and output quotas for procedural-only geometry. The atlas density
+    ///     matches the original app, so gradient charts do not crowd out the parts' own charts.
     ///   - proceduralLimits: Retained image limits for that legacy bake.
-    ///   - source: Mixed-surface bake quotas; default atlas fits every default output map.
+    ///   - source: Mixed-surface bake quotas; the engine keeps small imported charts a texel wide.
     ///   - sourceLimits: Combined imported/procedural image admission for mixed surfaces.
     public init(
         selectionSurface: ImportedSurfaceOptions = .init(),
         imported: ImportedMaterialRenderLimits = .init(),
         procedural: MeshBakeOptions = MeshBakeOptions(
-            colorSize: 512, normalSize: 256, materialSize: 128, atlasTextureSize: 512),
+            colorSize: 512, normalSize: 256, materialSize: 256, atlasTextureSize: 4096, maximumMipLevels: 4),
         proceduralLimits: ArchiveTextureLimits = .init(),
         source: SourceMeshBakeOptions = SourceMeshBakeOptions(
-            bake: MeshBakeOptions(colorSize: 512, normalSize: 256, materialSize: 256, atlasTextureSize: 256)),
+            bake: MeshBakeOptions(colorSize: 512, normalSize: 256, materialSize: 256, atlasTextureSize: 4096),
+            maximumMipLevels: 4),
         sourceLimits: ArchiveSourceTextureLimits = .init()
     ) {
         self.selectionSurface = selectionSurface

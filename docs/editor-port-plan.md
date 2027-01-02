@@ -597,7 +597,7 @@ source atlas charts, source/procedural composition and an owned C API are availa
 Adopt exact core `c1215f472bd45b1ac4682c7d4c82be1e64064ee9` through copied Swift
 values and a cancellable background actor (ADR 0077). Verify final-order UVs,
 policy/catalog alignment, material factors, lifetime and independent quotas.
-The output sampling LOD remains zero pending chart-isolated mipmaps (core #59).
+ADR 0188 later added smaller texture levels to the output.
 Archive-to-bake decoding, rendering/export adoption and broader M4 acceptance
 remain subsequent work; these foundations do not complete editor parity.
 

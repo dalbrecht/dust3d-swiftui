@@ -424,8 +424,7 @@ Geometry edits and material-only edits retain camera/selection and exact undo,
 redo and save/reopen behavior. Tests preserve imported GLB, procedural PNG and
 opaque asset bytes in the mixed fixture and verify metallic-map refresh without
 regenerating ordinary geometry. Native QA displays both textured surface kinds
-(20 triangles). System-preview adoption, chart-isolated mipmaps (core #59),
-textured export and broader M4 acceptance remain separate (#173, ADR 0083).
+(20 triangles). System-preview adoption, textured export and broader M4 acceptance remain separate (#173, ADR 0083).
 
 Preview scheduling retains one active backend operation and one latest waiting
 archive per document scope, for at most eight waiting scopes. Replacement cancels

@@ -54,32 +54,60 @@ enum MeshBakedCopy {
             try Task.checkCancellation()
             return try tangent($0)
         }
-        guard
-            let color = try image(
-                dust3d_baked_mesh_texture(owner, DUST3D_TEXTURE_COLOR.rawValue), required: true, remaining: &remaining)
-        else {
-            throw MeshLoadingError(status: 3, message: "The engine returned no mandatory baked color map.")
-        }
-        let maps = try MeshTextureMaps(
-            color: color,
-            normal: image(
-                dust3d_baked_mesh_texture(owner, DUST3D_TEXTURE_NORMAL.rawValue), required: false, remaining: &remaining
-            ),
-            metallic: image(
-                dust3d_baked_mesh_texture(owner, DUST3D_TEXTURE_METALLIC.rawValue), required: false,
-                remaining: &remaining),
-            roughness: image(
-                dust3d_baked_mesh_texture(owner, DUST3D_TEXTURE_ROUGHNESS.rawValue), required: false,
-                remaining: &remaining),
-            emissive: image(
-                dust3d_baked_mesh_texture(owner, DUST3D_TEXTURE_EMISSIVE.rawValue), required: false,
-                remaining: &remaining))
+        let lod = dust3d_baked_mesh_maximum_sampling_lod(owner)
+        let mipmaps = try copyMipmaps(owner, options: options, lod: lod, remaining: &remaining)
+        let maps = try copyMaps(owner, mipmaps: mipmaps, remaining: &remaining)
         guard remaining == 0 else {
             throw MeshLoadingError(status: 3, message: "The engine returned unexplained baked payload bytes.")
         }
         let metadata = try MeshUvCopy.copy(uvs, geometry: nativeGeometry, maximumPayloadBytes: metadataQuota)
         let geometry = try MeshLoader.copyNativeMesh(nativeGeometry)
         try Task.checkCancellation()
-        return MeshWithBakedTextures(geometry: geometry, metadata: metadata, tangents: tangents, textures: maps)
+        return MeshWithBakedTextures(
+            geometry: geometry, metadata: metadata, tangents: tangents, textures: maps, mipmaps: mipmaps,
+            maximumSamplingLod: lod)
+    }
+
+    /// Copy every level, or nothing for a base-only bake.
+    private static func copyMipmaps(
+        _ owner: OpaquePointer, options: MeshBakeOptions, lod: Double, remaining: inout Int
+    ) throws -> SourceBakedMipmaps {
+        guard options.maximumMipLevels > 0 else {
+            guard lod == 0 else { throw TextureMipChainError.invalidSamplingLod }
+            return SourceBakedMipmaps()
+        }
+        // The native payload already bounds the copied pixels.
+        var budget = SourceBakeCopyBudget(maximum: Int.max)
+        func chain(_ map: Dust3DTextureMap, required: Bool = false) throws -> TextureMipChain? {
+            let count = dust3d_baked_mesh_texture_level_count(owner, map.rawValue)
+            guard count <= options.maximumMipLevels else { throw TextureMipChainError.invalidLevelCount }
+            return try TextureMipChainCopy.copy(
+                count: count, required: required, maximumSamplingLod: lod, nativeRemaining: &remaining, budget: &budget
+            ) { dust3d_baked_mesh_texture_level(owner, map.rawValue, $0) }
+        }
+        return try SourceBakedMipmaps(
+            color: chain(DUST3D_TEXTURE_COLOR, required: true), normal: chain(DUST3D_TEXTURE_NORMAL),
+            metallic: chain(DUST3D_TEXTURE_METALLIC), roughness: chain(DUST3D_TEXTURE_ROUGHNESS),
+            emissive: chain(DUST3D_TEXTURE_EMISSIVE))
+    }
+
+    /// Reuse the base of each copied chain, or copy the base maps when there are none.
+    private static func copyMaps(
+        _ owner: OpaquePointer, mipmaps: SourceBakedMipmaps, remaining: inout Int
+    ) throws -> MeshTextureMaps {
+        if let color = mipmaps.color {
+            return MeshTextureMaps(
+                color: color.levels[0], normal: mipmaps.normal?.levels[0], metallic: mipmaps.metallic?.levels[0],
+                roughness: mipmaps.roughness?.levels[0], emissive: mipmaps.emissive?.levels[0])
+        }
+        func map(_ map: Dust3DTextureMap, required: Bool = false) throws -> MeshTextureImage? {
+            try image(dust3d_baked_mesh_texture(owner, map.rawValue), required: required, remaining: &remaining)
+        }
+        guard let color = try map(DUST3D_TEXTURE_COLOR, required: true) else {
+            throw MeshLoadingError(status: 3, message: "The engine returned no mandatory baked color map.")
+        }
+        return try MeshTextureMaps(
+            color: color, normal: map(DUST3D_TEXTURE_NORMAL), metallic: map(DUST3D_TEXTURE_METALLIC),
+            roughness: map(DUST3D_TEXTURE_ROUGHNESS), emissive: map(DUST3D_TEXTURE_EMISSIVE))
     }
 }

@@ -135,16 +135,16 @@ public actor FilePreviewDocumentService {
                     maximumNativePayloadBytes: 64 * mib, maximumCopiedPayloadBytes: 64 * mib),
                 materials: materialFacts),
             procedural: MeshBakeOptions(
-                colorSize: 512, normalSize: 256, materialSize: 128, atlasTextureSize: 512,
-                maximumMetadataPayloadBytes: 16 * mib, maximumBakePayloadBytes: 32 * mib),
+                colorSize: 512, normalSize: 256, materialSize: 256, atlasTextureSize: 4096,
+                maximumMetadataPayloadBytes: 16 * mib, maximumBakePayloadBytes: 32 * mib, maximumMipLevels: 4),
             proceduralLimits: images,
             source: SourceMeshBakeOptions(
                 bake: MeshBakeOptions(
-                    colorSize: 512, normalSize: 256, materialSize: 256, atlasTextureSize: 256,
+                    colorSize: 512, normalSize: 256, materialSize: 256, atlasTextureSize: 4096,
                     maximumMetadataPayloadBytes: 16 * mib, maximumBakePayloadBytes: 32 * mib),
                 maximumSamplerPayloadBytes: 32 * mib, maximumAtlasPayloadBytes: 32 * mib,
                 maximumNativePayloadBytes: 64 * mib, maximumCopiedPayloadBytes: 64 * mib,
-                maximumInputImageBytes: 64 * mib),
+                maximumInputImageBytes: 64 * mib, maximumMipLevels: 4),
             sourceLimits: ArchiveSourceTextureLimits(materials: materialFacts, textures: images))
     }()
 

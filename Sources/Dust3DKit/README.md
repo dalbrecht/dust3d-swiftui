@@ -88,10 +88,10 @@ Known mapped vertex colors are neutral because material/source factors are alrea
 in the maps. Unknown UV/policy values remain optional. Copies finish before native
 owner destruction. Source-aware baking does not rewrite the input archive.
 
-Honor `maximumSamplingLod` on the output atlas: it is currently zero. Do not
-generate a global mixed-chart mip chain; chart-isolated output mipmaps remain
-tracked in `dalbrecht/dust3d-core#59`. Source-image derivative mip sampling is
-independent. Insufficient map resolution to reserve chart padding fails explicitly.
+Honor `maximumSamplingLod` on the output atlas. Do not generate a global
+mixed-chart mip chain; use the returned levels, which never mix charts. They are
+empty unless `maximumMipLevels` asks for them. Source-image derivative mip
+sampling is independent. Insufficient map resolution to reserve chart padding fails explicitly.
 
 `SourceMeshBakeOptions` defaults to 64 MiB each for native sampler/atlas storage,
 256 MiB each for native and Swift retained output, and 64 MiB combined decoded
@@ -141,7 +141,9 @@ Existing base-only native loading leaves these empty; copied-output root account
 includes the actual source-result layout. The shared renderer consumes result-owned
 chains without a caller override. Set `SourceMeshBakeOptions(maximumMipLevels: 1...14)` to opt into
 the pinned isolated mip baker and copy every returned level before owner destruction.
-Zero remains base-only. Each level-zero view must alias the base accessor and each
+Zero remains base-only. `MeshBakeOptions(maximumMipLevels:)` does the same for
+documents without imported models. Asking for levels spaces the charts wider, and
+the engine returns as many as the layout allows. See ADR 0188. Each level-zero view must alias the base accessor and each
 chain validates the producer LOD; native/Swift byte quotas cover all retained levels.
 This does not enable mixed-material rendering or establish chart ownership parity.
 See ADR 0153 and #288.

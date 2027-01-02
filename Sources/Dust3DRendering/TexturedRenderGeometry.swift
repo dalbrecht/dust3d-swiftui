@@ -50,9 +50,14 @@ struct TexturedRenderGeometry: Sendable {
     /// Prepare off the main actor, preserving source triangle order and all attribute seams.
     /// Identical source bit patterns share deterministically by first occurrence.
     init(bakedMesh: MeshWithBakedTextures, maximumPayloadBytes: Int = 256 * 1024 * 1024) throws {
+        // Base-only bakes leave malformed maps to the upload check, which names the map.
+        if bakedMesh.maximumSamplingLod != 0 {
+            try Self.validateSampling(lod: bakedMesh.maximumSamplingLod, maps: bakedMesh.textures)
+        }
         try self.init(
             mesh: bakedMesh.geometry, metadata: .legacy(bakedMesh.metadata), textures: bakedMesh.textures,
-            tangentCount: bakedMesh.tangents.count, maximumSamplingLod: 0, maximumPayloadBytes: maximumPayloadBytes
+            tangentCount: bakedMesh.tangents.count, maximumSamplingLod: bakedMesh.maximumSamplingLod,
+            maximumPayloadBytes: maximumPayloadBytes
         ) { index in
             TexturedInputTriangle(legacy: bakedMesh.metadata.triangles[index], tangent: bakedMesh.tangents[index])
         }
@@ -65,19 +70,7 @@ struct TexturedRenderGeometry: Sendable {
         else {
             throw TexturedRenderGeometryError.invalidSourceMetadata
         }
-        let images = [
-            bakedMesh.textures.color, bakedMesh.textures.normal, bakedMesh.textures.metallic,
-            bakedMesh.textures.roughness, bakedMesh.textures.emissive,
-        ].compactMap { $0 }
-        guard images.allSatisfy({ (1...8192).contains($0.width) && (1...8192).contains($0.height) }) else {
-            throw TexturedRenderGeometryError.invalidSamplingLod
-        }
-        let minimumDimension = images.reduce(8192) { min($0, min($1.width, $1.height)) }
-        guard bakedMesh.maximumSamplingLod.isFinite, bakedMesh.maximumSamplingLod >= 0,
-            bakedMesh.maximumSamplingLod <= Double(Int.bitWidth - minimumDimension.leadingZeroBitCount - 1)
-        else {
-            throw TexturedRenderGeometryError.invalidSamplingLod
-        }
+        try Self.validateSampling(lod: bakedMesh.maximumSamplingLod, maps: bakedMesh.textures)
         try self.init(
             mesh: bakedMesh.geometry,
             metadata: .source(bakedMesh.triangles, bakedMesh.modelIDs, bakedMesh.components),
@@ -88,6 +81,17 @@ struct TexturedRenderGeometry: Sendable {
             try TexturedInputTriangle(
                 source: bakedMesh.triangles[index], models: bakedMesh.modelIDs.count,
                 components: bakedMesh.components.count)
+        }
+    }
+
+    private static func validateSampling(lod: Double, maps: MeshTextureMaps) throws {
+        let images = [maps.color, maps.normal, maps.metallic, maps.roughness, maps.emissive].compactMap { $0 }
+        guard images.allSatisfy({ (1...8192).contains($0.width) && (1...8192).contains($0.height) }) else {
+            throw TexturedRenderGeometryError.invalidSamplingLod
+        }
+        let minimumDimension = images.reduce(8192) { min($0, min($1.width, $1.height)) }
+        guard lod.isFinite, lod >= 0, lod <= Double(Int.bitWidth - minimumDimension.leadingZeroBitCount - 1) else {
+            throw TexturedRenderGeometryError.invalidSamplingLod
         }
     }
 
