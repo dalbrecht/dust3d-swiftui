@@ -6,6 +6,7 @@ import Character from '../street/Character.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { cast } from '../components/cast.js';
+import { share } from '../components/share.js';
 import icon from '../../../brand/icon/mark.svg?url';
 
 // Newest first. A release without a date is still being made.
@@ -17,7 +18,7 @@ const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC
 const everyChange = 'https://github.com/dalbrecht/dust3d-swiftui/blob/master/CHANGELOG.md';
 ---
 
-<Street title="What’s new in Mote3D" description="What changed in each version of Mote3D, a 3D modeling app for your Mac." app="violet" icon={icon}>
+<Street title="What’s new in Mote3D" description="What changed in each version of Mote3D, a 3D modeling app for your Mac." app="violet" icon={icon} picture={share}>
   <div class="sky">
     <Cloud shape={0} left="calc(var(--edge) - 2.6rem)" top="0" width="clamp(14.5rem, 23.5vw, 17.5rem)" slide={6} />
     <Header />

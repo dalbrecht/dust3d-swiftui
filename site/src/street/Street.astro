@@ -1,8 +1,9 @@
 ---
-/** The page every site on the street starts from. `app` picks the identity color. */
+/** The page every site on the street starts from. `app` picks the identity color. `picture` is shown where a link to the page is shared. */
 import './street.css';
-interface Props { title: string; description: string; app: 'violet' | 'blue' | 'yellow' | 'teal'; icon?: string }
-const { title, description, app, icon } = Astro.props;
+interface Props { title: string; description: string; app: 'violet' | 'blue' | 'yellow' | 'teal'; icon?: string; picture?: { url: string; alt: string } }
+const { title, description, app, icon, picture } = Astro.props;
+const address = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
@@ -13,6 +14,18 @@ const { title, description, app, icon } = Astro.props;
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#74c7ff" />
+    {picture && (
+      <>
+        <link rel="canonical" href={address} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={address} />
+        <meta property="og:image" content={new URL(picture.url, Astro.site).href} />
+        <meta property="og:image:alt" content={picture.alt} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
     {icon && <link rel="icon" href={icon} type="image/svg+xml" />}
   </head>
   <body>
