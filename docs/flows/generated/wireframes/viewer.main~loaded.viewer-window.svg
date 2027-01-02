@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1048" height="768" viewBox="0 0 1048 768" role="img" aria-label="Viewer window (loaded) — viewer-window">
+<title>Viewer window (loaded) — viewer-window</title>
+<rect class="card" x="0" y="0" width="1048" height="768" fill="#FFFFFF"/>
+<rect class="region" x="32" y="32" width="984" height="48" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="45" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">toolbar</text>
+<text class="name" x="1010" y="42" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">toolbar</text>
+<rect class="region" x="36" y="48" width="238" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="66" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Open</text>
+<text class="name" x="268" y="58" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">open</text>
+<rect class="region" x="282" y="48" width="238" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="290" y="66" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Model Colors</text>
+<text class="name" x="514" y="58" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">model-colors</text>
+<rect class="region" x="528" y="48" width="238" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="536" y="66" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Wireframe</text>
+<text class="name" x="760" y="58" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">wireframe</text>
+<rect class="region" x="774" y="48" width="238" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="782" y="66" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Fit Model</text>
+<text class="name" x="1006" y="58" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">fit</text>
+<defs><clipPath id="sb-clip"><rect x="32" y="88" width="984" height="592"/></clipPath></defs>
+<g clip-path="url(#sb-clip)">
+<rect class="region" x="32" y="88" width="984" height="160" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<path class="placeholder" d="M32 88 L1016 248 M1016 88 L32 248" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="172" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">3D mesh preview</text>
+<text class="name" x="1010" y="98" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">viewport</text>
+</g>
+<rect class="region" x="32" y="688" width="984" height="48" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="701" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">footer</text>
+<text class="name" x="1010" y="698" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">footer</text>
+<rect class="region" x="36" y="704" width="484" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="722" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Part · node · triangle counts</text>
+<text class="name" x="514" y="714" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">stats</text>
+<rect class="region" x="528" y="704" width="484" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="536" y="722" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Drag to orbit · Shift-drag to pan · Scroll to zoom</text>
+<text class="name" x="1006" y="714" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">hints</text>
+<rect class="frame" x="24" y="24" width="1000" height="720" rx="8" fill="none" stroke="#9A9A92" stroke-width="2"/>
+</svg>

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="2348" viewBox="0 0 448 2348" role="img" aria-label="Animations inspector (selected) — inspector-scroll">
+<title>Animations inspector (selected) — inspector-scroll</title>
+<rect class="card" x="0" y="0" width="448" height="2348" fill="#FFFFFF"/>
+<rect class="region" x="32" y="32" width="384" height="48" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="45" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">heading</text>
+<text class="name" x="410" y="42" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">heading</text>
+<rect class="region" x="36" y="48" width="184" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="66" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Animations</text>
+<text class="name" x="214" y="58" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">title</text>
+<rect class="region" x="228" y="48" width="184" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="236" y="66" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Refresh</text>
+<text class="name" x="406" y="58" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">refresh</text>
+<defs><clipPath id="sb-clip"><rect x="32" y="88" width="384" height="2228"/></clipPath></defs>
+<g clip-path="url(#sb-clip)">
+<rect class="region" x="32" y="88" width="384" height="660" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="101" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">animations</text>
+<text class="name" x="410" y="98" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">animations</text>
+<rect class="region" x="36" y="104" width="376" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="120" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Animation name · type</text>
+<rect class="region" x="36" y="136" width="376" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="152" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Animation name · type</text>
+<rect class="region" x="36" y="168" width="376" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="184" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Animation name · type</text>
+<rect class="region" x="32" y="756" width="384" height="48" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="769" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">manage</text>
+<text class="name" x="410" y="766" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">manage</text>
+<rect class="region" x="36" y="772" width="120" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="790" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Rename</text>
+<text class="name" x="150" y="782" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">rename</text>
+<rect class="region" x="164" y="772" width="120" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="172" y="790" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Duplic…</text>
+<text class="name" x="278" y="782" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">duplicate</text>
+<rect class="region" x="292" y="772" width="120" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="300" y="790" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Delete A…</text>
+<text class="name" x="406" y="782" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">delete</text>
+<rect class="region" x="32" y="812" width="384" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="828" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Stored type and parameters</text>
+<text class="name" x="410" y="822" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">details</text>
+<rect class="region" x="32" y="844" width="384" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="868" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">New Animation</text>
+<text class="name" x="410" y="854" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">new</text>
+<rect class="region" x="32" y="892" width="384" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="916" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Change Type</text>
+<text class="name" x="410" y="902" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">change-type</text>
+<rect class="region" x="32" y="940" width="384" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="964" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Parameters</text>
+<text class="name" x="410" y="950" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">parameters</text>
+<rect class="region" x="32" y="988" width="384" height="660" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="1001" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Animation Preview</text>
+<text class="name" x="410" y="998" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">playback</text>
+<rect class="region" x="36" y="1004" width="376" height="160" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<path class="placeholder" d="M36 1004 L412 1164 M412 1004 L36 1164" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1088" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Animation preview</text>
+<text class="name" x="406" y="1014" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">animation-viewport</text>
+<rect class="region" x="36" y="1172" width="376" height="108" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1185" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">layers</text>
+<text class="name" x="406" y="1182" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">layers</text>
+<rect class="region" x="40" y="1188" width="118" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="48" y="1212" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Model</text>
+<text class="name" x="152" y="1198" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">show-model</text>
+<rect class="region" x="166" y="1188" width="118" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="174" y="1212" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Bones</text>
+<text class="name" x="278" y="1198" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">show-bones</text>
+<rect class="region" x="40" y="1236" width="143" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="48" y="1260" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Weights</text>
+<text class="name" x="177" y="1246" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">show-weights</text>
+<rect class="region" x="191" y="1236" width="168.5" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="199" y="1260" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Wireframe</text>
+<text class="name" x="353.5" y="1246" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">show-wireframe</text>
+<rect class="region" x="36" y="1288" width="376" height="44" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1314" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Highlighted bone</text>
+<text class="name" x="406" y="1298" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">highlighted-bone</text>
+<rect class="region" x="36" y="1340" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1364" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Play Sound</text>
+<text class="name" x="406" y="1350" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">sound</text>
+<rect class="region" x="36" y="1388" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1412" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Export WAV…</text>
+<text class="name" x="406" y="1398" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">export-wav</text>
+<rect class="region" x="36" y="1436" width="376" height="48" rx="4" fill="#C9C9C1" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1464" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Play</text>
+<text class="name" x="406" y="1446" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">play</text>
+<rect class="region" x="36" y="1492" width="376" height="44" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1518" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Animation frame</text>
+<text class="name" x="406" y="1502" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">frame</text>
+<rect class="region" x="32" y="1656" width="384" height="660" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="1669" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">combined-export</text>
+<text class="name" x="410" y="1666" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">combined-export</text>
+<rect class="region" x="36" y="1672" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1696" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Export Animated GLB and WAVs…</text>
+<text class="name" x="406" y="1682" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">export-glb</text>
+<rect class="region" x="36" y="1720" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1744" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Export Animated FBX and WAVs…</text>
+<text class="name" x="406" y="1730" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">export-fbx</text>
+<rect class="region" x="36" y="1768" width="376" height="44" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1781" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">▾ Saved Files</text>
+<text class="name" x="406" y="1778" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">saved-files</text>
+<rect class="region" x="40" y="1784" width="368" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="48" y="1800" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">File names</text>
+<text class="name" x="402" y="1794" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">saved-names</text>
+</g>
+<rect class="frame" x="24" y="24" width="400" height="2300" rx="8" fill="none" stroke="#9A9A92" stroke-width="2"/>
+</svg>

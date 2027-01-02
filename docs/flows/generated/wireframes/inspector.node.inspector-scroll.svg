@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="2348" viewBox="0 0 448 2348" role="img" aria-label="Node inspector — inspector-scroll">
+<title>Node inspector — inspector-scroll</title>
+<rect class="card" x="0" y="0" width="448" height="2348" fill="#FFFFFF"/>
+<defs><clipPath id="sb-clip"><rect x="32" y="32" width="384" height="2284"/></clipPath></defs>
+<g clip-path="url(#sb-clip)">
+<rect class="region" x="32" y="32" width="384" height="328" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="45" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">common</text>
+<text class="name" x="410" y="42" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">common</text>
+<rect class="region" x="36" y="48" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="72" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Add Nodes with Pointer</text>
+<text class="name" x="406" y="58" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">common/add-mode</text>
+<rect class="region" x="36" y="96" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="120" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Document Origin</text>
+<text class="name" x="406" y="106" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">common/origin</text>
+<rect class="region" x="36" y="144" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="168" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Rig settings</text>
+<text class="name" x="406" y="154" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">common/rig</text>
+<rect class="region" x="36" y="192" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="205" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">common/clipboard</text>
+<text class="name" x="406" y="202" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">common/clipboard</text>
+<rect class="item" x="40" y="208" width="117.5" height="20" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="48" y="222" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Copy Nodes</text>
+<rect class="item" x="165.5" y="208" width="117.5" height="20" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="173.5" y="222" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Cut Editable …</text>
+<rect class="item" x="290.5" y="208" width="117.5" height="20" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="298.5" y="222" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Paste Nodes</text>
+<rect class="region" x="32" y="368" width="384" height="404" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="381" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">owner</text>
+<text class="name" x="410" y="378" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">owner</text>
+<rect class="region" x="36" y="384" width="376" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="400" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Owning Part Role</text>
+<text class="name" x="406" y="394" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">owner/role</text>
+<rect class="region" x="36" y="416" width="376" height="32" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="436" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">▸ Owning Part Shape</text>
+<text class="name" x="406" y="426" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">owner/shape</text>
+<rect class="region" x="36" y="456" width="376" height="32" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="476" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">▸ Owning Stitching Loop</text>
+<text class="name" x="406" y="466" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">owner/loop</text>
+<rect class="region" x="36" y="496" width="376" height="32" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="516" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">▸ Owning Component Equipment</text>
+<text class="name" x="406" y="506" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">owner/equipment</text>
+<rect class="region" x="36" y="536" width="376" height="32" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="556" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">▸ Owning Part Cross-section</text>
+<text class="name" x="406" y="546" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">owner/cross-section</text>
+<rect class="region" x="36" y="576" width="376" height="32" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="596" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">▸ Owning Part Mirror</text>
+<text class="name" x="406" y="586" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">owner/mirror</text>
+<rect class="region" x="36" y="616" width="376" height="32" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="636" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">▸ Owning Part Material</text>
+<text class="name" x="406" y="626" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">owner/material</text>
+<rect class="region" x="36" y="656" width="376" height="32" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="676" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">▸ Owning Component Mesh Settings</text>
+<text class="name" x="406" y="666" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">owner/mesh</text>
+<rect class="region" x="36" y="696" width="376" height="32" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="716" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">▸ Owning Component Texture Image</text>
+<text class="name" x="406" y="706" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">owner/texture</text>
+<rect class="region" x="36" y="736" width="376" height="32" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="756" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">▸ Owning Component Colors</text>
+<text class="name" x="406" y="746" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">owner/colors</text>
+<rect class="region" x="32" y="780" width="384" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="804" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Node name</text>
+<text class="name" x="410" y="790" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">node-title</text>
+<rect class="region" x="32" y="828" width="384" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="852" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Select Whole Part</text>
+<text class="name" x="410" y="838" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">select-part</text>
+<rect class="region" x="32" y="876" width="384" height="328" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="1044" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">X, Y, Z and Radius</text>
+<text class="name" x="410" y="886" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">geometry</text>
+<rect class="region" x="32" y="1212" width="384" height="48" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="1225" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">geometry-actions</text>
+<text class="name" x="410" y="1222" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">geometry-actions</text>
+<rect class="region" x="36" y="1228" width="184" height="28" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1246" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Reset</text>
+<text class="name" x="214" y="1238" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">reset</text>
+<rect class="region" x="228" y="1228" width="184" height="28" rx="4" fill="#C9C9C1" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="236" y="1246" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Apply</text>
+<text class="name" x="406" y="1238" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">apply</text>
+<rect class="region" x="32" y="1268" width="384" height="64" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="1281" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">▾ Node taper</text>
+<text class="name" x="410" y="1278" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">taper</text>
+<rect class="region" x="36" y="1284" width="376" height="44" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1310" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Cross-section scales at this node</text>
+<text class="name" x="406" y="1294" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">taper-scales</text>
+<rect class="region" x="32" y="1340" width="384" height="328" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="1353" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">tools</text>
+<text class="name" x="410" y="1350" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">tools</text>
+<rect class="region" x="36" y="1356" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1380" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Decrease Radius</text>
+<text class="name" x="406" y="1366" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">tools/smaller</text>
+<rect class="region" x="36" y="1404" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1428" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Increase Radius</text>
+<text class="name" x="406" y="1414" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">tools/larger</text>
+<rect class="region" x="36" y="1452" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1476" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Rotate −1°</text>
+<text class="name" x="406" y="1462" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">tools/rotate-back</text>
+<rect class="region" x="36" y="1500" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1524" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Rotate +1°</text>
+<text class="name" x="406" y="1510" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">tools/rotate-forward</text>
+<rect class="region" x="36" y="1548" width="376" height="44" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1574" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Angle (°)</text>
+<text class="name" x="406" y="1558" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">tools/angle</text>
+<rect class="region" x="36" y="1600" width="376" height="24" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1616" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Nudge and Spacing</text>
+<text class="name" x="406" y="1610" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">tools/nudge</text>
+<rect class="region" x="36" y="1632" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1656" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Auto Color</text>
+<text class="name" x="406" y="1642" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">tools/auto-color</text>
+<rect class="region" x="36" y="1680" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1704" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Clear Part Colors</text>
+<text class="name" x="406" y="1690" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">tools/clear-colors</text>
+<rect class="region" x="32" y="1676" width="384" height="112" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="1689" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">▾ Bend Endpoint</text>
+<text class="name" x="410" y="1686" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">bend</text>
+<rect class="region" x="36" y="1692" width="376" height="44" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1718" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Target X or Z · Target Y</text>
+<text class="name" x="406" y="1702" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">bend-target</text>
+<rect class="region" x="36" y="1744" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1768" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Apply Bend</text>
+<text class="name" x="406" y="1754" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">apply-bend</text>
+<rect class="region" x="32" y="1796" width="384" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="1820" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Reduce Selected Nodes</text>
+<text class="name" x="410" y="1806" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">reduce</text>
+<rect class="region" x="32" y="1844" width="384" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="1857" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">descendants</text>
+<text class="name" x="410" y="1854" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">descendants</text>
+<rect class="item" x="36" y="1860" width="376" height="20" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1874" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Rotate Around Selected Node</text>
+<rect class="region" x="32" y="1892" width="384" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="1905" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">connect</text>
+<text class="name" x="410" y="1902" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">connect</text>
+<rect class="item" x="36" y="1908" width="376" height="20" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="44" y="1922" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Connect to…</text>
+<rect class="region" x="32" y="1940" width="384" height="328" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="1953" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">connections</text>
+<text class="name" x="410" y="1950" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">connections</text>
+<rect class="region" x="36" y="1956" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<rect class="item" x="40" y="1972" width="180" height="20" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="48" y="1986" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Reverse Direction</text>
+<rect class="item" x="228" y="1972" width="180" height="20" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="236" y="1986" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Disconnect</text>
+<rect class="region" x="36" y="2004" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<rect class="item" x="40" y="2020" width="180" height="20" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="48" y="2034" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Reverse Direction</text>
+<rect class="item" x="228" y="2020" width="180" height="20" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="236" y="2034" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Disconnect</text>
+<rect class="region" x="36" y="2052" width="376" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<rect class="item" x="40" y="2068" width="180" height="20" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="48" y="2082" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Reverse Direction</text>
+<rect class="item" x="228" y="2068" width="180" height="20" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="236" y="2082" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Disconnect</text>
+<rect class="region" x="32" y="2276" width="384" height="40" rx="4" fill="#ECECE6" stroke="#9A9A92" stroke-width="1"/>
+<text class="label" x="40" y="2300" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Delete Node</text>
+<text class="name" x="410" y="2286" text-anchor="end" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">delete</text>
+</g>
+<rect class="frame" x="24" y="24" width="400" height="2300" rx="8" fill="none" stroke="#9A9A92" stroke-width="2"/>
+</svg>

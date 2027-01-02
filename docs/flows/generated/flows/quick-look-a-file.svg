@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="96" viewBox="0 0 256 96" role="img" aria-label="Quick Look a file">
+<title>Quick Look a file</title>
+<rect width="256" height="96" fill="#FFFFFF"/>
+<rect class="place" x="24" y="24" width="208" height="48" rx="8" fill="#FFFFFF" stroke="#9A9A92" stroke-width="1.5"/>
+<text class="start" x="220" y="44" text-anchor="end" font-size="10" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#5B5F66">Start</text>
+<text class="title" x="36" y="44" font-size="13" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Quick Look preview</text>
+<text class="ref" x="36" y="60" font-size="10" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">@quicklook.preview</text>
+</svg>

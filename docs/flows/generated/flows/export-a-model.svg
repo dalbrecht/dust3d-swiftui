@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="536" height="140" viewBox="0 0 536 140" role="img" aria-label="Export a model">
+<title>Export a model</title>
+<rect width="536" height="140" fill="#FFFFFF"/>
+<path class="move" d="M248 84H268V48H281" fill="none" stroke="#5B5F66" stroke-width="1.25" stroke-linejoin="round"/>
+<path class="arrow" d="M288 48l-7 -4v8z" fill="#5B5F66"/>
+<path class="move" d="M496 84H516V116H20V48H33" fill="none" stroke="#5B5F66" stroke-width="1.25" stroke-linejoin="round"/>
+<path class="arrow" d="M40 48l-7 -4v8z" fill="#5B5F66"/>
+<rect class="place" x="40" y="24" width="208" height="72" rx="8" fill="#FFFFFF" stroke="#9A9A92" stroke-width="1.5"/>
+<text class="start" x="236" y="44" text-anchor="end" font-size="10" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#5B5F66">Start</text>
+<text class="title" x="52" y="44" font-size="13" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Editor window</text>
+<text class="ref" x="52" y="60" font-size="10" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">@editor.main</text>
+<path d="M40 72h208" stroke="#9A9A92" stroke-width="0.5"/>
+<text class="exit" x="52" y="88" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">export</text>
+<circle cx="248" cy="84" r="3.5" fill="#FFFFFF" stroke="#5B5F66" stroke-width="1.25"/>
+<rect class="place" x="288" y="24" width="208" height="72" rx="8" fill="#FFFFFF" stroke="#9A9A92" stroke-width="1.5"/>
+<text class="title" x="300" y="44" font-size="13" font-weight="600" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Choose an export desti…</text>
+<text class="ref" x="300" y="60" font-size="10" font-family="ui-monospace, Menlo, Consolas, monospace" fill="#5B5F66">@files.export</text>
+<path d="M288 72h208" stroke="#9A9A92" stroke-width="0.5"/>
+<text class="exit" x="300" y="88" font-size="12" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#2E3135">Export</text>
+<circle cx="496" cy="84" r="3.5" fill="#FFFFFF" stroke="#5B5F66" stroke-width="1.25"/>
+</svg>
