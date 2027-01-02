@@ -8,6 +8,10 @@ For a local optimized archive, set `DUST3D_PACKAGE_CONFIGURATION=release`
 when running `./script/build_and_run.sh --editor --build-only`. The same setting
 applies to the Viewer and to the Editor's Finder preview extensions.
 
+To make a download for Apple Silicon and Intel Macs, run `./script/package_release.sh 0.1.0`.
+It writes a DMG to `dist/release`. See [ADR 0184](docs/adr/0184-downloadable-editor.md) for
+signing and notarizing.
+
 The viewer, editor and macOS file-preview providers render supported embedded GLB
 base-color textures, vertex colors, material factors/scalars, sampler wrapping/
 filtering and alpha policy. Ordinary geometry remains available on optional

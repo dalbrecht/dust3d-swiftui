@@ -1,0 +1,41 @@
+name: Package macOS app
+
+# Builds the downloadable DMG. It is ad-hoc signed here: no signing credentials are used.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/package-macos.yml'
+      - 'script/package_release.sh'
+      - 'script/package_file_preview_extensions.sh'
+      - 'script/build_and_run.sh'
+      - 'script/build_paths.sh'
+      - 'script/swift.sh'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, such as 0.2.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - name: Build, sign and check the DMG
+        env:
+          VERSION: ${{ inputs.version || '0.1.0' }}
+          DUST3D_BUILD_NUMBER: ${{ github.run_number }}
+        run: ./script/package_release.sh "$VERSION"
+      - name: Upload the DMG
+        uses: actions/upload-artifact@v7
+        with:
+          name: Dust3D-Editor-dmg
+          path: dist/release/
+          if-no-files-found: error
+          retention-days: 14

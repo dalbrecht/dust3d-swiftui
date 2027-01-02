@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Pack the editor as a DMG for Apple Silicon and Intel Macs. Signing and notarizing need an Apple Developer account (#147).
 - Color the seams between combined parts from the parts they join. Previously, some seams turned gray in previews and exports.
 - Keep the original faces of combined parts. Previously, some models gained many extra faces.
 - Write the file ID and other standard sections in FBX exports, as the original app does.
